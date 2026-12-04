@@ -11,8 +11,21 @@ export const IG_SCOPE = "instagram_business_basic";
 /** New items copied per run; keeps each run well inside the function time limit. */
 const MAX_NEW_PER_RUN = 25;
 
+/**
+ * System-user mode (Meta apps created since 2025 only offer "unified login"):
+ * a never-expiring System User token from Business Settings plus the
+ * Instagram account's ID. No OAuth, no refresh; reads via graph.facebook.com.
+ */
+export function systemTokenMode() {
+  return Boolean(process.env.INSTAGRAM_ACCESS_TOKEN && process.env.INSTAGRAM_USER_ID);
+}
+const FB_API = "https://graph.facebook.com/v27.0";
+
 export function instagramConfigured() {
-  return Boolean(process.env.INSTAGRAM_APP_ID && process.env.INSTAGRAM_APP_SECRET);
+  return (
+    systemTokenMode() ||
+    Boolean(process.env.INSTAGRAM_APP_ID && process.env.INSTAGRAM_APP_SECRET)
+  );
 }
 
 export function blobConfigured() {
@@ -164,10 +177,10 @@ function flatten(items: IgMedia[], source: Candidate["source"]): Candidate[] {
 
 const FIELDS = "id,media_type,media_url,thumbnail_url,permalink,caption,timestamp";
 
-async function fetchPosts(token: string, pages: number): Promise<IgMedia[]> {
+async function fetchPosts(base: string, token: string, pages: number): Promise<IgMedia[]> {
   const all: IgMedia[] = [];
   let url: string | undefined =
-    `${API}/me/media?fields=${FIELDS},children{id,media_type,media_url,thumbnail_url}&limit=50&access_token=${encodeURIComponent(token)}`;
+    `${base}/media?fields=${FIELDS},children{id,media_type,media_url,thumbnail_url}&limit=50&access_token=${encodeURIComponent(token)}`;
   for (let i = 0; i < pages && url; i++) {
     const page: { data: IgMedia[]; paging?: { next?: string } } = await igJson(await fetch(url));
     all.push(...page.data);
@@ -177,10 +190,10 @@ async function fetchPosts(token: string, pages: number): Promise<IgMedia[]> {
 }
 
 /** Live stories (24 h). Meta documents this edge for Facebook Login only; it may be refused. */
-async function fetchStories(token: string): Promise<{ items: IgMedia[]; note?: string }> {
+async function fetchStories(base: string, token: string): Promise<{ items: IgMedia[]; note?: string }> {
   try {
     const page: { data: IgMedia[] } = await igJson(
-      await fetch(`${API}/me/stories?fields=${FIELDS}&access_token=${encodeURIComponent(token)}`),
+      await fetch(`${base}/stories?fields=${FIELDS}&access_token=${encodeURIComponent(token)}`),
     );
     return { items: page.data ?? [] };
   } catch (e) {
@@ -280,10 +293,29 @@ export type SyncResult = {
 
 /** Pull new posts/reels/stories, copy them to Blob, queue them as pending. */
 export async function syncInstagram(): Promise<SyncResult> {
-  if (!instagramConfigured()) throw new Error("Faltan INSTAGRAM_APP_ID / INSTAGRAM_APP_SECRET.");
+  if (!instagramConfigured()) throw new Error("Faltan las variables de Instagram en Vercel.");
   if (!blobConfigured()) throw new Error("Falta BLOB_READ_WRITE_TOKEN (Vercel Blob).");
 
   const db = createAdminClient();
+  if (systemTokenMode()) {
+    // Bookkeeping row only (last sync, errors). The token stays in the env.
+    const { data: row } = await db.from("instagram_account").select("id").eq("id", 1).maybeSingle();
+    if (!row) {
+      const token = process.env.INSTAGRAM_ACCESS_TOKEN!;
+      const igId = process.env.INSTAGRAM_USER_ID!;
+      const me = await igJson<{ username?: string }>(
+        await fetch(`${FB_API}/${igId}?fields=username&access_token=${encodeURIComponent(token)}`),
+      );
+      await db.from("instagram_account").upsert({
+        id: 1,
+        ig_user_id: igId,
+        username: me.username ?? null,
+        access_token: "env:INSTAGRAM_ACCESS_TOKEN",
+        token_expires_at: null,
+        updated_at: new Date().toISOString(),
+      });
+    }
+  }
   const { data: acc } = await db
     .from("instagram_account")
     .select("access_token, token_expires_at, updated_at")
@@ -292,11 +324,13 @@ export async function syncInstagram(): Promise<SyncResult> {
   if (!acc) throw new Error("Instagram no está conectado.");
 
   try {
-    const token = await maybeRefresh(acc);
+    const system = systemTokenMode();
+    const token = system ? process.env.INSTAGRAM_ACCESS_TOKEN! : await maybeRefresh(acc);
+    const base = system ? `${FB_API}/${process.env.INSTAGRAM_USER_ID}` : `${API}/me`;
     const { count } = await db.from("instagram_media").select("id", { count: "exact", head: true });
     const firstRun = !count;
 
-    const [posts, stories] = await Promise.all([fetchPosts(token, firstRun ? 4 : 1), fetchStories(token)]);
+    const [posts, stories] = await Promise.all([fetchPosts(base, token, firstRun ? 4 : 1), fetchStories(base, token)]);
     const candidates = [...flatten(stories.items, "story"), ...flatten(posts, "post")];
 
     const ids = candidates.map((c) => c.ig_id);

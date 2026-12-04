@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { blobConfigured, instagramConfigured } from "@/lib/instagram";
+import { blobConfigured, instagramConfigured, systemTokenMode } from "@/lib/instagram";
 import { Alert, Badge, EmptyState, PageHeader, buttonClasses, cn } from "@/components/ui";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { InstagramIcon, PlayIcon } from "@/components/brand/icons";
@@ -90,6 +90,9 @@ export default async function AdminGaleriaPage({
 
   const media = (items ?? []) as Media[];
   const ready = instagramConfigured() && blobConfigured();
+  // System-token mode is "connected" from the env alone (row appears on first sync).
+  const system = systemTokenMode();
+  const connected = Boolean(account) || system;
 
   return (
     <div>
@@ -117,26 +120,26 @@ export default async function AdminGaleriaPage({
               <>
                 <p className="font-semibold text-ink">Falta configurar la conexión</p>
                 <p className="mt-1 text-ink/60">
-                  {instagramConfigured() ? "" : "Agrega INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET en Vercel. "}
+                  {instagramConfigured() ? "" : "Agrega INSTAGRAM_ACCESS_TOKEN e INSTAGRAM_USER_ID en Vercel. "}
                   {blobConfigured() ? "" : "Conecta un almacenamiento Vercel Blob al proyecto. "}
                   Los pasos están en docs/INSTAGRAM.md.
                 </p>
               </>
-            ) : account ? (
+            ) : connected ? (
               <>
                 <p className="font-semibold text-ink">
-                  Conectado{account.username ? ` como @${account.username}` : ""}
+                  Conectado{account?.username ? ` como @${account.username}` : ""}
                 </p>
                 <p className="mt-1 text-ink/60">
-                  {account.last_sync_at
+                  {account?.last_sync_at
                     ? `Última sincronización: ${dateTimeFmt.format(new Date(account.last_sync_at))}.`
                     : "Aún no se ha sincronizado."}{" "}
                   Se sincroniza sola cada 4 horas.
                 </p>
-                {account.last_sync_error && (
+                {account?.last_sync_error && (
                   <p className="mt-1 text-red-700">Último error: {account.last_sync_error}</p>
                 )}
-                {expiresSoon(account.token_expires_at) && (
+                {!system && account && expiresSoon(account.token_expires_at) && (
                     <p className="mt-1 text-amber-800">
                       El permiso de Instagram vence pronto. Vuelve a conectar.
                     </p>
@@ -155,13 +158,14 @@ export default async function AdminGaleriaPage({
 
         {ready && (
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            {account ? (
+            {connected ? (
               <>
                 <form action={syncNowAction} className="sm:w-auto">
                   <SubmitButton pendingText="Sincronizando…" size="md" className="sm:w-auto">
                     Sincronizar ahora
                   </SubmitButton>
                 </form>
+                {!system && (<>
                 <a href="/api/instagram/connect" className={buttonClasses({ variant: "secondary", size: "md", block: true, className: "sm:w-auto" })}>
                   Volver a conectar
                 </a>
@@ -170,6 +174,7 @@ export default async function AdminGaleriaPage({
                     Desconectar
                   </SubmitButton>
                 </form>
+                </>)}
               </>
             ) : (
               <a href="/api/instagram/connect" className={buttonClasses({ size: "md", block: true, className: "sm:w-auto" })}>
