@@ -4,6 +4,8 @@ import { Logo } from "@/components/brand/Logo";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Alert, Card, Field, Input } from "@/components/ui";
 
+export const metadata = { title: "Ingresar | Fajicat", robots: { index: false, follow: true } };
+
 export default async function LoginPage({
   searchParams,
 }: {
@@ -47,6 +49,14 @@ export default async function LoginPage({
               placeholder="Contraseña"
             />
           </Field>
+          <div className="-mt-2 flex justify-end">
+            <Link
+              href="/auth/recuperar"
+              className="inline-flex min-h-10 items-center text-sm font-semibold text-brand-orange"
+            >
+              ¿Olvidaste tu contraseña?
+            </Link>
+          </div>
           <SubmitButton pendingText="Ingresando…">Ingresar</SubmitButton>
           <p className="text-center text-sm text-ink/60">
             ¿No tienes cuenta?{" "}

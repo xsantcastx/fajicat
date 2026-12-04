@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui";
 
-export const metadata = { title: "Pago no completado — Fajicat" };
+export const metadata = { title: "Pago no completado — Fajicat", robots: { index: false, follow: false } };
 
 export default function ErrorPage() {
   return (

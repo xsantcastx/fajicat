@@ -64,6 +64,71 @@ export async function signup(formData: FormData) {
   redirect("/auth/login?registered=1");
 }
 
+/** Sends the reset link. Always reports success so nobody can probe which emails exist. */
+export async function requestPasswordReset(formData: FormData) {
+  if (!isSupabaseConfigured()) {
+    redirect(`/auth/recuperar?error=${encodeURIComponent("La recuperación aún no está disponible.")}`);
+  }
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) redirect(`/auth/recuperar?error=${encodeURIComponent("Escribe tu correo.")}`);
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${SITE_URL}/auth/callback?next=/auth/nueva-clave`,
+  });
+  // Only surface rate limits; "user not found" must look like success.
+  if (error && /rate limit|too many|security purposes/i.test(error.message)) {
+    redirect(`/auth/recuperar?error=${encodeURIComponent(authError(error.message))}`);
+  }
+  redirect("/auth/recuperar?sent=1");
+}
+
+/** Sets a new password for the signed-in user (after the email link, or from Mi cuenta). */
+export async function updatePassword(formData: FormData) {
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 6) {
+    redirect(`/auth/nueva-clave?error=${encodeURIComponent("La contraseña debe tener mínimo 6 caracteres.")}`);
+  }
+  if (password !== confirm) {
+    redirect(`/auth/nueva-clave?error=${encodeURIComponent("Las contraseñas no coinciden.")}`);
+  }
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    redirect(`/auth/recuperar?error=${encodeURIComponent("El enlace venció. Pide uno nuevo.")}`);
+  }
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    const msg = /different from the old|same password/i.test(error.message)
+      ? "La nueva contraseña debe ser distinta a la anterior."
+      : authError(error.message);
+    redirect(`/auth/nueva-clave?error=${encodeURIComponent(msg)}`);
+  }
+  redirect("/cuenta?ok=clave");
+}
+
+/** Customer edits their own name/phone (the DB only lets them touch these two columns). */
+export async function updateProfile(formData: FormData) {
+  const full_name = String(formData.get("full_name") ?? "").trim().slice(0, 120);
+  const phone = String(formData.get("phone") ?? "").replace(/[^\d+ ]/g, "").trim().slice(0, 20);
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/auth/login");
+  const { error } = await supabase
+    .from("profiles")
+    .update({ full_name: full_name || null, phone: phone || null })
+    .eq("id", user.id);
+  if (error) {
+    redirect(`/cuenta?error=${encodeURIComponent("No se pudieron guardar tus datos. Inténtalo de nuevo.")}`);
+  }
+  redirect("/cuenta?ok=datos");
+}
+
 export async function logout() {
   if (isSupabaseConfigured()) {
     const supabase = await createClient();

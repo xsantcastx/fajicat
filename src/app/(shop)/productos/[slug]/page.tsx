@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/JsonLd";
-import { breadcrumbLd } from "@/lib/seo";
+import { breadcrumbLd, productLd } from "@/lib/seo";
+import { SHIPPING_FEE } from "@/lib/shipping";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
@@ -8,8 +9,6 @@ import { AddToCart } from "@/components/storefront/AddToCart";
 import { SizeGuide } from "@/components/storefront/SizeGuide";
 
 export const revalidate = 60;
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export async function generateStaticParams() {
   const products = await getProducts();
@@ -55,40 +54,10 @@ export default async function ProductPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
-  const prices = product.variants.map((v) => v.price ?? product.base_price);
-  const inStock = product.variants.some((v) => v.stock_qty > 0);
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description ?? undefined,
-    brand: { "@type": "Brand", name: "Fajicat" },
-    category: "Fajas postquirúrgicas para mascotas",
-    image: product.images.map((i) => i.url),
-    offers: {
-      "@type": "AggregateOffer",
-      priceCurrency: "COP",
-      lowPrice: prices.length ? Math.min(...prices) : product.base_price,
-      highPrice: prices.length ? Math.max(...prices) : product.base_price,
-      offerCount: Math.max(1, product.variants.length),
-      availability: inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      url: `${SITE_URL}/productos/${product.slug}`,
-      seller: { "@id": `${SITE_URL}/#organization` },
-      eligibleRegion: { "@type": "Country", name: "Colombia" },
-    },
-  };
-
   return (
     // pb-28 leaves room for the phone sticky bar
     <section className="mx-auto max-w-5xl px-5 py-8 pb-28 sm:py-12 sm:pb-12">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+      <JsonLd data={productLd(product, SHIPPING_FEE)} />
       <JsonLd
         data={breadcrumbLd([
           { name: "Productos", path: "/productos" },

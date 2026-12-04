@@ -4,6 +4,8 @@ import { Logo } from "@/components/brand/Logo";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Alert, Card, Field, Input } from "@/components/ui";
 
+export const metadata = { title: "Crear cuenta | Fajicat", robots: { index: false, follow: true } };
+
 export default async function RegistroPage({
   searchParams,
 }: {

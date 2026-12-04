@@ -98,6 +98,74 @@ export function organizationLd() {
   };
 }
 
+/** Shipping + returns, shared by every offer (Google merchant listings ask for both). */
+function offerExtras(shippingFee: number) {
+  return {
+    shippingDetails: {
+      "@type": "OfferShippingDetails",
+      shippingRate: { "@type": "MonetaryAmount", value: shippingFee, currency: "COP" },
+      shippingDestination: { "@type": "DefinedRegion", addressCountry: BUSINESS.country },
+      deliveryTime: {
+        "@type": "ShippingDeliveryTime",
+        handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
+        transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 6, unitCode: "DAY" },
+      },
+    },
+    // Mirrors /legal/envios-devoluciones: 5 business days, unused, original packaging.
+    hasMerchantReturnPolicy: {
+      "@type": "MerchantReturnPolicy",
+      applicableCountry: BUSINESS.country,
+      returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+      merchantReturnDays: 5,
+      returnMethod: "https://schema.org/ReturnByMail",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+}
+
+type LdProduct = {
+  slug: string;
+  name: string;
+  description: string | null;
+  base_price: number;
+  category: { name: string } | null;
+  images: { url: string; alt: string | null }[];
+  variants: { size: string; sku: string | null; price: number | null; stock_qty: number }[];
+};
+
+/** Product with one Offer per size, so Google sees each size's price and stock. */
+export function productLd(p: LdProduct, shippingFee: number) {
+  const url = `${SITE_URL}/productos/${p.slug}`;
+  const variants = p.variants.length
+    ? p.variants
+    : [{ size: "", sku: null, price: null, stock_qty: 1 }];
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "@id": `${url}#product`,
+    name: p.name,
+    description: p.description ?? BUSINESS.tagline,
+    url,
+    sku: p.slug,
+    brand: { "@type": "Brand", name: BUSINESS.name },
+    category: p.category?.name ?? "Fajas postquirúrgicas para mascotas",
+    image: p.images.map((i) => i.url),
+    offers: variants.map((v) => ({
+      "@type": "Offer",
+      ...(v.size ? { name: `Talla ${v.size}` } : {}),
+      sku: v.sku ?? (v.size ? `${p.slug}-${v.size}` : p.slug),
+      price: Number(v.price ?? p.base_price),
+      priceCurrency: "COP",
+      availability:
+        v.stock_qty > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+      url,
+      seller: { "@id": ORG_ID },
+      ...offerExtras(shippingFee),
+    })),
+  };
+}
+
 export function faqLd(faqs: { q: string; a: string }[]) {
   return {
     "@context": "https://schema.org",

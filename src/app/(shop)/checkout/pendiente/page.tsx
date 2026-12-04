@@ -1,7 +1,7 @@
 import { ButtonLink } from "@/components/ui";
 import { ClearCartOnMount } from "@/components/storefront/ClearCartOnMount";
 
-export const metadata = { title: "Pago pendiente — Fajicat" };
+export const metadata = { title: "Pago pendiente — Fajicat", robots: { index: false, follow: false } };
 
 export default function PendientePage() {
   return (

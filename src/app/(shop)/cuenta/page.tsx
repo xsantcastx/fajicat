@@ -1,12 +1,24 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { logout } from "@/app/auth/actions";
+import { logout, updateProfile } from "@/app/auth/actions";
 import { formatCOP } from "@/lib/format";
 import { SubmitButton } from "@/components/admin/SubmitButton";
-import { ButtonLink, Card, EmptyState, StatusBadge } from "@/components/ui";
+import { Alert, ButtonLink, Card, EmptyState, Field, Input, StatusBadge } from "@/components/ui";
 
-export default async function CuentaPage() {
+export const metadata = { title: "Mi cuenta | Fajicat", robots: { index: false, follow: false } };
+
+const OK: Record<string, string> = {
+  datos: "Tus datos se guardaron.",
+  clave: "Tu contraseña se cambió.",
+};
+
+export default async function CuentaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ ok?: string; error?: string }>;
+}) {
+  const sp = await searchParams;
   if (!isSupabaseConfigured()) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 text-center">
@@ -51,10 +63,10 @@ export default async function CuentaPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">Mi cuenta</h1>
-          <p className="mt-1 break-words text-ink/60">
-            {profile?.full_name || user.email}
-          </p>
-          <p className="break-all text-sm text-ink/55">{user.email}</p>
+          {profile?.full_name && (
+            <p className="mt-1 break-words text-ink/60">{profile.full_name}</p>
+          )}
+          <p className="mt-1 break-all text-sm text-ink/55">{user.email}</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end">
           {profile?.role === "admin" && (
@@ -73,6 +85,53 @@ export default async function CuentaPage() {
           </form>
         </div>
       </div>
+
+      {sp.ok && OK[sp.ok] && (
+        <Alert tone="success" className="mt-6">
+          {OK[sp.ok]}
+        </Alert>
+      )}
+      {sp.error && (
+        <Alert tone="error" className="mt-6">
+          {sp.error}
+        </Alert>
+      )}
+
+      <h2 className="mt-10 text-xl font-bold text-ink">Mis datos</h2>
+      <Card className="mt-4">
+        <form action={updateProfile} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Nombre" htmlFor="full_name">
+              <Input
+                id="full_name"
+                name="full_name"
+                autoComplete="name"
+                defaultValue={profile?.full_name ?? ""}
+                maxLength={120}
+              />
+            </Field>
+            <Field label="Celular / WhatsApp" htmlFor="phone">
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                defaultValue={profile?.phone ?? ""}
+                maxLength={20}
+              />
+            </Field>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <SubmitButton pendingText="Guardando…" block={false}>
+              Guardar datos
+            </SubmitButton>
+            <ButtonLink href="/auth/nueva-clave" variant="secondary">
+              Cambiar contraseña
+            </ButtonLink>
+          </div>
+        </form>
+      </Card>
 
       <h2 className="mt-10 text-xl font-bold text-ink">Mis pedidos</h2>
       {orders.length === 0 ? (

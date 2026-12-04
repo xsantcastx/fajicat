@@ -3,7 +3,7 @@ import { isMercadoPagoConfigured } from "@/lib/payments";
 import { CheckoutForm } from "@/components/storefront/CheckoutForm";
 import { ButtonLink } from "@/components/ui";
 
-export const metadata = { title: "Finalizar compra — Fajicat" };
+export const metadata = { title: "Finalizar compra — Fajicat", robots: { index: false, follow: false } };
 
 export default function CheckoutPage() {
   const ready = isSupabaseConfigured() && isMercadoPagoConfigured();

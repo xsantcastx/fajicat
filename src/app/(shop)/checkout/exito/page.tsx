@@ -2,7 +2,7 @@ import { ButtonAnchor, ButtonLink } from "@/components/ui";
 import { ClearCartOnMount } from "@/components/storefront/ClearCartOnMount";
 import { WhatsAppIcon } from "@/components/brand/icons";
 
-export const metadata = { title: "Tu pedido — Fajicat" };
+export const metadata = { title: "Tu pedido — Fajicat", robots: { index: false, follow: false } };
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 

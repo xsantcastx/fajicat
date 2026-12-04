@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Política de privacidad | Fajicat",
+  description:
+    "Cómo Fajicat recoge, usa y protege tus datos personales al comprar fajas postquirúrgicas para mascotas, conforme a la Ley 1581 de 2012 de Colombia.",
   alternates: { canonical: "/legal/privacidad" },
 };
 
