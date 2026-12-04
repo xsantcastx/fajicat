@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { SubmitButton } from "./SubmitButton";
 import {
+  cn,
   Card,
   CardHeader,
   Checkbox,
@@ -30,6 +31,25 @@ function cop(n: number) {
 
 type Client = { id: string; name: string };
 
+/** A client invoiced before, with what they ordered last time. */
+export type FrequentClient = {
+  id: string;
+  name: string;
+  count: number;
+  lastAt: string; // ISO
+  quantities: Record<string, number>;
+};
+
+const EMPTY_QTY = { XS: 0, S: 0, M: 0, L: 0, XL: 0 };
+
+function shortDate(iso: string) {
+  return new Date(iso).toLocaleDateString("es-CO", {
+    day: "numeric",
+    month: "short",
+    timeZone: "America/Bogota",
+  });
+}
+
 export type InvoiceInitial = {
   orderId: string;
   clientId: string;
@@ -49,6 +69,7 @@ function todayInBogota() {
 
 export function InvoiceForm({
   clients,
+  frequent = [],
   initial,
   defaultClientId,
   prices: pricesProp,
@@ -57,6 +78,8 @@ export function InvoiceForm({
   pendingLabel = "Creando factura…",
 }: {
   clients: Client[];
+  /** Most-invoiced clients; tapping one fills client + last order. */
+  frequent?: FrequentClient[];
   initial?: InvoiceInitial;
   /** Preselected client when creating (from ?client=). */
   defaultClientId?: string;
@@ -68,8 +91,21 @@ export function InvoiceForm({
 }) {
   const PRICE = { ...PRICES, ...pricesProp };
   const [qty, setQty] = useState<Record<string, number>>(
-    initial?.quantities ?? { XS: 0, S: 0, M: 0, L: 0, XL: 0 },
+    initial?.quantities ?? EMPTY_QTY,
   );
+  const [clientId, setClientId] = useState(initial?.clientId ?? defaultClientId ?? "");
+  const [filledFrom, setFilledFrom] = useState<FrequentClient | null>(null);
+
+  const pickClient = (id: string, fill: boolean) => {
+    setClientId(id);
+    const f = frequent.find((c) => c.id === id);
+    if (fill && f) {
+      setQty({ ...EMPTY_QTY, ...f.quantities });
+      setFilledFrom(f);
+    } else {
+      setFilledFrom(null);
+    }
+  };
   const subtotal = SIZES.reduce((s, k) => s + qty[k] * PRICE[k], 0);
   const units = SIZES.reduce((s, k) => s + qty[k], 0);
 
@@ -85,6 +121,45 @@ export function InvoiceForm({
   return (
     <form action={action} className="mt-6 space-y-4 pb-28 sm:space-y-6 sm:pb-0">
       {initial && <input type="hidden" name="order_id" value={initial.orderId} />}
+
+      {!initial && frequent.length > 0 && (
+        <Card>
+          <CardHeader
+            title="Clientes frecuentes"
+            description="Toca uno: se elige el cliente y se copia su último pedido."
+          />
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {frequent.map((f) => {
+              const active = clientId === f.id;
+              const units = Object.values(f.quantities).reduce((a, b) => a + b, 0);
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => pickClient(f.id, true)}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-4 py-2 text-left transition",
+                    active
+                      ? "border-brand-orange bg-brand-orange/10"
+                      : "border-ink/10 bg-white hover:border-brand-orange/40",
+                  )}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold text-ink">{f.name}</span>
+                    <span className="block text-sm text-ink/55">
+                      {f.count} factura{f.count === 1 ? "" : "s"} · última {shortDate(f.lastAt)}
+                    </span>
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold text-brand-orange">
+                    {units} u.
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       <Card>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -104,7 +179,9 @@ export function InvoiceForm({
               id="client_id"
               name="client_id"
               required
-              defaultValue={initial?.clientId ?? defaultClientId ?? ""}
+              value={clientId}
+              // Auto-fill from their last order only if nothing was typed yet
+              onChange={(e) => pickClient(e.target.value, !initial && units === 0)}
             >
               <option value="" disabled>
                 Selecciona un cliente…
@@ -133,6 +210,21 @@ export function InvoiceForm({
           title="Cantidades por talla"
           description={units > 0 ? `${units} unidad${units === 1 ? "" : "es"}` : "Usa + y − para agregar"}
         />
+        {filledFrom && filledFrom.id === clientId && (
+          <div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-brand-green/10 px-3 py-2 text-sm text-ink/75">
+            <span>Copiado del pedido del {shortDate(filledFrom.lastAt)}. Ajusta si cambió.</span>
+            <button
+              type="button"
+              onClick={() => {
+                setQty(EMPTY_QTY);
+                setFilledFrom(null);
+              }}
+              className="h-10 shrink-0 px-2 font-semibold text-brand-orange"
+            >
+              Vaciar
+            </button>
+          </div>
+        )}
         <ul className="divide-y divide-ink/10">
           {SIZES.map((s) => (
             <li key={s} className="flex items-center gap-3 py-3">

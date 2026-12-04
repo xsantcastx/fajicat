@@ -24,7 +24,8 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
 }
 
 export function Select({ className, ...props }: ComponentProps<"select">) {
-  return <select className={cn(inputClasses, "pr-10", className)} {...props} />;
+  // Native arrow sits flush against the border on iOS/Chrome; draw our own.
+  return <select className={cn(inputClasses, "select-chevron appearance-none pr-11", className)} {...props} />;
 }
 
 export function Textarea({ className, ...props }: ComponentProps<"textarea">) {

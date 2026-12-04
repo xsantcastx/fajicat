@@ -91,7 +91,7 @@ export async function loadInvoice(
     if (c?.phone) clientPhone = c.phone;
   }
 
-  const rows: InvoiceRow[] = INVOICE_SIZES.map((s) => {
+  const allRows: InvoiceRow[] = INVOICE_SIZES.map((s) => {
     const forSize = items.filter((i) => i.size === s);
     return {
       size: s,
@@ -103,6 +103,10 @@ export async function loadInvoice(
       line_total: forSize.reduce((sum, i) => sum + Number(i.line_total), 0),
     };
   });
+
+  // Only the sizes the client actually ordered (all five only if none were).
+  const ordered = allRows.filter((r) => r.quantity > 0);
+  const rows = ordered.length ? ordered : allRows;
 
   const subtotal = rows.reduce((sum, r) => sum + r.line_total, 0);
   const promo = order.promo_total != null ? Number(order.promo_total) : null;
