@@ -3,24 +3,18 @@ import { createClient } from "@/lib/supabase/server";
 import { formatCOP } from "@/lib/format";
 import { resolveRange } from "@/lib/dateRange";
 import { DateRangePicker } from "@/components/admin/DateRangePicker";
+import {
+  ButtonLink,
+  Button,
+  Card,
+  Field,
+  PageHeader,
+  Select,
+  StatTile,
+  StatusBadge,
+} from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-const STATUS: Record<string, string> = {
-  pending: "Pendiente",
-  paid: "Pagado",
-  shipped: "Enviado",
-  delivered: "Entregado",
-  cancelled: "Cancelado",
-};
-
-const STATUS_TONE: Record<string, string> = {
-  pending: "bg-brand-orange/15 text-brand-orange-dark",
-  paid: "bg-brand-green/20 text-brand-green-dark",
-  shipped: "bg-brand-blue/20 text-ink/80",
-  delivered: "bg-brand-green/20 text-brand-green-dark",
-  cancelled: "bg-cream text-ink/60",
-};
 
 const STATUS_FILTER_OPTIONS: [string, string][] = [
   ["all", "Todos los estados"],
@@ -73,12 +67,11 @@ export default async function AdminPedidos({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">Pedidos</h1>
-          <p className="mt-1 text-sm capitalize text-ink/60">{range.label}</p>
-        </div>
-      </div>
+      <PageHeader
+        className="mb-0"
+        title="Pedidos"
+        description={<span className="capitalize">{range.label}</span>}
+      />
 
       <DateRangePicker
         resolved={range}
@@ -88,17 +81,17 @@ export default async function AdminPedidos({
 
       {/* Summary tiles */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <SummaryTile label="Pedidos" value={orders.length} />
-        <SummaryTile label="Ingresos" value={formatCOP(revenue)} accent />
-        <SummaryTile label="Pagados" value={paidOrders.length} />
-        <SummaryTile label="Pendientes" value={pendingCount} />
+        <StatTile label="Pedidos" value={orders.length} />
+        <StatTile label="Ingresos" value={formatCOP(revenue)} accent />
+        <StatTile label="Pagados" value={paidOrders.length} />
+        <StatTile label="Pendientes" value={pendingCount} />
       </section>
 
       {/* Status filter — GET form so it participates in the URL */}
       <form
         method="GET"
         action="/admin/pedidos"
-        className="flex flex-wrap items-center gap-3 rounded-2xl border border-ink/10 bg-white p-4"
+        className="grid grid-cols-1 gap-3 rounded-2xl border border-ink/10 bg-white p-4 sm:grid-cols-[minmax(0,16rem)_auto_auto] sm:items-end sm:justify-start"
       >
         <input type="hidden" name="range" value={range.key} />
         {range.key === "custom" && (
@@ -115,66 +108,57 @@ export default async function AdminPedidos({
             />
           </>
         )}
-        <label className="flex items-center gap-2 text-xs text-ink/60">
-          Estado
-          <select
+        <Field label="Estado" htmlFor="status-filter">
+          <Select
+            id="status-filter"
             name="status"
             defaultValue={statusFilter ?? "all"}
-            className="rounded-lg border border-ink/10 bg-white px-3 py-1.5 text-sm text-ink focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30"
           >
             {STATUS_FILTER_OPTIONS.map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>
             ))}
-          </select>
-        </label>
-        <button
-          type="submit"
-          className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-ink/85"
-        >
+          </Select>
+        </Field>
+        <Button type="submit" variant="secondary" block>
           Aplicar
-        </button>
+        </Button>
         {statusFilter && (
-          <Link
+          <ButtonLink
             href={`/admin/pedidos?range=${range.key}`}
-            className="ml-auto text-xs text-ink/55 hover:text-brand-orange"
+            variant="ghost"
+            block
           >
             Limpiar filtro
-          </Link>
+          </ButtonLink>
         )}
       </form>
 
-      <div className="rounded-2xl border border-ink/10 bg-white">
+      <Card padded={false} className="overflow-hidden">
         {/* Mobile: cards */}
         <ul className="divide-y divide-ink/10 sm:hidden">
           {orders.map((o) => (
             <li key={o.id}>
               <Link
                 href={`/admin/pedidos/${o.id}`}
-                className="block p-4 hover:bg-cream"
+                className="block p-4 hover:bg-cream active:bg-cream"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="truncate font-medium text-ink">
                     {o.contact_name || `#${o.id.slice(0, 8)}`}
                   </p>
-                  <p className="text-sm font-semibold text-ink">
+                  <p className="shrink-0 text-sm font-semibold text-ink">
                     {formatCOP(Number(o.total))}
                   </p>
                 </div>
-                <div className="mt-1 flex items-center justify-between gap-2 text-xs text-ink/50">
+                <div className="mt-2 flex items-center justify-between gap-2 text-sm text-ink/60">
                   <span className="truncate">
                     #{o.id.slice(0, 8)} ·{" "}
                     {new Date(o.created_at).toLocaleDateString("es-CO")} ·{" "}
                     {o.channel}
                   </span>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 font-semibold ${
-                      STATUS_TONE[o.status] ?? "bg-cream text-ink/70"
-                    }`}
-                  >
-                    {STATUS[o.status] ?? o.status}
-                  </span>
+                  <StatusBadge status={o.status} />
                 </div>
               </Link>
             </li>
@@ -202,7 +186,7 @@ export default async function AdminPedidos({
                     >
                       #{o.id.slice(0, 8)}
                     </Link>
-                    <div className="text-xs text-ink/50">
+                    <div className="text-xs text-ink/60">
                       {new Date(o.created_at).toLocaleDateString("es-CO")}
                     </div>
                   </td>
@@ -210,25 +194,19 @@ export default async function AdminPedidos({
                   <td className="px-4 py-3">{formatCOP(Number(o.total))}</td>
                   <td className="px-4 py-3">{o.channel}</td>
                   <td className="px-4 py-3">
-                    <span
-                      className={`inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        STATUS_TONE[o.status] ?? "bg-cream text-ink/70"
-                      }`}
-                    >
-                      {STATUS[o.status] ?? o.status}
-                    </span>
+                    <StatusBadge status={o.status} />
                   </td>
                 </tr>
               ))}
               {orders.length > 0 && (
                 <tr className="bg-cream/50 font-semibold text-ink">
                   <td className="px-4 py-3">Total</td>
-                  <td className="px-4 py-3 text-ink/50">
+                  <td className="px-4 py-3 text-ink/60">
                     {orders.length} pedido{orders.length === 1 ? "" : "s"}
                   </td>
                   <td className="px-4 py-3">{formatCOP(revenue)}</td>
                   <td className="px-4 py-3" colSpan={2}>
-                    <span className="text-xs font-normal text-ink/50">
+                    <span className="text-xs font-normal text-ink/60">
                       Solo pagados
                     </span>
                   </td>
@@ -238,37 +216,12 @@ export default async function AdminPedidos({
           </table>
         </div>
         {orders.length === 0 && (
-          <p className="px-4 py-8 text-center text-ink/50">
+          <p className="px-4 py-8 text-center text-ink/60">
             No hay pedidos en el período{statusFilter ? " y filtro" : ""}{" "}
             seleccionado.
           </p>
         )}
-      </div>
-    </div>
-  );
-}
-
-function SummaryTile({
-  label,
-  value,
-  accent = false,
-}: {
-  label: string;
-  value: string | number;
-  accent?: boolean;
-}) {
-  return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-ink/55">
-        {label}
-      </p>
-      <p
-        className={`mt-1 text-lg font-bold ${
-          accent ? "text-brand-orange" : "text-ink"
-        }`}
-      >
-        {value}
-      </p>
+      </Card>
     </div>
   );
 }

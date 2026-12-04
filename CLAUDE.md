@@ -1,5 +1,9 @@
 @AGENTS.md
 
+# Design system
+
+UI kit: `src/components/ui/` (import from `@/components/ui`). Rules: `docs/DESIGN.md`. Live reference artifact: https://claude.ai/artifact/H2b7srym6e7CiSxS33wGvu — keep it in sync when tokens or components change.
+
 # Mobile-first (non-negotiable)
 
 The client runs the admin and the customers shop **from phones**. Every page must work at **375px**.

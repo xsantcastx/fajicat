@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { addProductImage, deleteProductImage } from "@/app/admin/actions";
+import { Alert, Spinner, buttonClasses } from "@/components/ui";
 
 type Img = { id: string; url: string };
 
@@ -41,35 +42,61 @@ export function ImageManager({
 
   return (
     <div>
-      <div className="flex flex-wrap gap-3">
-        {images.map((img) => (
-          <div
-            key={img.id}
-            className="relative h-24 w-24 overflow-hidden rounded-xl border border-ink/10"
-          >
-            <Image src={img.url} alt="" fill className="object-cover" sizes="96px" />
-            <button
-              type="button"
-              onClick={() => deleteProductImage(img.id, img.url, productId)}
-              className="absolute right-1 top-1 rounded-full bg-black/60 px-1.5 text-xs text-white"
-              aria-label="Eliminar imagen"
+      {images.length > 0 && (
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {images.map((img) => (
+            <div
+              key={img.id}
+              className="relative aspect-square overflow-hidden rounded-xl border border-ink/10 bg-cream"
             >
-              ✕
-            </button>
-          </div>
-        ))}
-      </div>
-      <label className="mt-3 inline-block cursor-pointer rounded-full border border-brand-orange px-4 py-2 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange/10">
-        {uploading ? "Subiendo…" : "Subir imagen"}
+              <Image
+                src={img.url}
+                alt=""
+                fill
+                className="object-cover"
+                sizes="(min-width: 640px) 160px, 50vw"
+              />
+              <button
+                type="button"
+                onClick={() => deleteProductImage(img.id, img.url, productId)}
+                className="absolute right-1.5 top-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-base text-white transition active:bg-black/80"
+                aria-label="Eliminar imagen"
+              >
+                ✕
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+      <label
+        aria-disabled={uploading}
+        className={buttonClasses({
+          variant: "secondary",
+          size: "lg",
+          block: true,
+          className: `cursor-pointer ${images.length > 0 ? "mt-4" : ""}`,
+        })}
+      >
+        {uploading ? (
+          <>
+            <Spinner /> Subiendo…
+          </>
+        ) : (
+          "Subir imagen"
+        )}
         <input
           type="file"
           accept="image/*"
           onChange={onFile}
           disabled={uploading}
-          className="hidden"
+          className="sr-only"
         />
       </label>
-      {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+      {error && (
+        <Alert tone="error" className="mt-3">
+          {error}
+        </Alert>
+      )}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { formatCOP } from "@/lib/format";
+import { Card } from "@/components/ui";
 
 /**
  * Vertical bar chart for revenue over time. Hand-rolled SVG — one bar per
@@ -26,11 +27,11 @@ export function RevenueTrend({
   const labelStep = Math.max(1, Math.ceil(buckets.length / 6));
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-5">
-      <div className="flex items-baseline justify-between">
+    <Card>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <div>
           <h2 className="text-lg font-bold text-ink">Ingresos por período</h2>
-          <p className="text-xs text-ink/50">
+          <p className="text-sm text-ink/60">
             {bucket === "day" ? "Por día" : "Por semana"} · pedidos pagados
           </p>
         </div>
@@ -81,7 +82,7 @@ export function RevenueTrend({
               );
             })}
           </svg>
-          <div className="mt-2 flex justify-between text-[10px] text-ink/50">
+          <div className="mt-2 flex justify-between text-xs text-ink/60">
             {buckets.map((b, i) =>
               i % labelStep === 0 || i === buckets.length - 1 ? (
                 <span key={i} className="truncate">
@@ -92,10 +93,10 @@ export function RevenueTrend({
           </div>
         </div>
       ) : (
-        <p className="py-10 text-center text-sm text-ink/50">
+        <p className="py-10 text-center text-sm text-ink/60">
           Sin pedidos pagados en el período.
         </p>
       )}
-    </div>
+    </Card>
   );
 }

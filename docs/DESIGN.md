@@ -7,6 +7,55 @@ you're writing — don't add a one-off exception.
 Companion rules (mobile-first, form-submit) live in [`CLAUDE.md`](../CLAUDE.md)
 and always apply on top of this doc.
 
+
+> **Live reference:** [Fajicat Design System artifact](https://claude.ai/artifact/H2b7srym6e7CiSxS33wGvu) — tokens, component previews, guidelines. Update it when this doc or `src/components/ui/` changes.
+
+---
+
+## 0. Component kit (use this first)
+
+The rules below are implemented as React primitives in
+[`src/components/ui/`](../src/components/ui/). **Import from
+`@/components/ui` before writing any class string by hand** — the class
+recipes in later sections are what the components render, kept here for
+reference and for the rare one-off.
+
+| Component | Use for | Key props |
+| --- | --- | --- |
+| `Button` / `ButtonLink` / `ButtonAnchor` | Every button, link-as-button (`Link`), and plain `<a>` (downloads, route handlers) | `variant`: `primary` · `secondary` · `success` · `ghost` · `danger`; `size`: `sm` (40px) · `md` (44px) · `lg` (48px); `block` = full width on mobile, natural from `sm:` |
+| `buttonClasses()` | Styling something that isn't a button (e.g. a `<label>` file picker) | same as above |
+| `SubmitButton` (`components/admin`) | Submit of every `<form action={serverAction}>` | same + `pendingText`; defaults to `lg` + `block` |
+| `Card`, `CardHeader` | Panels and grouped form sections | `padded` (default on: `p-4 sm:p-6`) |
+| `StatTile` | KPI / summary tiles | `label`, `value`, `accent` |
+| `EmptyState` | Nothing-to-show states with an optional action | `action` |
+| `Field` + `Input` / `Select` / `Textarea` / `Label` | All form controls | `Field`: `label`, `htmlFor`, `hint`, `error` |
+| `Badge`, `StatusBadge` | Pills; `StatusBadge` maps order status → label + tone | `tone`: `neutral` · `info` · `success` · `warning` · `danger` |
+| `Alert` | Errors (`?error=` params), warnings, confirmations | `tone`: `info` · `success` · `warning` · `error` |
+| `PageHeader` | Top of every admin page | `title`, `description`, `back={{href,label}}`, `actions` |
+| `Spinner`, `cn()` | Loading indicator; class joiner | — |
+
+### Tokens
+
+Defined once in [`src/app/globals.css`](../src/app/globals.css):
+
+- **Colors** — §1 (`brand-*`, `ink`, `cream`).
+- **Shadows** — `shadow-card` (resting card), `shadow-float` (sticky bars,
+  floating panels) in addition to Tailwind's scale.
+- **`pb-safe`** — bottom padding that clears the iPhone home indicator; use
+  on anything `fixed bottom-0`.
+- Base layer: brand-orange `:focus-visible` ring, `touch-action:
+  manipulation` on controls (no double-tap delay), reduced-motion support.
+
+### Mobile contract (enforced by the kit)
+
+- Every button size is ≥ 40px tall; inputs are ≥ 44px.
+- Inputs use **16px text below `sm:`** (`text-base sm:text-sm`) — anything
+  smaller makes iOS Safari zoom the page on focus.
+- `block` buttons stack full-width on phones; put primary actions first.
+- Long forms on phones get a **sticky bottom bar** with the total + submit
+  (see `InvoiceForm`): `fixed inset-x-0 bottom-0 … pb-safe sm:static`, and
+  give the form `pb-28 sm:pb-0` so the bar never covers the last field.
+
 ---
 
 ## 1. Brand palette
@@ -97,7 +146,7 @@ Pick one from the ladder — don't mix radii inside one component.
 | Element                                    | Radius              |
 | ------------------------------------------ | ------------------- |
 | Buttons, pills, badges, status chips       | `rounded-full`      |
-| Inputs, small controls                     | `rounded-lg`        |
+| Inputs, small controls                     | `rounded-xl`        |
 | Cards, admin tables, panels                | `rounded-2xl`       |
 | Feature cards, hero photo frame, CTA banner | `rounded-3xl` or `rounded-[2.5rem]` |
 
@@ -163,12 +212,17 @@ warning, not the brand.
 
 ### Input
 
+Use `Input` / `Select` / `Textarea` from the kit. They render:
+
 ```tsx
-className="w-full rounded-lg border border-ink/10 bg-white px-3 py-2
-           text-sm text-ink placeholder:text-ink/40
+className="block w-full min-h-11 rounded-xl border border-ink/15 bg-white
+           px-4 py-2.5 text-base text-ink sm:text-sm placeholder:text-ink/40
            focus:border-brand-orange focus:outline-none
-           focus:ring-2 focus:ring-brand-orange/30"
+           focus:ring-2 focus:ring-brand-orange/25"
 ```
+
+Set `type`, `inputMode`, and `autoComplete` on every field (`tel`, `email`,
+`numeric`, `name`, `address-line1`…) so phones show the right keyboard.
 
 ### Label
 
@@ -400,16 +454,27 @@ No extra outer container — the layout in
 
 ---
 
-## 13. Print (invoices)
+## 13. Invoices: PDF + print
 
-Never modify the invoice layout at
-[`src/app/admin/pedidos/[id]/factura/page.tsx`](../src/app/admin/pedidos/[id]/factura/page.tsx)
-without checking print output. Rules that apply anywhere with a print view:
+The cuenta de cobro exists in two renderers that must stay in sync:
 
-- Wrap fixed-width content (A4 = 210mm) in `overflow-x-auto
-  print:overflow-visible` (CLAUDE.md).
-- Anything chrome (admin sidebar, buttons) must be `print:hidden`.
-- Use the `PrintButton` component, never a raw `window.print()`.
+- **HTML preview** —
+  [`src/app/admin/pedidos/[id]/factura/page.tsx`](../src/app/admin/pedidos/[id]/factura/page.tsx).
+  Wrapped in `InvoicePreview`, which zooms the 210mm page to fit the phone
+  screen (no horizontal scroll) and resets to 100% for print.
+- **Real PDF** — `GET /admin/pedidos/:id/factura/pdf` (`?download=1` forces a
+  download), drawn by [`src/lib/invoicePdf.ts`](../src/lib/invoicePdf.ts)
+  with no dependencies (built-in Helvetica + the logo JPEG). This is the
+  primary action: it works in every phone browser, including Instagram /
+  WhatsApp in-app browsers where `window.print()` does nothing.
+
+Both read the same data from `loadInvoice()` and the issuer details from
+`INVOICE_ISSUER` in [`src/lib/invoice.ts`](../src/lib/invoice.ts) — change
+phone/bank/email there, once. If you change the layout of one renderer,
+change the other.
+
+Print rules (desktop fallback): chrome is `print:hidden`, admin `main` is
+`print:p-0`, and the page is clamped to one A4 sheet.
 
 ---
 
@@ -419,7 +484,7 @@ without checking print output. Rules that apply anywhere with a print view:
   it matches the client's Instagram voice.
 - Admin uses plain text labels, no emoji, except in status pills where a
   small ✓ or ✕ is OK.
-- SVG icons: inline as a component (see the `Spinner` in `SubmitButton`).
+- SVG icons: inline as a component (see `Spinner` in `components/ui/Button.tsx`).
   Don't add an icon library.
 
 ---
@@ -429,7 +494,8 @@ without checking print output. Rules that apply anywhere with a print view:
 **Do**
 
 - Use `bg-brand-*` / `text-ink/*` — never raw hex or `gray-*`.
-- Use `rounded-full` for buttons, `rounded-2xl` for cards, `rounded-lg` for
+- Use the kit in `@/components/ui` before hand-writing classes.
+- Use `rounded-full` for buttons, `rounded-2xl` for cards, `rounded-xl` for
   inputs.
 - Use `SubmitButton` in every server-action form.
 - Give tables a mobile card layout when they have 4+ columns.
@@ -450,7 +516,7 @@ without checking print output. Rules that apply anywhere with a print view:
 
 ## 16. When adding a new admin list page (checklist)
 
-1. `h1` with `text-2xl font-bold text-ink`.
+1. `<PageHeader>` with the primary action in `actions`.
 2. Summary tiles row (money/counts) — §8.
 3. Filter/search bar as a GET form — §10.
 4. Table wrapper — §8, with mobile card layout if 4+ columns.

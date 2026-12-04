@@ -22,7 +22,7 @@ export function CookieConsent() {
   }
 
   return (
-    <div className="fixed bottom-4 left-4 z-50 max-w-sm rounded-2xl border border-ink/10 bg-white p-4 shadow-lg">
+    <div className="fixed bottom-4 left-4 right-4 z-50 max-w-sm sm:right-auto print:hidden rounded-2xl border border-ink/10 bg-white p-4 shadow-lg">
       <p className="text-sm text-ink/70">
         Usamos cookies para mejorar tu experiencia y analizar el tráfico. Al
         continuar, aceptas nuestra{" "}

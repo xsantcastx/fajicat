@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui";
+
 /**
  * Horizontal bar row: quantity sold per talla. Uses the canonical size order
  * XS → XL. Sizes with no sales still render (at 0) so Mariana can see the
@@ -35,17 +37,17 @@ export function SizeBars({
   const total = rows.reduce((s, r) => s + r.qty, 0);
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-5">
-      <div className="flex items-baseline justify-between">
+    <Card>
+      <div className="flex items-baseline justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-ink">Ventas por talla</h2>
-          <p className="text-xs text-ink/50">Unidades pagadas en el período</p>
+          <p className="text-sm text-ink/60">Unidades pagadas en el período</p>
         </div>
         <p className="text-lg font-bold text-brand-green-dark">{total} u.</p>
       </div>
 
       {total === 0 ? (
-        <p className="py-10 text-center text-sm text-ink/50">
+        <p className="py-10 text-center text-sm text-ink/60">
           Sin ventas por talla en el período.
         </p>
       ) : (
@@ -69,6 +71,6 @@ export function SizeBars({
           })}
         </ul>
       )}
-    </div>
+    </Card>
   );
 }

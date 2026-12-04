@@ -1,6 +1,18 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
+// Pages with a sticky bottom CTA bar: the FAB would cover it.
+const HIDDEN_ON = ["/carrito", "/checkout"];
+
 export function WhatsAppFab() {
+  const pathname = usePathname();
+  if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+    return null;
+  }
+
   const href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
     "¡Hola Fajicat! 🐾",
   )}`;
@@ -10,7 +22,7 @@ export function WhatsAppFab() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escríbenos por WhatsApp"
-      className="fixed bottom-5 right-5 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg transition hover:scale-105"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] shadow-lg transition hover:scale-105 sm:right-5"
     >
       <svg
         viewBox="0 0 24 24"

@@ -2,31 +2,11 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "@/components/admin/PrintButton";
 import { SendInvoiceButton } from "@/components/admin/SendInvoiceButton";
+import { InvoicePreview } from "@/components/admin/InvoicePreview";
+import { ButtonAnchor, PageHeader } from "@/components/ui";
+import { INVOICE_ISSUER, formatCOP, loadInvoice } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
-
-type Item = {
-  id: string;
-  product_name: string;
-  size: string | null;
-  quantity: number;
-  unit_price: number | string;
-  line_total: number | string;
-};
-
-// Canonical talla order + fallback prices (used when a size wasn't ordered).
-const SIZES = ["XS", "S", "M", "L", "XL"] as const;
-const CANONICAL_PRICES: Record<string, number> = {
-  XS: 20000,
-  S: 21000,
-  M: 21000,
-  L: 23000,
-  XL: 27000,
-};
-
-function formatCOP(n: number): string {
-  return "$" + Math.round(n).toLocaleString("es-CO");
-}
 
 // Scoped to .factura-page so it doesn't leak into the admin layout.
 const styles = `
@@ -100,7 +80,8 @@ const styles = `
 .factura-page .logo-wrap img { width: 100%; height: auto; display: block; mix-blend-mode: multiply; }
 
 @media print {
-  .factura-page { box-shadow: none; }
+  .factura-page { box-shadow: none; height: 297mm; min-height: 0; overflow: hidden; break-after: avoid; }
+  .factura-zoom { zoom: 1 !important; }
 }
 `;
 
@@ -111,173 +92,152 @@ export default async function FacturaPage({
 }) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: order } = await supabase
-    .from("orders")
-    .select("*, items:order_items(*)")
-    .eq("id", id)
-    .maybeSingle();
-  if (!order) notFound();
+  const inv = await loadInvoice(supabase, id);
+  if (!inv) notFound();
 
-  const items = (order.items ?? []) as Item[];
-  const date = new Date(order.created_at).toLocaleDateString("es-CO", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "2-digit",
-  });
-
-  // Pull client email if this order is linked to a saved client.
-  let clientEmail: string | null = order.contact_email ?? null;
-  if (order.client_id) {
-    const { data: c } = await supabase
-      .from("clients")
-      .select("email")
-      .eq("id", order.client_id)
-      .maybeSingle();
-    if (c?.email) clientEmail = c.email;
-  }
-
-  // Aggregate quantities and totals per talla.
-  const rows = SIZES.map((s) => {
-    const itemsForSize = items.filter((i) => i.size === s);
-    const quantity = itemsForSize.reduce((sum, i) => sum + i.quantity, 0);
-    const unit_price = itemsForSize[0]
-      ? Number(itemsForSize[0].unit_price)
-      : CANONICAL_PRICES[s];
-    const line_total = itemsForSize.reduce(
-      (sum, i) => sum + Number(i.line_total),
-      0,
-    );
-    return { size: s, quantity, unit_price, line_total };
-  });
-
-  const subtotal = rows.reduce((sum, r) => sum + r.line_total, 0);
-  const total = Number(order.total);
-  const shipping = Number(order.shipping ?? 0);
-  const clientName = order.contact_name || `Pedido #${order.id.slice(0, 8)}`;
+  const pdfHref = `/admin/pedidos/${id}/factura/pdf`;
 
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: styles }} />
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-3 print:hidden">
-        <SendInvoiceButton
-          to={clientEmail ?? ""}
-          customer={clientName}
-          date={date}
-          items={
-            rows
-              .filter((r) => r.quantity > 0)
-              .map(
-                (r) =>
-                  `${r.quantity} × ${r.size === "XL" ? "Talla XL" : `Faja talla ${r.size}`} — ${formatCOP(r.line_total)}`,
-              )
-              .join("\n") || "—"
-          }
-          subtotal={formatCOP(subtotal)}
-          total={formatCOP(
-            order.promo_total != null ? Number(order.promo_total) : total,
-          )}
-          total_label={
-            order.promo_total != null &&
-            Number(order.promo_total) !== subtotal
-              ? "Total con promo"
-              : "Total"
-          }
+
+      <div className="print:hidden">
+        <PageHeader
+          back={{ href: `/admin/pedidos/${id}`, label: "Pedido" }}
+          title="Cuenta de cobro"
+          description={`${inv.clientName} · ${inv.date} · ${formatCOP(inv.total)}`}
         />
-        <PrintButton />
+
+        {/* Actions: full-width stack on phones, row on desktop */}
+        <div className="mb-6 grid gap-2 sm:flex sm:flex-wrap sm:items-start">
+          <ButtonAnchor href={`${pdfHref}?download=1`} download block size="lg">
+            <DownloadIcon /> Descargar PDF
+          </ButtonAnchor>
+          <ButtonAnchor
+            href={pdfHref}
+            target="_blank"
+            rel="noopener"
+            variant="secondary"
+            block
+            size="lg"
+          >
+            Ver PDF
+          </ButtonAnchor>
+          <SendInvoiceButton
+            to={inv.clientEmail ?? ""}
+            customer={inv.clientName}
+            date={inv.date}
+            items={
+              inv.rows
+                .filter((r) => r.quantity > 0)
+                .map(
+                  (r) =>
+                    `${r.quantity} × ${r.label} — ${formatCOP(r.line_total)}`,
+                )
+                .join("\n") || "—"
+            }
+            subtotal={formatCOP(inv.subtotal)}
+            total={formatCOP(inv.total)}
+            total_label={inv.totalLabel}
+          />
+          <div className="hidden sm:block">
+            <PrintButton />
+          </div>
+        </div>
       </div>
 
-      <div className="-mx-4 overflow-x-auto sm:mx-0 print:mx-0 print:overflow-visible">
-      <div className="factura-page">
-        <div className="corner-tl"></div>
-        <div className="corner-tl-tab"></div>
-        <div className="corner-tr"></div>
+      <InvoicePreview>
+        <div className="factura-page">
+          <div className="corner-tl"></div>
+          <div className="corner-tl-tab"></div>
+          <div className="corner-tr"></div>
 
-        <header>
-          <div className="brand">FAJICAT</div>
-          <div className="tagline">
-            Comodidad para tu
-            <br />
-            mascota
+          <header>
+            <div className="brand">FAJICAT</div>
+            <div className="tagline">
+              Comodidad para tu
+              <br />
+              mascota
+            </div>
+          </header>
+
+          <hr className="divider" />
+
+          <div className="title-block">
+            <h2>{inv.clientName}</h2>
+            <div className="sub">CUENTA DE COBRO</div>
           </div>
-        </header>
 
-        <hr className="divider" />
-
-        <div className="title-block">
-          <h2>{clientName}</h2>
-          <div className="sub">CUENTA DE COBRO</div>
-        </div>
-
-        <div className="meta">
-          <div className="left">
-            <p>Cel 3145602688</p>
-            <p>mariana.rtp@gmail.com</p>
-            <p>Medellín Ant.</p>
+          <div className="meta">
+            <div className="left">
+              <p>{INVOICE_ISSUER.phone}</p>
+              <p>{INVOICE_ISSUER.email}</p>
+              <p>{INVOICE_ISSUER.city}</p>
+            </div>
+            <div className="right">
+              <span className="line"></span>
+              <br />
+              Fecha: {inv.date}
+            </div>
           </div>
-          <div className="right">
-            <span className="line"></span>
-            <br />
-            Fecha: {date}
-          </div>
-        </div>
 
-        <table className="items">
-          <thead>
-            <tr>
-              <th>TALLAS</th>
-              <th>CANTIDAD</th>
-              <th>PRECIO</th>
-              <th>TOTAL</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.size}>
-                <td>
-                  {r.size === "XL" ? "Talla XL" : `Faja talla ${r.size}`}
-                </td>
-                <td>{r.quantity}</td>
-                <td>{formatCOP(r.unit_price)}</td>
-                <td>
-                  {r.line_total === 0 ? "$0" : formatCOP(r.line_total)}
-                </td>
+          <table className="items">
+            <thead>
+              <tr>
+                <th>TALLAS</th>
+                <th>CANTIDAD</th>
+                <th>PRECIO</th>
+                <th>TOTAL</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {inv.rows.map((r) => (
+                <tr key={r.size}>
+                  <td>{r.label}</td>
+                  <td>{r.quantity}</td>
+                  <td>{formatCOP(r.unit_price)}</td>
+                  <td>{r.line_total === 0 ? "$0" : formatCOP(r.line_total)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-        <div className="summary">
-          <div className="pay">
-            <h3>Métodos de pago</h3>
-            <p>Banco: Bancolombia</p>
-            <p>cuenta ahorros # 33126948170</p>
-          </div>
-          <div className="totals">
-            <div className="row">Subtotal: {formatCOP(subtotal)}</div>
-            {shipping > 0 && (
-              <div className="row">Envío: {formatCOP(shipping)}</div>
-            )}
-            {order.promo_total != null &&
-            Number(order.promo_total) !== subtotal ? (
+          <div className="summary">
+            <div className="pay">
+              <h3>Métodos de pago</h3>
+              <p>{INVOICE_ISSUER.bank}</p>
+              <p>{INVOICE_ISSUER.account}</p>
+            </div>
+            <div className="totals">
+              <div className="row">Subtotal: {formatCOP(inv.subtotal)}</div>
+              {inv.shipping > 0 && (
+                <div className="row">Envío: {formatCOP(inv.shipping)}</div>
+              )}
               <div className="row">
-                Total con promo: {formatCOP(Number(order.promo_total))}
+                {inv.totalLabel}: {formatCOP(inv.total)}
               </div>
-            ) : (
-              <div className="row">Total: {formatCOP(total)}</div>
-            )}
+            </div>
           </div>
-        </div>
 
-        <div className="logo-wrap">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="Fajicat" />
-        </div>
+          <div className="logo-wrap">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.jpg" alt="Fajicat" />
+          </div>
 
-        <div className="mtn-orange"></div>
-        <div className="mtn-black"></div>
-        <div className="footer-bar"></div>
-      </div>
-      </div>
+          <div className="mtn-orange"></div>
+          <div className="mtn-black"></div>
+          <div className="footer-bar"></div>
+        </div>
+      </InvoicePreview>
     </>
+  );
+}
+
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5" aria-hidden="true">
+      <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.69L6.28 8.47a.75.75 0 1 0-1.06 1.06l4.25 4.25a.75.75 0 0 0 1.06 0l4.25-4.25a.75.75 0 1 0-1.06-1.06l-2.97 2.97V2.75Z" />
+      <path d="M3.5 13.75a.75.75 0 0 0-1.5 0v2.5A1.75 1.75 0 0 0 3.75 18h12.5A1.75 1.75 0 0 0 18 16.25v-2.5a.75.75 0 0 0-1.5 0v2.5a.25.25 0 0 1-.25.25H3.75a.25.25 0 0 1-.25-.25v-2.5Z" />
+    </svg>
   );
 }

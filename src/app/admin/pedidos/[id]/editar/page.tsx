@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Alert, PageHeader } from "@/components/ui";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { InvoiceForm, type InvoiceInitial } from "@/components/admin/InvoiceForm";
@@ -58,23 +58,12 @@ export default async function EditarFactura({
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">Editar factura</h1>
-        <Link
-          href={`/admin/pedidos/${id}`}
-          className="text-sm text-ink/60 hover:text-ink"
-        >
-          ← Volver
-        </Link>
-      </div>
-      <p className="mt-1 text-sm text-ink/60">
-        Pedido #{id.slice(0, 8)}. Al guardar se reemplazan todas las líneas.
-      </p>
-      {sp.error && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-          {sp.error}
-        </p>
-      )}
+      <PageHeader
+        back={{ href: `/admin/pedidos/${id}`, label: "Pedido" }}
+        title="Editar factura"
+        description={`Pedido #${id.slice(0, 8)}. Al guardar se reemplazan todas las líneas.`}
+      />
+      {sp.error && <Alert tone="error">{sp.error}</Alert>}
       <InvoiceForm
         clients={clients}
         initial={initial}

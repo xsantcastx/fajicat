@@ -35,21 +35,21 @@ const FAQS = [
 
 export default function FaqPage() {
   return (
-    <section className="mx-auto max-w-2xl px-6 py-12">
-      <h1 className="text-3xl font-bold text-ink">Preguntas frecuentes</h1>
+    <section className="mx-auto max-w-2xl px-5 py-8 sm:py-12">
+      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h1>
       <div className="mt-8 space-y-3">
         {FAQS.map((f) => (
           <details
             key={f.q}
-            className="group rounded-2xl border border-ink/10 bg-white p-5"
+            className="group rounded-2xl border border-ink/10 bg-white px-4 py-1 sm:px-5"
           >
-            <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-ink">
+            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-ink">
               {f.q}
-              <span className="ml-4 text-xl text-brand-orange transition group-open:rotate-45">
+              <span className="shrink-0 text-xl text-brand-orange transition group-open:rotate-45">
                 +
               </span>
             </summary>
-            <p className="mt-3 text-ink/70">{f.a}</p>
+            <p className="pb-4 text-ink/70">{f.a}</p>
           </details>
         ))}
       </div>

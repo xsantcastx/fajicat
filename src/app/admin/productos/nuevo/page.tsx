@@ -1,10 +1,17 @@
 import { createClient } from "@/lib/supabase/server";
 import { createProduct } from "@/app/admin/actions";
+import { SubmitButton } from "@/components/admin/SubmitButton";
+import {
+  Alert,
+  Card,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  Textarea,
+} from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-const input =
-  "w-full rounded-xl border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-orange";
 
 type Cat = { id: string; name: string };
 
@@ -23,46 +30,64 @@ export default async function NuevoProducto({
 
   return (
     <div className="max-w-xl">
-      <h1 className="text-2xl font-bold text-ink">Nuevo producto</h1>
+      <PageHeader
+        back={{ href: "/admin/productos", label: "Productos" }}
+        title="Nuevo producto"
+      />
       {sp.error && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+        <Alert tone="error" className="mb-4">
           {sp.error}
-        </p>
+        </Alert>
       )}
-      <form action={createProduct} className="mt-6 space-y-4">
-        <input name="name" required placeholder="Nombre" className={input} />
-        <input name="slug" placeholder="Slug (opcional)" className={input} />
-        <textarea
-          name="description"
-          rows={4}
-          placeholder="Descripción"
-          className={input}
-        />
-        <input
-          name="base_price"
-          type="number"
-          min="0"
-          required
-          placeholder="Precio base (COP)"
-          className={input}
-        />
-        <select name="category_id" className={input} defaultValue="">
-          <option value="">Sin categoría</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-        <select name="status" className={input} defaultValue="draft">
-          <option value="draft">Borrador</option>
-          <option value="active">Activo</option>
-          <option value="archived">Archivado</option>
-        </select>
-        <button className="rounded-full bg-brand-orange px-6 py-3 font-semibold text-white">
-          Crear
-        </button>
-      </form>
+      <Card>
+        <form action={createProduct} className="space-y-4">
+          <Field label="Nombre" htmlFor="name">
+            <Input id="name" name="name" required placeholder="Nombre" />
+          </Field>
+          <Field label="Slug" htmlFor="slug">
+            <Input id="slug" name="slug" placeholder="Slug (opcional)" />
+          </Field>
+          <Field label="Descripción" htmlFor="description">
+            <Textarea
+              id="description"
+              name="description"
+              rows={4}
+              placeholder="Descripción"
+            />
+          </Field>
+          <Field label="Precio base (COP)" htmlFor="base_price">
+            <Input
+              id="base_price"
+              name="base_price"
+              type="number"
+              inputMode="numeric"
+              min="0"
+              required
+              placeholder="Precio base (COP)"
+            />
+          </Field>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Categoría" htmlFor="category_id">
+              <Select id="category_id" name="category_id" defaultValue="">
+                <option value="">Sin categoría</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Estado" htmlFor="status">
+              <Select id="status" name="status" defaultValue="draft">
+                <option value="draft">Borrador</option>
+                <option value="active">Activo</option>
+                <option value="archived">Archivado</option>
+              </Select>
+            </Field>
+          </div>
+          <SubmitButton pendingText="Creando…">Crear</SubmitButton>
+        </form>
+      </Card>
     </div>
   );
 }

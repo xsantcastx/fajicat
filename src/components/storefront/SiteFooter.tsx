@@ -3,9 +3,9 @@ import { Logo } from "@/components/brand/Logo";
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-ink/10 px-6 py-10 text-center text-sm text-ink/50">
+    <footer className="border-t border-ink/10 px-6 pb-24 pt-10 text-center text-sm text-ink/55 sm:pb-10">
       <Logo showTagline={false} className="mx-auto" />
-      <nav className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+      <nav className="mt-5 flex flex-wrap items-center justify-center gap-x-5 [&>a]:inline-flex [&>a]:min-h-10 [&>a]:items-center">
         <Link href="/productos" className="transition hover:text-brand-orange">
           Productos
         </Link>

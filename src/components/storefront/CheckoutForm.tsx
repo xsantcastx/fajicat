@@ -1,14 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useCart, cartTotal } from "@/lib/cart";
 import { formatCOP } from "@/lib/format";
 import { shippingFor } from "@/lib/shipping";
 import { sendOrderEmail, sendCustomerEmail } from "@/lib/emailjs";
-
-const input =
-  "w-full rounded-xl border border-ink/15 px-4 py-2.5 text-sm outline-none transition focus:border-brand-orange";
+import {
+  Alert,
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  Input,
+  Spinner,
+  Textarea,
+} from "@/components/ui";
 
 export function CheckoutForm() {
   const items = useCart((s) => s.items);
@@ -23,12 +29,9 @@ export function CheckoutForm() {
     return (
       <div className="py-16 text-center">
         <p className="text-ink/60">Tu carrito está vacío.</p>
-        <Link
-          href="/productos"
-          className="mt-4 inline-block rounded-full bg-brand-orange px-6 py-3 font-semibold text-white"
-        >
+        <ButtonLink href="/productos" size="lg" className="mt-4">
           Ver productos
-        </Link>
+        </ButtonLink>
       </div>
     );
   }
@@ -97,67 +100,123 @@ export function CheckoutForm() {
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[1fr_320px]">
-      <form onSubmit={handleSubmit} className="space-y-4">
+    // pb-28 leaves room for the sticky bottom bar on phones
+    <div className="grid gap-8 pb-28 sm:pb-0 md:grid-cols-[1fr_320px]">
+      <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
         <h2 className="text-lg font-bold text-ink">Datos de envío</h2>
-        {error && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-            {error}
-          </p>
-        )}
-        <input name="name" required placeholder="Nombre completo" className={input} />
-        <div className="grid grid-cols-2 gap-3">
-          <input name="phone" required placeholder="Celular" className={input} />
-          <input name="email" type="email" placeholder="Correo" className={input} />
+        {error && <Alert tone="error">{error}</Alert>}
+        <Field label="Nombre completo" htmlFor="name">
+          <Input
+            id="name"
+            name="name"
+            required
+            autoComplete="name"
+            placeholder="Nombre completo"
+          />
+        </Field>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Celular" htmlFor="phone">
+            <Input
+              id="phone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              required
+              placeholder="Celular"
+            />
+          </Field>
+          <Field label="Correo" htmlFor="email">
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              placeholder="Correo"
+            />
+          </Field>
         </div>
-        <input name="city" required placeholder="Ciudad" className={input} />
-        <input name="address" required placeholder="Dirección" className={input} />
-        <textarea
-          name="notes"
-          placeholder="Notas (opcional)"
-          rows={3}
-          className={input}
-        />
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-full bg-brand-orange py-3 font-semibold text-white shadow transition hover:bg-brand-orange-dark disabled:opacity-50"
-        >
-          {loading ? "Redirigiendo…" : "Pagar con MercadoPago"}
-        </button>
-        <p className="text-center text-xs text-ink/40">
+        <Field label="Ciudad" htmlFor="city">
+          <Input
+            id="city"
+            name="city"
+            required
+            autoComplete="address-level2"
+            placeholder="Ciudad"
+          />
+        </Field>
+        <Field label="Dirección" htmlFor="address">
+          <Input
+            id="address"
+            name="address"
+            required
+            autoComplete="address-line1"
+            placeholder="Dirección"
+          />
+        </Field>
+        <Field label="Notas (opcional)" htmlFor="notes">
+          <Textarea id="notes" name="notes" rows={3} placeholder="Notas (opcional)" />
+        </Field>
+        <p className="text-center text-sm text-ink/55">
           Serás redirigido a MercadoPago para completar el pago de forma segura.
         </p>
-      </form>
 
-      <aside className="h-fit rounded-2xl border border-ink/10 bg-white p-5">
-        <h2 className="text-lg font-bold text-ink">Tu pedido</h2>
-        <ul className="mt-4 space-y-3">
-          {items.map((i) => (
-            <li key={i.variantId} className="flex justify-between text-sm">
-              <span className="text-ink/70">
-                {i.quantity} × {i.productName} ({i.size})
-              </span>
-              <span className="font-medium text-ink">
-                {formatCOP(i.unitPrice * i.quantity)}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4 space-y-1 border-t border-ink/10 pt-4 text-sm">
-          <div className="flex justify-between text-ink/70">
-            <span>Subtotal</span>
-            <span>{formatCOP(subtotal)}</span>
-          </div>
-          <div className="flex justify-between text-ink/70">
-            <span>Envío</span>
-            <span>{shipping === 0 ? "Gratis" : formatCOP(shipping)}</span>
-          </div>
-          <div className="flex justify-between pt-1 text-lg font-bold text-ink">
+        {/* Sticky total + pay bar on phones; inline from sm: up */}
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-4 pt-3 pb-safe shadow-float backdrop-blur sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+          <div className="mb-2 flex items-center justify-between text-base font-bold text-ink sm:hidden">
             <span>Total</span>
             <span>{formatCOP(total)}</span>
           </div>
+          <Button
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={loading}
+            aria-busy={loading}
+          >
+            {loading ? (
+              <>
+                <Spinner />
+                Redirigiendo…
+              </>
+            ) : (
+              "Pagar con MercadoPago"
+            )}
+          </Button>
         </div>
+      </form>
+
+      <aside className="h-fit min-w-0">
+        <Card>
+          <h2 className="text-lg font-bold text-ink">Tu pedido</h2>
+          <ul className="mt-4 space-y-3">
+            {items.map((i) => (
+              <li key={i.variantId} className="flex justify-between gap-3 text-sm">
+                <span className="min-w-0 break-words text-ink/70">
+                  {i.quantity} × {i.productName} ({i.size})
+                </span>
+                <span className="shrink-0 font-medium text-ink">
+                  {formatCOP(i.unitPrice * i.quantity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 space-y-1 border-t border-ink/10 pt-4 text-sm">
+            <div className="flex justify-between text-ink/70">
+              <span>Subtotal</span>
+              <span>{formatCOP(subtotal)}</span>
+            </div>
+            <div className="flex justify-between text-ink/70">
+              <span>Envío</span>
+              <span>{shipping === 0 ? "Gratis" : formatCOP(shipping)}</span>
+            </div>
+            <div className="flex justify-between pt-1 text-lg font-bold text-ink">
+              <span>Total</span>
+              <span>{formatCOP(total)}</span>
+            </div>
+          </div>
+        </Card>
       </aside>
     </div>
   );

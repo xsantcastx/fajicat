@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui";
+
 const ROWS = [
   { talla: "XS", largo: "18 – 22 cm", contorno: "20 – 26 cm" },
   { talla: "S", largo: "23 – 28 cm", contorno: "27 – 34 cm" },
@@ -8,8 +10,10 @@ const ROWS = [
 
 export function SizeGuide() {
   return (
-    <section className="mt-14 rounded-3xl border border-ink/10 bg-white p-6 sm:p-8">
-      <h2 className="text-2xl font-bold text-ink">¿Cómo medir a tu mascota?</h2>
+    <Card className="mt-14 rounded-3xl">
+      <h2 className="text-xl font-bold text-ink sm:text-2xl">
+        ¿Cómo medir a tu mascota?
+      </h2>
       <p className="mt-2 text-ink/70">
         Para elegir la talla correcta, mide a tu mascota con una cinta métrica:
       </p>
@@ -23,32 +27,32 @@ export function SizeGuide() {
           las patas delanteras.
         </li>
       </ul>
-      <div className="mt-6 overflow-hidden rounded-2xl border border-ink/10">
-        <table className="w-full text-sm">
+      <div className="mt-6 overflow-x-auto rounded-2xl border border-ink/10">
+        <table className="w-full min-w-[20rem] text-sm">
           <thead className="bg-cream text-left text-ink/60">
             <tr>
-              <th className="px-4 py-3">Talla</th>
-              <th className="px-4 py-3">Largo espalda</th>
-              <th className="px-4 py-3">Contorno pecho</th>
+              <th className="px-3 py-3 sm:px-4">Talla</th>
+              <th className="px-3 py-3 sm:px-4">Largo espalda</th>
+              <th className="px-3 py-3 sm:px-4">Contorno pecho</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ink/10">
             {ROWS.map((r) => (
               <tr key={r.talla}>
-                <td className="px-4 py-3 font-semibold text-brand-orange">
+                <td className="px-3 py-3 font-semibold text-brand-orange sm:px-4">
                   {r.talla}
                 </td>
-                <td className="px-4 py-3">{r.largo}</td>
-                <td className="px-4 py-3">{r.contorno}</td>
+                <td className="whitespace-nowrap px-3 py-3 sm:px-4">{r.largo}</td>
+                <td className="whitespace-nowrap px-3 py-3 sm:px-4">{r.contorno}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-ink/50">
+      <p className="mt-3 text-sm text-ink/55">
         * Medidas de referencia. Si tu mascota está entre dos tallas, elige la
         más grande o escríbenos por WhatsApp y te ayudamos.
       </p>
-    </section>
+    </Card>
   );
 }

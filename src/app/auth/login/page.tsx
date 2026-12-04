@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { login } from "../actions";
 import { Logo } from "@/components/brand/Logo";
-
-const input =
-  "w-full rounded-xl border border-ink/15 px-4 py-2.5 text-sm outline-none transition focus:border-brand-orange";
+import { SubmitButton } from "@/components/admin/SubmitButton";
+import { Alert, Card, Field, Input } from "@/components/ui";
 
 export default async function LoginPage({
   searchParams,
@@ -13,53 +12,53 @@ export default async function LoginPage({
   const sp = await searchParams;
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center px-5 py-12">
+    <main className="flex min-h-dvh flex-col items-center justify-center px-5 py-10 sm:py-12">
       <Link href="/">
         <Logo />
       </Link>
-      <form
-        action={login}
-        className="mt-8 w-full max-w-sm space-y-4 rounded-2xl border border-ink/10 bg-white p-6 shadow-sm"
-      >
-        <h1 className="text-xl font-bold text-ink">Ingresar</h1>
-        {sp.registered && (
-          <p className="rounded-lg bg-brand-green/15 px-3 py-2 text-sm text-brand-green-dark">
-            Cuenta creada. Si tu correo necesita confirmación, revísalo y luego
-            ingresa.
+      <Card className="mt-8 w-full max-w-sm">
+        <form action={login} className="space-y-4">
+          <h1 className="text-xl font-bold text-ink">Ingresar</h1>
+          {sp.registered && (
+            <Alert tone="success">
+              Cuenta creada. Si tu correo necesita confirmación, revísalo y luego
+              ingresa.
+            </Alert>
+          )}
+          {sp.error && <Alert tone="error">{sp.error}</Alert>}
+          <Field label="Correo" htmlFor="email">
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              placeholder="Correo"
+            />
+          </Field>
+          <Field label="Contraseña" htmlFor="password">
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              placeholder="Contraseña"
+            />
+          </Field>
+          <SubmitButton pendingText="Ingresando…">Ingresar</SubmitButton>
+          <p className="text-center text-sm text-ink/60">
+            ¿No tienes cuenta?{" "}
+            <Link
+              href="/auth/registro"
+              className="inline-flex min-h-10 items-center font-semibold text-brand-orange"
+            >
+              Regístrate
+            </Link>
           </p>
-        )}
-        {sp.error && (
-          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-            {sp.error}
-          </p>
-        )}
-        <input
-          name="email"
-          type="email"
-          required
-          placeholder="Correo"
-          className={input}
-        />
-        <input
-          name="password"
-          type="password"
-          required
-          placeholder="Contraseña"
-          className={input}
-        />
-        <button
-          type="submit"
-          className="w-full rounded-full bg-brand-orange py-3 font-semibold text-white transition hover:bg-brand-orange-dark"
-        >
-          Ingresar
-        </button>
-        <p className="text-center text-sm text-ink/60">
-          ¿No tienes cuenta?{" "}
-          <Link href="/auth/registro" className="font-semibold text-brand-orange">
-            Regístrate
-          </Link>
-        </p>
-      </form>
+        </form>
+      </Card>
     </main>
   );
 }

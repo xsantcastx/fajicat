@@ -6,6 +6,7 @@ import {
   rangePresets,
   toISODate,
 } from "@/lib/dateRange";
+import { Button, Card, Field, Input, cn } from "@/components/ui";
 
 /**
  * URL-driven date range picker. Preset chips are plain <Link>s; the custom
@@ -26,19 +27,21 @@ export function DateRangePicker({
   const toISO = toISODate(resolved.to);
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-4">
-      <div className="flex flex-wrap items-center gap-2">
+    <Card padded={false} className="p-4">
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
         {presets.map((p) => {
           const active = resolved.key === p.key;
           return (
             <Link
               key={p.key}
               href={rangeHref(basePath, { range: p.key }, keep)}
-              className={
+              aria-current={active ? "true" : undefined}
+              className={cn(
+                "inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full px-4 text-sm font-semibold transition",
                 active
-                  ? "rounded-full bg-brand-orange px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm shadow-brand-orange/30"
-                  : "rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-xs font-semibold text-ink/70 transition hover:border-brand-orange/40 hover:text-brand-orange"
-              }
+                  ? "bg-brand-orange text-white shadow-sm"
+                  : "border border-ink/10 bg-white text-ink/70 hover:border-brand-orange/40 hover:text-brand-orange",
+              )}
             >
               {p.label}
             </Link>
@@ -49,49 +52,29 @@ export function DateRangePicker({
       <form
         method="GET"
         action={basePath}
-        className="mt-3 flex flex-col gap-2 border-t border-ink/10 pt-3 sm:flex-row sm:items-center"
+        className="mt-3 grid grid-cols-1 gap-3 border-t border-ink/10 pt-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
       >
         <input type="hidden" name="range" value="custom" />
         {Object.entries(keep).map(([k, v]) =>
           v ? <input key={k} type="hidden" name={k} value={v} /> : null,
         )}
-        <label className="flex items-center gap-2 text-xs text-ink/60">
-          Desde
-          <input
-            type="date"
-            name="from"
-            defaultValue={fromISO}
-            className="rounded-lg border border-ink/10 bg-white px-2 py-1.5 text-sm text-ink focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30"
-          />
-        </label>
-        <label className="flex items-center gap-2 text-xs text-ink/60">
-          Hasta
-          <input
-            type="date"
-            name="to"
-            defaultValue={toISO}
-            className="rounded-lg border border-ink/10 bg-white px-2 py-1.5 text-sm text-ink focus:border-brand-orange focus:outline-none focus:ring-2 focus:ring-brand-orange/30"
-          />
-        </label>
-        <button
-          type="submit"
-          className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-ink/85"
-        >
+        <Field label="Desde" htmlFor="range-from">
+          <Input id="range-from" type="date" name="from" defaultValue={fromISO} />
+        </Field>
+        <Field label="Hasta" htmlFor="range-to">
+          <Input id="range-to" type="date" name="to" defaultValue={toISO} />
+        </Field>
+        <Button type="submit" variant="secondary" block>
           Aplicar
-        </button>
-        <p className="ml-auto hidden text-xs text-ink/50 sm:block">
-          <span className="font-medium text-ink/70 capitalize">
-            {resolved.label}
-          </span>
-        </p>
+        </Button>
       </form>
-      <p className="mt-2 text-xs text-ink/50 sm:hidden">
+      <p className="mt-3 text-sm text-ink/60">
         Período:{" "}
-        <span className="font-medium text-ink/70 capitalize">
+        <span className="font-medium capitalize text-ink/80">
           {resolved.label}
         </span>
       </p>
-    </div>
+    </Card>
   );
 }
 

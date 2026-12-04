@@ -1,3 +1,5 @@
+import { Card } from "@/components/ui";
+
 /**
  * WhatsApp vs Web split. Tiny widget — the two numbers matter most; the bar
  * is just to make the ratio glanceable.
@@ -14,14 +16,14 @@ export function ChannelSplit({
   const waPct = total > 0 ? (whatsapp / total) * 100 : 0;
 
   return (
-    <div className="rounded-2xl border border-ink/10 bg-white p-5">
-      <div className="flex items-baseline justify-between">
+    <Card>
+      <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-bold text-ink">Canal de venta</h2>
-        <p className="text-xs text-ink/50">{total} pedidos</p>
+        <p className="text-sm text-ink/60">{total} pedidos</p>
       </div>
 
       {total === 0 ? (
-        <p className="py-10 text-center text-sm text-ink/50">
+        <p className="py-10 text-center text-sm text-ink/60">
           Sin pedidos en el período.
         </p>
       ) : (
@@ -40,26 +42,26 @@ export function ChannelSplit({
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl bg-brand-green/10 p-3">
-              <p className="text-xs font-medium text-ink/60">WhatsApp</p>
-              <p className="mt-1 text-lg font-bold text-brand-green-dark">
+              <p className="text-sm font-medium text-ink/70">WhatsApp</p>
+              <p className="mt-1 text-xl font-bold text-brand-green-dark">
                 {whatsapp}
               </p>
-              <p className="text-xs text-ink/50">
+              <p className="text-xs text-ink/60">
                 {waPct.toFixed(0)}% del total
               </p>
             </div>
             <div className="rounded-xl bg-brand-orange/10 p-3">
-              <p className="text-xs font-medium text-ink/60">Web</p>
-              <p className="mt-1 text-lg font-bold text-brand-orange-dark">
+              <p className="text-sm font-medium text-ink/70">Web</p>
+              <p className="mt-1 text-xl font-bold text-brand-orange-dark">
                 {web}
               </p>
-              <p className="text-xs text-ink/50">
+              <p className="text-xs text-ink/60">
                 {webPct.toFixed(0)}% del total
               </p>
             </div>
           </div>
         </>
       )}
-    </div>
+    </Card>
   );
 }

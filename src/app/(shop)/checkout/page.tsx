@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { isMercadoPagoConfigured } from "@/lib/payments";
 import { CheckoutForm } from "@/components/storefront/CheckoutForm";
+import { ButtonLink } from "@/components/ui";
 
 export const metadata = { title: "Finalizar compra — Fajicat" };
 
@@ -17,19 +17,16 @@ export default function CheckoutPage() {
         <p className="mt-2 text-ink/60">
           Por ahora puedes finalizar tu pedido por WhatsApp desde el carrito.
         </p>
-        <Link
-          href="/carrito"
-          className="mt-6 inline-block rounded-full bg-brand-green px-6 py-3 font-semibold text-white"
-        >
+        <ButtonLink href="/carrito" variant="success" size="lg" className="mt-6">
           Ir al carrito
-        </Link>
+        </ButtonLink>
       </section>
     );
   }
 
   return (
-    <section className="mx-auto max-w-4xl px-5 py-12">
-      <h1 className="mb-8 text-3xl font-bold text-ink">Finalizar compra</h1>
+    <section className="mx-auto max-w-4xl px-5 py-8 sm:py-12">
+      <h1 className="mb-6 text-2xl font-bold text-ink sm:mb-8 sm:text-3xl">Finalizar compra</h1>
       <CheckoutForm />
     </section>
   );

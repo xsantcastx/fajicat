@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { ButtonAnchor, ButtonLink } from "@/components/ui";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -17,15 +17,15 @@ export default function NosotrosPage() {
 
   return (
     <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 md:grid-cols-2">
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 sm:py-16 md:grid-cols-2">
         <div>
           <span className="inline-block rounded-full bg-brand-blue/20 px-4 py-1 text-sm font-medium text-ink/80">
             Nosotros
           </span>
-          <h1 className="mt-5 text-4xl font-bold leading-tight text-ink">
+          <h1 className="mt-5 text-3xl font-bold leading-tight text-ink sm:text-4xl">
             Cuidamos la recuperación de quienes más quieres
           </h1>
-          <p className="mt-5 text-lg text-ink/70">
+          <p className="mt-5 text-base text-ink/70 sm:text-lg">
             Fajicat nace en Medellín del amor por los animales. Diseñamos fajas
             postquirúrgicas cómodas y seguras que ayudan a tu gato o perro a
             recuperarse sin estrés, evitando que lama o muerda sus heridas
@@ -35,12 +35,9 @@ export default function NosotrosPage() {
             Cada faja está pensada para dar protección y tranquilidad —para tu
             mascota y para ti—. Hechas con cariño, talla a talla.
           </p>
-          <Link
-            href="/productos"
-            className="mt-7 inline-block rounded-full bg-brand-orange px-6 py-3 font-semibold text-white transition hover:bg-brand-orange-dark"
-          >
+          <ButtonLink href="/productos" size="lg" block className="mt-7">
             Ver productos
-          </Link>
+          </ButtonLink>
         </div>
         <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl shadow-lg">
           <Image
@@ -53,7 +50,7 @@ export default function NosotrosPage() {
         </div>
       </section>
 
-      <section className="bg-white px-6 py-14">
+      <section className="bg-white px-5 py-12 sm:py-14">
         <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
           <div className="relative order-2 mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-3xl shadow-lg md:order-1">
             <Image
@@ -82,14 +79,17 @@ export default function NosotrosPage() {
                 ✓ <b>Fácil de poner y lavar</b>, pensada para el día a día.
               </li>
             </ul>
-            <a
+            <ButtonAnchor
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-7 inline-block rounded-full border border-brand-green px-6 py-3 font-semibold text-brand-green-dark transition hover:bg-brand-green/10"
+              variant="success"
+              size="lg"
+              block
+              className="mt-7"
             >
               Escríbenos por WhatsApp
-            </a>
+            </ButtonAnchor>
           </div>
         </div>
       </section>

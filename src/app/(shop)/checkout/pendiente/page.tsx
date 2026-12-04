@@ -1,21 +1,18 @@
-import Link from "next/link";
+import { ButtonLink } from "@/components/ui";
 
 export const metadata = { title: "Pago pendiente — Fajicat" };
 
 export default function PendientePage() {
   return (
-    <section className="mx-auto max-w-2xl px-5 py-24 text-center">
-      <h1 className="text-3xl font-bold text-ink">Tu pago está pendiente</h1>
+    <section className="mx-auto max-w-2xl px-5 py-16 text-center sm:py-24">
+      <h1 className="text-2xl font-bold sm:text-3xl text-ink">Tu pago está pendiente</h1>
       <p className="mt-3 text-ink/70">
         Estamos esperando la confirmación del pago. Te avisaremos en cuanto se
         acredite.
       </p>
-      <Link
-        href="/"
-        className="mt-8 inline-block rounded-full bg-brand-orange px-6 py-3 font-semibold text-white"
-      >
+      <ButtonLink href="/" size="lg" className="mt-8">
         Volver al inicio
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

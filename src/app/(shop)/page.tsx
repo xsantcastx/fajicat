@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { getProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { ButtonAnchor, ButtonLink } from "@/components/ui";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
@@ -82,23 +83,27 @@ export default async function Home() {
               Hechas con cariño en Colombia.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3 md:justify-start">
-              <Link
+              <ButtonLink
                 href="/productos"
-                className="group inline-flex items-center gap-2 rounded-full bg-brand-orange px-7 py-3.5 font-semibold text-white shadow-lg shadow-brand-orange/30 transition hover:scale-[1.02] hover:bg-brand-orange-dark"
+                size="lg"
+                block
+                className="group shadow-lg shadow-brand-orange/30"
               >
                 Comprar ahora
                 <span className="transition-transform group-hover:translate-x-1">
                   →
                 </span>
-              </Link>
-              <a
+              </ButtonLink>
+              <ButtonAnchor
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full border-2 border-ink/15 bg-white px-7 py-3.5 font-semibold text-ink transition hover:border-brand-green hover:text-brand-green-dark"
+                variant="secondary"
+                size="lg"
+                block
               >
                 💬 Pedir por WhatsApp
-              </a>
+              </ButtonAnchor>
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-ink/55 md:justify-start">
               <span>✓ Desde $20.000 COP</span>
@@ -155,8 +160,8 @@ export default async function Home() {
 
       {/* Featured products */}
       <section className="mx-auto w-full max-w-6xl px-6 py-14 sm:py-20">
-        <div className="flex items-end justify-between">
-          <div>
+        <div className="flex items-end justify-between gap-4">
+          <div className="min-w-0">
             <span className="text-sm font-semibold text-brand-orange">
               Catálogo
             </span>
@@ -167,17 +172,21 @@ export default async function Home() {
               Fajas para la recuperación de tu mascota.
             </p>
           </div>
-          <Link
-            href="/productos"
-            className="hidden text-sm font-semibold text-brand-orange hover:underline sm:block"
-          >
-            Ver todos →
-          </Link>
+          <div className="hidden shrink-0 sm:block">
+            <ButtonLink href="/productos" variant="secondary" size="sm">
+              Ver todos →
+            </ButtonLink>
+          </div>
         </div>
-        <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4">
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
+        </div>
+        <div className="mt-6 flex justify-center sm:hidden">
+          <ButtonLink href="/productos" variant="secondary" block>
+            Ver todos →
+          </ButtonLink>
         </div>
       </section>
 
@@ -265,19 +274,22 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
-            <Link
+            <ButtonLink
               href="/nosotros"
-              className="mt-8 inline-flex items-center gap-2 rounded-full border-2 border-brand-green px-6 py-3 font-semibold text-brand-green-dark transition hover:bg-brand-green/10"
+              variant="success"
+              size="lg"
+              block
+              className="mt-8"
             >
               Conoce nuestra historia →
-            </Link>
+            </ButtonLink>
           </div>
         </div>
       </section>
 
       {/* CTA */}
       <section className="px-4 py-14 sm:px-6 sm:py-20">
-        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-orange via-brand-orange-dark to-brand-green px-6 py-14 text-center text-white shadow-2xl sm:px-16 sm:py-20">
+        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-brand-orange via-brand-orange-dark to-brand-green px-5 py-12 text-center text-white shadow-2xl sm:px-16 sm:py-20">
           <div
             aria-hidden
             className="pointer-events-none absolute -left-10 top-0 h-40 w-40 rounded-full bg-white/15 blur-3xl"
@@ -294,9 +306,10 @@ export default async function Home() {
             <p className="mt-3 text-white/90">
               Encuentra la talla perfecta para tu gato o perro hoy.
             </p>
+            {/* On-gradient inverse button: the kit has no "inverse" variant */}
             <Link
               href="/productos"
-              className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-8 py-4 font-semibold text-brand-orange shadow-xl transition hover:scale-[1.02] hover:bg-white/95"
+              className="mt-8 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-white px-6 text-base font-semibold text-brand-orange shadow-xl transition hover:bg-white/95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-brand-orange sm:w-auto sm:px-8"
             >
               Ver productos
               <span>→</span>

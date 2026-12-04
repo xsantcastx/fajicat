@@ -1,17 +1,10 @@
 import { redirect } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { logout } from "@/app/auth/actions";
 import { formatCOP } from "@/lib/format";
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: "Pendiente",
-  paid: "Pagado",
-  shipped: "Enviado",
-  delivered: "Entregado",
-  cancelled: "Cancelado",
-};
+import { SubmitButton } from "@/components/admin/SubmitButton";
+import { ButtonLink, Card, EmptyState, StatusBadge } from "@/components/ui";
 
 export default async function CuentaPage() {
   if (!isSupabaseConfigured()) {
@@ -22,12 +15,9 @@ export default async function CuentaPage() {
           El acceso a cuentas estará disponible muy pronto. Por ahora puedes
           pedir por WhatsApp.
         </p>
-        <Link
-          href="/productos"
-          className="mt-6 inline-block rounded-full bg-brand-orange px-6 py-3 font-semibold text-white"
-        >
+        <ButtonLink href="/productos" size="lg" className="mt-6">
           Ver productos
-        </Link>
+        </ButtonLink>
       </section>
     );
   }
@@ -51,65 +41,65 @@ export default async function CuentaPage() {
     .order("created_at", { ascending: false });
 
   return (
-    <section className="mx-auto max-w-3xl px-5 py-12">
-      <div className="flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-ink">Mi cuenta</h1>
-          <p className="mt-1 text-ink/60">
+    <section className="mx-auto max-w-3xl px-5 py-8 sm:py-12">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">Mi cuenta</h1>
+          <p className="mt-1 break-words text-ink/60">
             {profile?.full_name || user.email}
           </p>
-          <p className="text-sm text-ink/50">{user.email}</p>
+          <p className="break-all text-sm text-ink/55">{user.email}</p>
         </div>
-        <div className="flex flex-col items-end gap-2">
+        <div className="flex flex-col gap-2 sm:items-end">
           {profile?.role === "admin" && (
-            <Link
-              href="/admin"
-              className="rounded-full bg-brand-green px-4 py-2 text-sm font-semibold text-white"
-            >
+            <ButtonLink href="/admin" variant="success" block>
               Panel admin
-            </Link>
+            </ButtonLink>
           )}
           <form action={logout}>
-            <button
-              type="submit"
-              className="text-sm text-ink/50 transition hover:text-ink"
+            <SubmitButton
+              variant="secondary"
+              size="md"
+              pendingText="Cerrando…"
             >
               Cerrar sesión
-            </button>
+            </SubmitButton>
           </form>
         </div>
       </div>
 
       <h2 className="mt-10 text-xl font-bold text-ink">Mis pedidos</h2>
       {!orders || orders.length === 0 ? (
-        <p className="mt-4 text-ink/50">Todavía no tienes pedidos.</p>
+        <div className="mt-4">
+          <EmptyState>Todavía no tienes pedidos.</EmptyState>
+        </div>
       ) : (
-        <ul className="mt-4 divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white">
-          {orders.map((o) => (
-            <li
-              key={o.id}
-              className="flex items-center justify-between px-5 py-4"
-            >
-              <div>
-                <p className="font-semibold text-ink">
-                  Pedido #{o.id.slice(0, 8)}
-                </p>
-                <p className="text-sm text-ink/50">
-                  {new Date(o.created_at).toLocaleDateString("es-CO")} ·{" "}
-                  {o.channel === "whatsapp" ? "WhatsApp" : "En línea"}
-                </p>
-              </div>
-              <div className="text-right">
-                <p className="font-semibold text-ink">
-                  {formatCOP(Number(o.total))}
-                </p>
-                <p className="text-sm text-brand-green-dark">
-                  {STATUS_LABEL[o.status] ?? o.status}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Card padded={false} className="mt-4 overflow-hidden">
+          <ul className="divide-y divide-ink/10">
+            {orders.map((o) => (
+              <li
+                key={o.id}
+                className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-ink">
+                    Pedido #{o.id.slice(0, 8)}
+                  </p>
+                  <p className="text-sm text-ink/55">
+                    {new Date(o.created_at).toLocaleDateString("es-CO")} ·{" "}
+                    {o.channel === "whatsapp" ? "WhatsApp" : "En línea"}
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <p className="font-semibold text-ink">
+                    {formatCOP(Number(o.total))}
+                  </p>
+                  <StatusBadge status={o.status} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
       )}
     </section>
   );

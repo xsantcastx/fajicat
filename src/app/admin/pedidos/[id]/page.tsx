@@ -1,9 +1,19 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { updateOrderStatus } from "@/app/admin/actions";
 import { formatCOP } from "@/lib/format";
 import { DeleteOrderButton } from "@/components/admin/DeleteOrderButton";
+import { SubmitButton } from "@/components/admin/SubmitButton";
+import {
+  Alert,
+  ButtonLink,
+  Card,
+  CardHeader,
+  Field,
+  PageHeader,
+  Select,
+  StatusBadge,
+} from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -48,88 +58,101 @@ export default async function OrderDetail({
   };
 
   return (
-    <div className="max-w-2xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold text-ink">
-          Pedido #{order.id.slice(0, 8)}
-        </h1>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href={`/admin/pedidos/${order.id}/editar`}
-            className="rounded-full border border-ink/15 px-4 py-2 text-sm font-semibold text-ink transition hover:bg-ink/5"
-          >
-            Editar
-          </Link>
-          <Link
-            href={`/admin/pedidos/${order.id}/factura`}
-            className="rounded-full border border-brand-orange px-4 py-2 text-sm font-semibold text-brand-orange transition hover:bg-brand-orange/10"
-          >
-            Ver factura
-          </Link>
-        </div>
-      </div>
-      {sp.saved && (
-        <p className="mt-3 rounded-lg bg-brand-green/15 px-3 py-2 text-sm text-brand-green-dark">
-          Cambios guardados.
-        </p>
-      )}
+    <div className="max-w-2xl space-y-4 sm:space-y-6">
+      <PageHeader
+        className="mb-0"
+        back={{ href: "/admin/pedidos", label: "Pedidos" }}
+        title={`Pedido #${order.id.slice(0, 8)}`}
+        description={
+          <span className="inline-flex flex-wrap items-center gap-2">
+            {new Date(order.created_at).toLocaleDateString("es-CO")}
+            <StatusBadge status={order.status} />
+          </span>
+        }
+        actions={
+          <>
+            <ButtonLink
+              href={`/admin/pedidos/${order.id}/factura`}
+              size="lg"
+              block
+            >
+              Ver factura / PDF
+            </ButtonLink>
+            <ButtonLink
+              href={`/admin/pedidos/${order.id}/editar`}
+              variant="secondary"
+              size="lg"
+              block
+            >
+              Editar
+            </ButtonLink>
+          </>
+        }
+      />
 
-      <div className="rounded-2xl border border-ink/10 bg-white p-6">
-        <h2 className="font-bold text-ink">Productos</h2>
-        <ul className="mt-3 divide-y divide-ink/10">
+      {sp.saved && <Alert tone="success">Cambios guardados.</Alert>}
+
+      <Card>
+        <CardHeader title="Productos" className="mb-2" />
+        <ul className="divide-y divide-ink/10">
           {items.map((it) => (
-            <li key={it.id} className="flex justify-between py-2 text-sm">
-              <span>
-                {it.quantity} × {it.product_name} ({it.size})
+            <li
+              key={it.id}
+              className="flex items-start justify-between gap-3 py-3 text-sm"
+            >
+              <span className="min-w-0 text-ink">
+                {it.quantity} × {it.product_name}
+                {it.size && <span className="text-ink/60"> ({it.size})</span>}
               </span>
-              <span>{formatCOP(Number(it.line_total))}</span>
+              <span className="shrink-0 font-medium text-ink">
+                {formatCOP(Number(it.line_total))}
+              </span>
             </li>
           ))}
         </ul>
-        <div className="mt-3 flex justify-between border-t border-ink/10 pt-3 font-bold">
+        <div className="mt-1 flex justify-between border-t border-ink/10 pt-3 text-base font-bold text-ink">
           <span>Total</span>
           <span>{formatCOP(Number(order.total))}</span>
         </div>
-      </div>
+      </Card>
 
-      <div className="rounded-2xl border border-ink/10 bg-white p-6 text-sm">
-        <h2 className="font-bold text-ink">Cliente</h2>
-        <p className="mt-2 text-ink/70">{order.contact_name ?? "—"}</p>
-        <p className="text-ink/70">
+      <Card className="text-sm">
+        <CardHeader title="Cliente" className="mb-2" />
+        <p className="font-medium text-ink">{order.contact_name ?? "—"}</p>
+        <p className="mt-1 break-words text-ink/70">
           {order.contact_phone ?? "—"} · {order.contact_email ?? "—"}
         </p>
-        <p className="text-ink/70">
+        <p className="mt-1 text-ink/70">
           {[addr.address, addr.city].filter(Boolean).join(", ") || "—"}
         </p>
-        {addr.notes && <p className="mt-1 text-ink/50">Notas: {addr.notes}</p>}
-      </div>
+        {addr.notes && <p className="mt-2 text-ink/60">Notas: {addr.notes}</p>}
+      </Card>
 
-      <form
-        action={updateOrderStatus}
-        className="flex items-end gap-3 rounded-2xl border border-ink/10 bg-white p-6"
-      >
-        <input type="hidden" name="id" value={order.id} />
-        <label className="text-sm">
-          Estado
-          <select
-            name="status"
-            defaultValue={order.status}
-            className="block w-48 rounded-xl border border-ink/15 px-4 py-2.5 text-sm"
-          >
-            {STATUSES.map(([v, l]) => (
-              <option key={v} value={v}>
-                {l}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button className="rounded-full bg-brand-orange px-6 py-2.5 font-semibold text-white">
-          Actualizar
-        </button>
-      </form>
+      <Card>
+        <form
+          action={updateOrderStatus}
+          className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,16rem)_auto] sm:items-end sm:justify-start"
+        >
+          <input type="hidden" name="id" value={order.id} />
+          <Field label="Estado" htmlFor="order-status">
+            <Select
+              id="order-status"
+              name="status"
+              defaultValue={order.status}
+            >
+              {STATUSES.map(([v, l]) => (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <SubmitButton pendingText="Actualizando…">Actualizar</SubmitButton>
+        </form>
+      </Card>
 
-      <div className="rounded-2xl border border-red-200 bg-red-50/30 p-6">
-        <h3 className="font-bold text-ink">Zona de peligro</h3>
+      <Card className="border-red-200 bg-red-50/30">
+        <h2 className="font-bold text-ink">Zona de peligro</h2>
         <p className="mt-1 text-sm text-ink/70">
           Eliminar este pedido también borra todas sus líneas. No se puede
           deshacer.
@@ -138,7 +161,7 @@ export default async function OrderDetail({
           orderId={order.id}
           label={`pedido #${order.id.slice(0, 8)}`}
         />
-      </div>
+      </Card>
     </div>
   );
 }

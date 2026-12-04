@@ -1,14 +1,11 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { updateClientAction } from "@/app/admin/actions";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { DeleteClientButton } from "@/components/admin/DeleteClientButton";
+import { Alert, Card, Field, Input, PageHeader, Textarea } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-const input =
-  "w-full rounded-xl border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-orange";
 
 type Client = {
   id: string;
@@ -45,95 +42,77 @@ export default async function ClientePage({
 
   return (
     <div className="max-w-xl">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-ink">{client.name}</h1>
-          <p className="mt-1 text-sm text-ink/60">
-            {invoiceCount ?? 0}{" "}
-            {invoiceCount === 1 ? "factura asociada" : "facturas asociadas"}
-          </p>
-        </div>
-        <Link
-          href="/admin/clientes"
-          className="text-sm text-ink/60 hover:text-ink"
-        >
-          ← Volver
-        </Link>
-      </div>
+      <PageHeader
+        back={{ href: "/admin/clientes", label: "Clientes" }}
+        title={client.name}
+        description={`${invoiceCount ?? 0} ${
+          invoiceCount === 1 ? "factura asociada" : "facturas asociadas"
+        }`}
+      />
 
       {sp.saved && (
-        <p className="mt-3 rounded-lg bg-brand-green/15 px-3 py-2 text-sm text-brand-green-dark">
+        <Alert tone="success" className="mb-4">
           Cambios guardados.
-        </p>
+        </Alert>
       )}
       {sp.error && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+        <Alert tone="error" className="mb-4">
           {sp.error}
-        </p>
+        </Alert>
       )}
 
-      <form
-        action={updateClientAction}
-        className="mt-6 space-y-4 rounded-2xl border border-ink/10 bg-white p-6"
-      >
-        <input type="hidden" name="id" value={client.id} />
-        <label className="block text-sm font-medium text-ink/70">
-          Nombre
-          <input
-            name="name"
-            required
-            defaultValue={client.name}
-            className={input}
-          />
-        </label>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-ink/70">
-            Teléfono
-            <input
-              name="phone"
-              defaultValue={client.phone ?? ""}
-              className={input}
+      <Card>
+        <form action={updateClientAction} className="space-y-4">
+          <input type="hidden" name="id" value={client.id} />
+          <Field label="Nombre" htmlFor="name">
+            <Input id="name" name="name" required defaultValue={client.name} />
+          </Field>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Teléfono" htmlFor="phone">
+              <Input
+                id="phone"
+                name="phone"
+                type="tel"
+                defaultValue={client.phone ?? ""}
+              />
+            </Field>
+            <Field label="Correo" htmlFor="email">
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                defaultValue={client.email ?? ""}
+              />
+            </Field>
+          </div>
+          <Field label="Dirección" htmlFor="address">
+            <Input
+              id="address"
+              name="address"
+              defaultValue={client.address ?? ""}
             />
-          </label>
-          <label className="block text-sm font-medium text-ink/70">
-            Correo
-            <input
-              name="email"
-              type="email"
-              defaultValue={client.email ?? ""}
-              className={input}
+          </Field>
+          <Field label="Notas" htmlFor="notes">
+            <Textarea
+              id="notes"
+              name="notes"
+              rows={3}
+              defaultValue={client.notes ?? ""}
             />
-          </label>
-        </div>
-        <label className="block text-sm font-medium text-ink/70">
-          Dirección
-          <input
-            name="address"
-            defaultValue={client.address ?? ""}
-            className={input}
-          />
-        </label>
-        <label className="block text-sm font-medium text-ink/70">
-          Notas
-          <textarea
-            name="notes"
-            rows={3}
-            defaultValue={client.notes ?? ""}
-            className={input}
-          />
-        </label>
-        <SubmitButton pendingText="Guardando…">Guardar cambios</SubmitButton>
-      </form>
+          </Field>
+          <SubmitButton pendingText="Guardando…">Guardar cambios</SubmitButton>
+        </form>
+      </Card>
 
-      <div className="mt-6 rounded-2xl border border-red-200 bg-red-50/30 p-6">
-        <h3 className="font-bold text-ink">Zona de peligro</h3>
+      <Card className="mt-6 border-red-200 bg-red-50/30">
+        <h2 className="font-bold text-ink">Zona de peligro</h2>
         <p className="mt-1 text-sm text-ink/70">
           Al eliminar este cliente sus facturas se conservan, pero quedan sin
           cliente asociado (la información del cliente ya está copiada en cada
           factura).
         </p>
         <DeleteClientButton clientId={client.id} clientName={client.name} />
-      </div>
+      </Card>
     </div>
   );
 }

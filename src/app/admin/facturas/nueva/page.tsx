@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Alert, PageHeader } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 import { InvoiceForm } from "@/components/admin/InvoiceForm";
 import { createInvoice } from "@/app/admin/actions";
@@ -22,24 +22,12 @@ export default async function NuevaFactura({
 
   return (
     <div className="max-w-2xl">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">Nueva factura</h1>
-        <Link
-          href="/admin/pedidos"
-          className="text-sm text-ink/60 hover:text-ink"
-        >
-          ← Volver
-        </Link>
-      </div>
-      <p className="mt-1 text-ink/60">
-        Crea una factura para un cliente. Las cantidades se calculan automáticamente
-        y el total es editable para aplicar promociones.
-      </p>
-      {sp.error && (
-        <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
-          {sp.error}
-        </p>
-      )}
+      <PageHeader
+        back={{ href: "/admin/pedidos", label: "Pedidos" }}
+        title="Nueva factura"
+        description="Las cantidades se calculan solas. Puedes poner un total con promoción."
+      />
+      {sp.error && <Alert tone="error">{sp.error}</Alert>}
       <InvoiceForm clients={clients} action={createInvoice} />
     </div>
   );

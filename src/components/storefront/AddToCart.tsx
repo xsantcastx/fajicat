@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { formatCOP } from "@/lib/format";
 import type { Product } from "@/lib/types";
+import { Button, ButtonAnchor, cn } from "@/components/ui";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
@@ -52,12 +53,15 @@ export function AddToCart({ product }: { product: Product }) {
                 key={v.id}
                 type="button"
                 disabled={out}
+                aria-pressed={selected}
                 onClick={() => setVariantId(v.id)}
-                className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+                className={cn(
+                  "min-h-11 min-w-11 rounded-xl border px-4 text-sm font-semibold transition",
                   selected
                     ? "border-brand-orange bg-brand-orange text-white"
-                    : "border-ink/15 text-ink hover:border-brand-orange"
-                } ${out ? "cursor-not-allowed opacity-40" : ""}`}
+                    : "border-ink/15 text-ink hover:border-brand-orange",
+                  out && "cursor-not-allowed opacity-40",
+                )}
               >
                 {v.size}
               </button>
@@ -72,7 +76,7 @@ export function AddToCart({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => setQty((q) => Math.max(1, q - 1))}
-            className="px-3 py-1.5 text-lg"
+            className="h-11 w-11 text-lg"
             aria-label="Restar"
           >
             −
@@ -81,7 +85,7 @@ export function AddToCart({ product }: { product: Product }) {
           <button
             type="button"
             onClick={() => setQty((q) => q + 1)}
-            className="px-3 py-1.5 text-lg"
+            className="h-11 w-11 text-lg"
             aria-label="Sumar"
           >
             +
@@ -93,23 +97,20 @@ export function AddToCart({ product }: { product: Product }) {
         {formatCOP(unitPrice * qty)}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={handleAdd}
-          disabled={!variant}
-          className="rounded-full bg-brand-orange px-6 py-3 font-semibold text-white shadow transition hover:bg-brand-orange-dark disabled:opacity-50"
-        >
+      <div className="flex flex-col gap-3 lg:flex-row">
+        <Button size="lg" block onClick={handleAdd} disabled={!variant}>
           {added ? "¡Agregado! ✓" : "Agregar al carrito"}
-        </button>
-        <a
+        </Button>
+        <ButtonAnchor
+          variant="success"
+          size="lg"
+          block
           href={waLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-full border border-brand-green px-6 py-3 text-center font-semibold text-brand-green-dark transition hover:bg-brand-green/10"
         >
           Pedir por WhatsApp
-        </a>
+        </ButtonAnchor>
       </div>
     </div>
   );

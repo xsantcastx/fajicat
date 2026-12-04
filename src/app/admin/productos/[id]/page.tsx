@@ -8,11 +8,19 @@ import {
   deleteVariant,
 } from "@/app/admin/actions";
 import { ImageManager } from "@/components/admin/ImageManager";
+import { SubmitButton } from "@/components/admin/SubmitButton";
+import {
+  Button,
+  Card,
+  CardHeader,
+  Field,
+  Input,
+  PageHeader,
+  Select,
+  Textarea,
+} from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-const input =
-  "w-full rounded-xl border border-ink/15 px-4 py-2.5 text-sm outline-none focus:border-brand-orange";
 
 type Variant = {
   id: string;
@@ -49,168 +57,183 @@ export default async function EditProduct({
   const images = (product.images ?? []) as Img[];
 
   return (
-    <div className="max-w-2xl space-y-10">
-      <h1 className="text-2xl font-bold text-ink">Editar producto</h1>
+    <div className="max-w-2xl space-y-4 sm:space-y-6">
+      <PageHeader
+        className="mb-0"
+        back={{ href: "/admin/productos", label: "Productos" }}
+        title="Editar producto"
+        description={product.name}
+      />
 
-      <form
-        action={updateProduct}
-        className="space-y-4 rounded-2xl border border-ink/10 bg-white p-6"
-      >
-        <input type="hidden" name="id" value={product.id} />
-        <label className="block text-sm font-medium text-ink/70">
-          Nombre
-          <input name="name" defaultValue={product.name} className={input} />
-        </label>
-        <label className="block text-sm font-medium text-ink/70">
-          Descripción
-          <textarea
-            name="description"
-            rows={4}
-            defaultValue={product.description ?? ""}
-            className={input}
-          />
-        </label>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-medium text-ink/70">
-            Precio base (COP)
-            <input
-              name="base_price"
-              type="number"
-              min="0"
-              defaultValue={Number(product.base_price)}
-              className={input}
+      <Card>
+        <form action={updateProduct} className="space-y-4">
+          <input type="hidden" name="id" value={product.id} />
+          <Field label="Nombre" htmlFor="name">
+            <Input id="name" name="name" defaultValue={product.name} />
+          </Field>
+          <Field label="Descripción" htmlFor="description">
+            <Textarea
+              id="description"
+              name="description"
+              rows={4}
+              defaultValue={product.description ?? ""}
             />
-          </label>
-          <label className="block text-sm font-medium text-ink/70">
-            Categoría
-            <select
-              name="category_id"
-              defaultValue={product.category_id ?? ""}
-              className={input}
+          </Field>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field label="Precio base (COP)" htmlFor="base_price">
+              <Input
+                id="base_price"
+                name="base_price"
+                type="number"
+                inputMode="numeric"
+                min="0"
+                defaultValue={Number(product.base_price)}
+              />
+            </Field>
+            <Field label="Categoría" htmlFor="category_id">
+              <Select
+                id="category_id"
+                name="category_id"
+                defaultValue={product.category_id ?? ""}
+              >
+                <option value="">Sin categoría</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
+            <Field label="Estado" htmlFor="status">
+              <Select id="status" name="status" defaultValue={product.status}>
+                <option value="draft">Borrador</option>
+                <option value="active">Activo</option>
+                <option value="archived">Archivado</option>
+              </Select>
+            </Field>
+            <label
+              htmlFor="featured"
+              className="flex min-h-11 items-center gap-3 text-sm font-medium text-ink/80"
             >
-              <option value="">Sin categoría</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <label className="block text-sm font-medium text-ink/70">
-            Estado
-            <select name="status" defaultValue={product.status} className={input}>
-              <option value="draft">Borrador</option>
-              <option value="active">Activo</option>
-              <option value="archived">Archivado</option>
-            </select>
-          </label>
-          <label className="flex items-center gap-2 pt-7 text-sm text-ink/70">
-            <input
-              type="checkbox"
-              name="featured"
-              defaultChecked={product.featured}
-            />
-            Destacado
-          </label>
-        </div>
-        <button className="rounded-full bg-brand-orange px-6 py-2.5 font-semibold text-white">
-          Guardar
-        </button>
-      </form>
+              <input
+                id="featured"
+                type="checkbox"
+                name="featured"
+                defaultChecked={product.featured}
+                className="h-5 w-5 accent-brand-orange"
+              />
+              Destacado
+            </label>
+          </div>
+          <SubmitButton>Guardar</SubmitButton>
+        </form>
+      </Card>
 
-      <div className="rounded-2xl border border-ink/10 bg-white p-6">
-        <h2 className="text-lg font-bold text-ink">Imágenes</h2>
-        <div className="mt-4">
-          <ImageManager productId={product.id} images={images} />
-        </div>
-      </div>
+      <Card>
+        <CardHeader title="Imágenes" className="mb-4" />
+        <ImageManager productId={product.id} images={images} />
+      </Card>
 
-      <div className="rounded-2xl border border-ink/10 bg-white p-6">
-        <h2 className="text-lg font-bold text-ink">Tallas / variantes</h2>
-        <div className="mt-4 space-y-3">
+      <Card>
+        <CardHeader title="Tallas / variantes" className="mb-4" />
+        <div className="space-y-3">
           {variants.map((v) => (
-            <form key={v.id} action={updateVariant} className="flex flex-wrap items-end gap-2">
+            <form
+              key={v.id}
+              action={updateVariant}
+              className="grid grid-cols-2 gap-3 rounded-xl border border-ink/10 p-3 sm:grid-cols-[4rem_1fr_1fr_auto] sm:items-end sm:border-0 sm:p-0"
+            >
               <input type="hidden" name="id" value={v.id} />
               <input type="hidden" name="product_id" value={product.id} />
-              <div className="text-sm">
-                <span className="block text-ink/60">Talla</span>
-                <span className="font-semibold">{v.size}</span>
+              <div className="col-span-2 sm:col-span-1">
+                <span className="block text-sm text-ink/60">Talla</span>
+                <span className="flex min-h-11 items-center text-base font-semibold text-ink">
+                  {v.size}
+                </span>
               </div>
-              <label className="text-sm">
-                Precio
-                <input
+              <Field label="Precio" htmlFor={`price-${v.id}`}>
+                <Input
+                  id={`price-${v.id}`}
                   name="price"
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   defaultValue={v.price == null ? "" : Number(v.price)}
-                  className={`${input} w-32`}
                 />
-              </label>
-              <label className="text-sm">
-                Stock
-                <input
+              </Field>
+              <Field label="Stock" htmlFor={`stock-${v.id}`}>
+                <Input
+                  id={`stock-${v.id}`}
                   name="stock_qty"
                   type="number"
+                  inputMode="numeric"
                   min="0"
                   defaultValue={v.stock_qty}
-                  className={`${input} w-24`}
                 />
-              </label>
-              <button className="rounded-full bg-brand-green px-4 py-2 text-sm font-semibold text-white">
-                Guardar
-              </button>
-              <button
-                formAction={deleteVariant}
-                className="rounded-full border border-ink/15 px-3 py-2 text-sm text-ink/60"
-              >
-                Eliminar
-              </button>
+              </Field>
+              <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex">
+                <SubmitButton variant="success" size="md">
+                  Guardar
+                </SubmitButton>
+                <Button
+                  type="submit"
+                  formAction={deleteVariant}
+                  variant="secondary"
+                  block
+                >
+                  Eliminar
+                </Button>
+              </div>
             </form>
           ))}
         </div>
         <form
           action={addVariant}
-          className="mt-5 flex flex-wrap items-end gap-2 border-t border-ink/10 pt-5"
+          className="mt-5 grid grid-cols-2 gap-3 border-t border-ink/10 pt-5 sm:grid-cols-[6rem_1fr_1fr_auto] sm:items-end"
         >
           <input type="hidden" name="product_id" value={product.id} />
-          <label className="text-sm">
-            Talla
-            <input name="size" required placeholder="XS" className={`${input} w-24`} />
-          </label>
-          <label className="text-sm">
-            Precio
-            <input
+          <Field label="Talla" htmlFor="new-size" className="col-span-2 sm:col-span-1">
+            <Input id="new-size" name="size" required placeholder="XS" />
+          </Field>
+          <Field label="Precio" htmlFor="new-price">
+            <Input
+              id="new-price"
               name="price"
               type="number"
+              inputMode="numeric"
               min="0"
               placeholder="(base)"
-              className={`${input} w-32`}
             />
-          </label>
-          <label className="text-sm">
-            Stock
-            <input
+          </Field>
+          <Field label="Stock" htmlFor="new-stock">
+            <Input
+              id="new-stock"
               name="stock_qty"
               type="number"
+              inputMode="numeric"
               min="0"
               defaultValue={0}
-              className={`${input} w-24`}
             />
-          </label>
-          <button className="rounded-full bg-brand-orange px-4 py-2 text-sm font-semibold text-white">
-            Agregar talla
-          </button>
+          </Field>
+          <div className="col-span-2 sm:col-span-1">
+            <SubmitButton size="md" pendingText="Agregando…">
+              Agregar talla
+            </SubmitButton>
+          </div>
         </form>
-      </div>
+      </Card>
 
-      <form action={deleteProduct}>
-        <input type="hidden" name="id" value={product.id} />
-        <button className="text-sm text-red-500 hover:underline">
-          Eliminar producto
-        </button>
-      </form>
+      <Card className="border-red-200 bg-red-50/30">
+        <h2 className="font-bold text-ink">Zona de peligro</h2>
+        <form action={deleteProduct} className="mt-3">
+          <input type="hidden" name="id" value={product.id} />
+          <SubmitButton variant="danger" pendingText="Eliminando…">
+            Eliminar producto
+          </SubmitButton>
+        </form>
+      </Card>
     </div>
   );
 }

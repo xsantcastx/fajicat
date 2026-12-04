@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { logout } from "@/app/auth/actions";
 import { Logo } from "@/components/brand/Logo";
 import { MobileNav } from "@/components/admin/MobileNav";
+import { AdminNav } from "@/components/admin/AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -43,32 +44,25 @@ export default async function AdminLayout({
         <Link href="/admin">
           <Logo showTagline={false} />
         </Link>
-        <nav className="mt-8 flex flex-col gap-1 text-sm">
-          {NAV.map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              className="rounded-lg px-3 py-2 font-medium text-ink/80 transition hover:bg-cream"
-            >
-              {label}
-            </Link>
-          ))}
-        </nav>
+        <AdminNav items={NAV} />
         <div className="mt-auto flex flex-col gap-2 pt-6 text-sm">
-          <Link href="/" className="px-3 text-ink/50 transition hover:text-ink">
+          <Link
+            href="/"
+            className="flex min-h-10 items-center px-3 text-ink/60 transition hover:text-ink"
+          >
             ← Ver tienda
           </Link>
           <form action={logout}>
             <button
               type="submit"
-              className="px-3 text-ink/50 transition hover:text-ink"
+              className="flex min-h-10 w-full items-center px-3 text-ink/60 transition hover:text-ink"
             >
               Cerrar sesión
             </button>
           </form>
         </div>
       </aside>
-      <main className="flex-1 p-4 sm:p-10">{children}</main>
+      <main className="min-w-0 flex-1 p-4 sm:p-10 print:p-0">{children}</main>
     </div>
   );
 }

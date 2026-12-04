@@ -33,7 +33,7 @@ export function KpiTile({
   let deltaEl: React.ReactNode = null;
   if (typeof prev === "number" && !Number.isNaN(current)) {
     if (prev === 0 && current === 0) {
-      deltaEl = <span className="text-ink/40">—</span>;
+      deltaEl = <span className="text-ink/55">—</span>;
     } else if (prev === 0) {
       deltaEl = <span className="text-brand-green-dark">Nuevo</span>;
     } else {
@@ -52,24 +52,24 @@ export function KpiTile({
 
   const card = (
     <div
-      className={`h-full rounded-2xl border bg-white p-5 transition ${
+      className={`h-full rounded-2xl border bg-white p-4 shadow-sm transition sm:p-5 ${
         accent ? "border-brand-orange/40" : "border-ink/10"
-      } ${href ? "hover:shadow-md" : ""}`}
+      } ${href ? "hover:shadow-md active:bg-cream" : ""}`}
     >
-      <p className="text-xs font-medium uppercase tracking-wide text-ink/55">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink/60">
         {label}
       </p>
       <p
-        className={`mt-2 whitespace-nowrap text-xl font-bold lg:text-2xl ${
+        className={`mt-2 truncate whitespace-nowrap text-xl font-bold lg:text-2xl ${
           accent ? "text-brand-orange" : "text-ink"
         }`}
       >
         {value}
       </p>
       {deltaEl && (
-        <p className="mt-1 text-xs font-medium">
+        <p className="mt-1 text-xs font-medium leading-snug">
           {deltaEl}
-          <span className="ml-1 text-ink/40">vs. período anterior</span>
+          <span className="ml-1 text-ink/55">vs. período anterior</span>
         </p>
       )}
     </div>

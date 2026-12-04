@@ -28,7 +28,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-6 text-sm font-medium sm:flex">
+        <nav className="hidden items-center gap-6 text-sm font-medium sm:flex [&>a]:py-2">
           <Link
             href="/productos"
             className="transition hover:text-brand-orange"
@@ -89,7 +89,7 @@ export function SiteHeader() {
               key={href}
               href={href}
               onClick={() => setMenuOpen(false)}
-              className="block border-b border-ink/5 px-5 py-3 text-sm font-medium text-ink/80 hover:bg-cream"
+              className="flex min-h-12 items-center border-b border-ink/5 px-5 text-base font-medium text-ink/80 hover:bg-cream"
             >
               {label}
             </Link>

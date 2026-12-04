@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { ClientsTable, type ClientRow } from "@/components/admin/ClientsTable";
+import { Alert, ButtonLink, PageHeader } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -19,25 +19,25 @@ export default async function ClientesPage({
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-ink">Clientes</h1>
-        <Link
-          href="/admin/clientes/nuevo"
-          className="rounded-full bg-brand-orange px-4 py-2 text-sm font-semibold text-white shadow transition hover:bg-brand-orange-dark"
-        >
-          + Nuevo cliente
-        </Link>
-      </div>
+      <PageHeader
+        className="mb-0"
+        title="Clientes"
+        actions={
+          <ButtonLink href="/admin/clientes/nuevo" block>
+            + Nuevo cliente
+          </ButtonLink>
+        }
+      />
 
       {sp.created && (
-        <p className="mt-3 rounded-lg bg-brand-green/15 px-3 py-2 text-sm text-brand-green-dark">
+        <Alert tone="success" className="mt-4">
           Cliente <b>{decodeURIComponent(sp.created)}</b> creado.
-        </p>
+        </Alert>
       )}
       {sp.deleted && (
-        <p className="mt-3 rounded-lg bg-ink/5 px-3 py-2 text-sm text-ink/70">
+        <Alert tone="info" className="mt-4">
           Cliente eliminado.
-        </p>
+        </Alert>
       )}
 
       <ClientsTable clients={clients} />

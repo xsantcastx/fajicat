@@ -25,7 +25,7 @@ export function ProductGallery({ product }: { product: Product }) {
   const current = images[active] ?? images[0];
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="relative aspect-square overflow-hidden rounded-3xl border border-ink/10 bg-white">
         <Image
           src={current.url}

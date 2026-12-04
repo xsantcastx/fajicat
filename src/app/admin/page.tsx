@@ -7,23 +7,9 @@ import { KpiTile } from "@/components/admin/dashboard/KpiTile";
 import { RevenueTrend } from "@/components/admin/dashboard/RevenueTrend";
 import { SizeBars } from "@/components/admin/dashboard/SizeBars";
 import { ChannelSplit } from "@/components/admin/dashboard/ChannelSplit";
+import { Badge, Card, PageHeader, StatusBadge } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: "Pendiente",
-  paid: "Pagado",
-  shipped: "Enviado",
-  delivered: "Entregado",
-  cancelled: "Cancelado",
-};
-const STATUS_TONE: Record<string, string> = {
-  pending: "bg-brand-orange/15 text-brand-orange-dark",
-  paid: "bg-brand-green/20 text-brand-green-dark",
-  shipped: "bg-brand-blue/20 text-ink/80",
-  delivered: "bg-brand-green/20 text-brand-green-dark",
-  cancelled: "bg-cream text-ink/60",
-};
 
 type OrderRow = {
   id: string;
@@ -153,15 +139,16 @@ export default async function AdminDashboard({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">Dashboard</h1>
-        <p className="mt-1 text-sm capitalize text-ink/60">{range.label}</p>
-      </header>
+      <PageHeader
+        className="mb-0"
+        title="Dashboard"
+        description={<span className="capitalize">{range.label}</span>}
+      />
 
       <DateRangePicker resolved={range} basePath="/admin" />
 
       {/* KPIs */}
-      <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <KpiTile
           label="Ingresos"
           value={formatCOP(revenue)}
@@ -202,18 +189,18 @@ export default async function AdminDashboard({
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <ChannelSplit web={web} whatsapp={whatsapp} />
 
-        <div className="rounded-2xl border border-ink/10 bg-white p-5">
-          <div className="flex items-center justify-between">
+        <Card>
+          <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-ink">Últimos pedidos</h2>
             <Link
               href="/admin/pedidos"
-              className="text-sm font-semibold text-brand-orange hover:underline"
+              className="-mr-2 inline-flex h-10 items-center rounded-full px-2 text-sm font-semibold text-brand-orange-dark hover:underline"
             >
               Ver todos →
             </Link>
           </div>
           {recent.length === 0 ? (
-            <p className="mt-6 text-center text-sm text-ink/50">
+            <p className="mt-6 text-center text-sm text-ink/60">
               Aún no hay pedidos.
             </p>
           ) : (
@@ -222,24 +209,18 @@ export default async function AdminDashboard({
                 <li key={o.id}>
                   <Link
                     href={`/admin/pedidos/${o.id}`}
-                    className="flex items-center justify-between gap-3 py-2.5 hover:bg-cream"
+                    className="flex min-h-14 items-center justify-between gap-3 py-2.5 hover:bg-cream"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">
                         {o.contact_name || `#${o.id.slice(0, 8)}`}
                       </p>
-                      <p className="text-xs text-ink/50">
+                      <p className="text-xs text-ink/60">
                         {new Date(o.created_at).toLocaleDateString("es-CO")}
                       </p>
                     </div>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        STATUS_TONE[o.status] ?? "bg-cream text-ink/70"
-                      }`}
-                    >
-                      {STATUS_LABEL[o.status] ?? o.status}
-                    </span>
-                    <span className="w-20 text-right text-sm font-semibold text-ink">
+                    <StatusBadge status={o.status} />
+                    <span className="min-w-20 shrink-0 text-right text-sm font-semibold text-ink">
                       {formatCOP(Number(o.total))}
                     </span>
                   </Link>
@@ -247,20 +228,20 @@ export default async function AdminDashboard({
               ))}
             </ul>
           )}
-        </div>
+        </Card>
 
-        <div className="rounded-2xl border border-ink/10 bg-white p-5">
-          <div className="flex items-center justify-between">
+        <Card>
+          <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-ink">Stock bajo</h2>
             <Link
               href="/admin/productos"
-              className="text-sm font-semibold text-brand-orange hover:underline"
+              className="-mr-2 inline-flex h-10 items-center rounded-full px-2 text-sm font-semibold text-brand-orange-dark hover:underline"
             >
               Ver productos →
             </Link>
           </div>
           {lowStock.length === 0 ? (
-            <p className="mt-6 text-center text-sm text-ink/50">
+            <p className="mt-6 text-center text-sm text-ink/60">
               Todo en stock ✓
             </p>
           ) : (
@@ -273,27 +254,21 @@ export default async function AdminDashboard({
                 return (
                   <li
                     key={i}
-                    className="flex items-center justify-between py-2.5"
+                    className="flex min-h-12 items-center justify-between gap-3 py-2.5"
                   >
                     <span className="text-sm font-medium text-ink">
                       {product?.name ?? "Producto"} · talla{" "}
                       <b className="text-brand-orange">{v.size}</b>
                     </span>
-                    <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${
-                        outOfStock
-                          ? "bg-red-100 text-red-700"
-                          : "bg-brand-orange/15 text-brand-orange-dark"
-                      }`}
-                    >
+                    <Badge tone={outOfStock ? "danger" : "warning"}>
                       {outOfStock ? "Agotado" : `${v.stock_qty} u.`}
-                    </span>
+                    </Badge>
                   </li>
                 );
               })}
             </ul>
           )}
-        </div>
+        </Card>
       </section>
 
       {/* Quick actions */}
@@ -316,7 +291,7 @@ export default async function AdminDashboard({
       </section>
 
       {/* Footnote for totals */}
-      <p className="text-xs text-ink/40">
+      <p className="text-sm text-ink/55">
         {productsRes.count ?? 0} productos · {clientsRes.count ?? 0} clientes
       </p>
     </div>
@@ -335,11 +310,11 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="flex items-center gap-4 rounded-2xl border border-brand-orange/25 bg-brand-orange/5 px-5 py-4 transition hover:border-brand-orange hover:bg-brand-orange/10"
+      className="flex min-h-16 items-center gap-4 rounded-2xl border border-brand-orange/25 bg-brand-orange/5 px-5 py-4 transition active:bg-brand-orange/10 hover:border-brand-orange hover:bg-brand-orange/10"
     >
       <div>
         <p className="font-bold text-ink">{title}</p>
-        <p className="text-xs text-ink/60">{subtitle}</p>
+        <p className="text-sm text-ink/60">{subtitle}</p>
       </div>
       <span className="ml-auto text-brand-orange">→</span>
     </Link>
