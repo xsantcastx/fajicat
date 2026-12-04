@@ -52,7 +52,7 @@ export function KpiTile({
 
   const card = (
     <div
-      className={`h-full rounded-2xl border bg-white p-4 shadow-sm transition sm:p-5 ${
+      className={`@container h-full rounded-2xl border bg-white p-4 shadow-sm transition sm:p-5 ${
         accent ? "border-brand-orange/40" : "border-ink/10"
       } ${href ? "hover:shadow-md active:bg-cream" : ""}`}
     >
@@ -60,7 +60,7 @@ export function KpiTile({
         {label}
       </p>
       <p
-        className={`mt-2 truncate whitespace-nowrap text-xl font-bold lg:text-2xl ${
+        className={`mt-2 text-lg font-bold leading-tight tabular-nums break-words @[11rem]:text-2xl ${
           accent ? "text-brand-orange" : "text-ink"
         }`}
       >
@@ -69,7 +69,7 @@ export function KpiTile({
       {deltaEl && (
         <p className="mt-1 text-xs font-medium leading-snug">
           {deltaEl}
-          <span className="ml-1 text-ink/55">vs. período anterior</span>
+          <span className="ml-1 text-ink/55">vs. anterior</span>
         </p>
       )}
     </div>

@@ -73,9 +73,7 @@ export function RevenueTrend({
                       className="fill-brand-orange"
                       rx={0.5}
                     >
-                      <title>
-                        {b.label}: {formatCOP(b.total)}
-                      </title>
+                      <title>{`${b.label}: ${formatCOP(b.total)}`}</title>
                     </rect>
                   )}
                 </g>

@@ -39,9 +39,9 @@ export default async function AdminLayout({
   if (profile?.role !== "admin") redirect("/");
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream sm:flex-row">
+    <div className="flex min-h-screen flex-col bg-cream md:flex-row">
       <MobileNav items={NAV} />
-      <aside className="hidden w-56 flex-col border-r border-ink/10 bg-white p-5 sm:flex print:hidden">
+      <aside className="hidden w-56 flex-col border-r border-ink/10 bg-white p-5 md:flex print:hidden">
         <Link href="/admin">
           <Logo showTagline={false} />
         </Link>
