@@ -621,3 +621,27 @@ export async function deleteOrderAction(formData: FormData) {
   revalidatePath("/admin");
   redirect("/admin/pedidos?deleted=1");
 }
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Bulk delete from the orders table (checkbox selection). */
+export async function deleteOrdersAction(formData: FormData) {
+  const supabase = await requireAdmin();
+  const rawBack = String(formData.get("back") ?? "");
+  const back = rawBack.startsWith("/admin/pedidos") ? rawBack : "/admin/pedidos";
+  const ids = [...new Set(formData.getAll("ids").map(String))]
+    .filter((id) => UUID_RE.test(id))
+    .slice(0, 200);
+  if (ids.length === 0) fail(back, "No seleccionaste pedidos");
+
+  // order_items cascade-delete via the FK in 0001_init.sql.
+  const { error } = await supabase.from("orders").delete().in("id", ids);
+  if (error) fail(back, error.message);
+
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin");
+  const u = new URL(back, "http://x");
+  u.searchParams.delete("error");
+  u.searchParams.set("deleted", String(ids.length));
+  redirect(`${u.pathname}${u.search}`);
+}

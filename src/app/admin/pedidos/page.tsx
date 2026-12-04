@@ -1,20 +1,17 @@
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { channelLabel, formatCOP } from "@/lib/format";
 import { resolveRange, toISODate } from "@/lib/dateRange";
 import { DateRangePicker } from "@/components/admin/DateRangePicker";
+import { OrdersTable, type OrderRow } from "@/components/admin/OrdersTable";
 import {
   Alert,
   ButtonLink,
   Button,
-  Card,
   Field,
   Input,
-  ListRow,
   PageHeader,
   Select,
   StatTile,
-  StatusBadge,
 } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
@@ -98,6 +95,30 @@ export default async function AdminPedidos({
   const revenue = paidOrders.reduce((s, o) => s + Number(o.total), 0);
   const pendingCount = orders.filter((o) => o.status === "pending").length;
 
+  // Flag likely double-submits: same client + total + day as an older order.
+  const seen = new Set<string>();
+  const dup = new Set<string>();
+  for (const o of [...orders].reverse()) {
+    const key = `${o.client_id ?? o.contact_name}|${Number(o.total)}|${fmtDate(o.created_at)}`;
+    if (seen.has(key)) dup.add(o.id);
+    else seen.add(key);
+  }
+  const rows: OrderRow[] = orders.map((o) => ({
+    id: o.id,
+    date: fmtDate(o.created_at),
+    name: o.contact_name || `#${o.id.slice(0, 8)}`,
+    total: formatCOP(Number(o.total)),
+    channel: channelLabel(o),
+    status: o.status,
+    duplicate: dup.has(o.id),
+  }));
+
+  const backParams = new URLSearchParams();
+  for (const k of ["range", "from", "to", "status", "q"] as const) {
+    if (params[k]) backParams.set(k, params[k]!);
+  }
+  const backHref = `/admin/pedidos${backParams.size ? `?${backParams}` : ""}`;
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -117,7 +138,13 @@ export default async function AdminPedidos({
         }
       />
 
-      {params.deleted && <Alert tone="success">Eliminado correctamente.</Alert>}
+      {params.deleted && (
+        <Alert tone="success">
+          {Number(params.deleted) > 1
+            ? `${params.deleted} pedidos eliminados.`
+            : "Eliminado correctamente."}
+        </Alert>
+      )}
       {params.error && <Alert tone="error">{params.error}</Alert>}
 
       {!q && (
@@ -193,79 +220,18 @@ export default async function AdminPedidos({
         )}
       </form>
 
-      <Card padded={false} className="overflow-hidden">
-        {/* Mobile: cards */}
-        <ul className="divide-y divide-ink/10 sm:hidden">
-          {orders.map((o) => (
-            <ListRow
-              key={o.id}
-              href={`/admin/pedidos/${o.id}`}
-              title={o.contact_name || `#${o.id.slice(0, 8)}`}
-              value={formatCOP(Number(o.total))}
-              meta={`#${o.id.slice(0, 8)} · ${fmtDate(o.created_at)} · ${channelLabel(o)}`}
-              badge={<StatusBadge status={o.status} />}
-            />
-          ))}
-        </ul>
-        {/* Desktop: table */}
-        <div className="hidden overflow-x-auto sm:block">
-          <table className="w-full text-sm">
-            <thead className="bg-cream text-left text-ink/60">
-              <tr>
-                <th className="px-4 py-3">Pedido</th>
-                <th className="px-4 py-3">Cliente</th>
-                <th className="px-4 py-3">Total</th>
-                <th className="px-4 py-3">Canal</th>
-                <th className="px-4 py-3">Estado</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ink/10">
-              {orders.map((o) => (
-                <tr key={o.id} className="hover:bg-cream">
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/admin/pedidos/${o.id}`}
-                      className="font-medium text-ink hover:text-brand-orange"
-                    >
-                      #{o.id.slice(0, 8)}
-                    </Link>
-                    <div className="text-xs text-ink/60">
-                      {fmtDate(o.created_at)}
-                    </div>
-                  </td>
-                  <td className="px-4 py-3">{o.contact_name ?? "—"}</td>
-                  <td className="px-4 py-3">{formatCOP(Number(o.total))}</td>
-                  <td className="px-4 py-3">{channelLabel(o)}</td>
-                  <td className="px-4 py-3">
-                    <StatusBadge status={o.status} />
-                  </td>
-                </tr>
-              ))}
-              {orders.length > 0 && (
-                <tr className="bg-cream/50 font-semibold text-ink">
-                  <td className="px-4 py-3">Total</td>
-                  <td className="px-4 py-3 text-ink/60">
-                    {orders.length} pedido{orders.length === 1 ? "" : "s"}
-                  </td>
-                  <td className="px-4 py-3">{formatCOP(revenue)}</td>
-                  <td className="px-4 py-3" colSpan={2}>
-                    <span className="text-xs font-normal text-ink/60">
-                      Solo pagados
-                    </span>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-        {orders.length === 0 && (
-          <p className="px-4 py-8 text-center text-ink/60">
-            {q
-              ? "No encontramos pedidos con esa búsqueda."
-              : `No hay pedidos en el período${statusFilter ? " y filtro" : ""} seleccionado.`}
-          </p>
-        )}
-      </Card>
+      <OrdersTable
+        orders={rows}
+        back={backHref}
+        footer={[`${orders.length} pedido${orders.length === 1 ? "" : "s"}`, formatCOP(revenue)]}
+      />
+      {orders.length === 0 && (
+        <p className="px-4 py-8 text-center text-ink/60">
+          {q
+            ? "No encontramos pedidos con esa búsqueda."
+            : `No hay pedidos en el período${statusFilter ? " y filtro" : ""} seleccionado.`}
+        </p>
+      )}
     </div>
   );
 }
