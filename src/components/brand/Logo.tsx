@@ -1,20 +1,21 @@
 import Image from "next/image";
 
 type LogoProps = {
+  /** Height class; defaults to h-11. */
   className?: string;
-  // Kept for API compatibility; the full logo lockup already includes the tagline.
+  /** The tagline is unreadable at header size; drop it there. */
   showTagline?: boolean;
 };
 
-export function Logo({ className = "" }: LogoProps) {
+export function Logo({ className = "h-11", showTagline = true }: LogoProps) {
   return (
     <Image
-      src="/brand/fajicat-logo.png"
-      alt="Fajicat — Comodidad para tu gato"
+      src={showTagline ? "/brand/fajicat-logo.png" : "/brand/fajicat-logo-sin-lema.png"}
+      alt={showTagline ? "Fajicat — Comodidad para tu gato" : "Fajicat"}
       width={1620}
       height={630}
       priority
-      className={`h-11 w-auto ${className}`}
+      className={`w-auto ${className}`}
     />
   );
 }
