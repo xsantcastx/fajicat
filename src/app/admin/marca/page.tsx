@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { ButtonAnchor } from "@/components/ui";
+import { ButtonAnchor, PageHeader } from "@/components/ui";
 import { CopyImageButton } from "@/components/storefront/CopyImageButton";
 
 export const metadata: Metadata = {
   title: "Logo y marca | Fajicat",
-  description: "Logos de Fajicat en PNG sin fondo, ícono y colores de marca.",
-  robots: { index: false, follow: false },
 };
 
 const CHECKER =
@@ -55,14 +53,19 @@ const COLORS = [
 
 export default function MarcaPage() {
   return (
-    <section className="mx-auto max-w-4xl px-5 py-8 sm:py-12">
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Logo y marca</h1>
-      <p className="mt-2 text-ink/65">
-        Descarga los logos en PNG sin fondo. En el celular también puedes mantener presionada
-        la imagen y elegir &quot;Copiar&quot; o &quot;Guardar imagen&quot;.
-      </p>
+    <div className="max-w-4xl">
+      <PageHeader
+        className="mb-0"
+        title="Logo y marca"
+        description={
+          <>
+            Logos en PNG sin fondo para redes, Canva y WhatsApp. En el celular también puedes
+            mantener presionada la imagen y elegir &quot;Copiar&quot; o &quot;Guardar imagen&quot;.
+          </>
+        }
+      />
 
-      <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2">
         {ASSETS.map((a) => (
           <div key={a.file} className="overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm">
             <div className={`flex aspect-[16/9] items-center justify-center p-6 ${a.bg}`}>
@@ -100,6 +103,6 @@ export default function MarcaPage() {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

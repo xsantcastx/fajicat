@@ -15,6 +15,8 @@ const NAV: [string, string][] = [
   ["/admin/clientes", "Clientes"],
   ["/admin/pedidos", "Pedidos"],
   ["/admin/galeria", "Galería"],
+  ["/admin/marca", "Logo y marca"],
+  ["/admin/usuarios", "Usuarios"],
   ["/admin/facturas/nueva", "Nueva factura"],
 ];
 
