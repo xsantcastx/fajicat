@@ -7,7 +7,7 @@ import { KpiTile } from "@/components/admin/dashboard/KpiTile";
 import { RevenueTrend } from "@/components/admin/dashboard/RevenueTrend";
 import { SizeBars } from "@/components/admin/dashboard/SizeBars";
 import { ChannelSplit } from "@/components/admin/dashboard/ChannelSplit";
-import { Badge, ButtonLink, Card, PageHeader, StatusBadge } from "@/components/ui";
+import { ButtonLink, Card, PageHeader, StatusBadge } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -29,8 +29,11 @@ type ItemRow = {
 type LowStock = {
   size: string;
   stock_qty: number;
-  product: { name: string } | { name: string }[] | null;
+  position: number;
+  product: { name: string; slug: string } | { name: string; slug: string }[] | null;
 };
+
+const LOW_STOCK = 5;
 
 export default async function AdminDashboard({
   searchParams,
@@ -83,10 +86,9 @@ export default async function AdminDashboard({
     // Live stock — present-tense, not date-scoped
     supabase
       .from("product_variants")
-      .select("size, stock_qty, product:products(name)")
-      .lt("stock_qty", 5)
-      .order("stock_qty")
-      .limit(8),
+      .select("size, stock_qty, position, product:products(name, slug)")
+      .order("position")
+      .limit(100),
     supabase.from("clients").select("*", { count: "exact", head: true }),
     supabase.from("products").select("*", { count: "exact", head: true }),
   ]);
@@ -98,7 +100,17 @@ export default async function AdminDashboard({
   >[];
   const items = (itemsInRangeRes.data ?? []) as ItemRow[];
   const recent = (recentRes.data ?? []) as OrderRow[];
-  const lowStock = (lowStockRes.data ?? []) as LowStock[];
+  const variants = (lowStockRes.data ?? []) as LowStock[];
+  // Group sizes under their product, in the variants' own order
+  const inventory = new Map<string, { name: string; sizes: LowStock[] }>();
+  for (const v of variants) {
+    const p = Array.isArray(v.product) ? v.product[0] : v.product;
+    const key = p?.slug ?? "?";
+    if (!inventory.has(key)) inventory.set(key, { name: p?.name ?? "Producto", sizes: [] });
+    inventory.get(key)!.sizes.push(v);
+  }
+  const totalUnits = variants.reduce((s, v) => s + v.stock_qty, 0);
+  const lowCount = variants.filter((v) => v.stock_qty < LOW_STOCK).length;
 
   const paidOrders = ordersInRange.filter((o) => o.status === "paid");
   const revenue = paidOrders.reduce((s, o) => s + Number(o.total), 0);
@@ -241,41 +253,63 @@ export default async function AdminDashboard({
 
         <Card>
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-lg font-bold text-ink">Stock bajo</h2>
+            <div>
+              <h2 className="text-lg font-bold text-ink">Inventario</h2>
+              <p className="text-sm text-ink/60">
+                {totalUnits} unidades
+                {lowCount > 0 && (
+                  <span className="font-semibold text-amber-700">
+                    {" "}· {lowCount} talla{lowCount === 1 ? "" : "s"} con poco stock
+                  </span>
+                )}
+              </p>
+            </div>
             <Link
               href="/admin/productos"
-              className="-mr-2 inline-flex h-10 items-center rounded-full px-2 text-sm font-semibold text-brand-orange-dark hover:underline"
+              className="-mr-2 inline-flex h-10 shrink-0 items-center rounded-full px-2 text-sm font-semibold text-brand-orange-dark hover:underline"
             >
-              Ver productos →
+              Editar →
             </Link>
           </div>
-          {lowStock.length === 0 ? (
-            <p className="mt-6 text-center text-sm text-ink/60">
-              Todo en stock
-            </p>
+          {inventory.size === 0 ? (
+            <p className="mt-6 text-center text-sm text-ink/60">Sin productos</p>
           ) : (
-            <ul className="mt-3 divide-y divide-ink/10">
-              {lowStock.map((v, i) => {
-                const product = Array.isArray(v.product)
-                  ? v.product[0]
-                  : v.product;
-                const outOfStock = v.stock_qty === 0;
-                return (
-                  <li
-                    key={i}
-                    className="flex min-h-12 items-center justify-between gap-3 py-2.5"
-                  >
-                    <span className="text-sm font-medium text-ink">
-                      {product?.name ?? "Producto"} · talla{" "}
-                      <b className="text-brand-orange">{v.size}</b>
-                    </span>
-                    <Badge tone={outOfStock ? "danger" : "warning"}>
-                      {outOfStock ? "Agotado" : `${v.stock_qty} u.`}
-                    </Badge>
-                  </li>
-                );
-              })}
-            </ul>
+            <div className="mt-4 space-y-4">
+              {[...inventory.values()].map((p) => (
+                <div key={p.name}>
+                  <p className="mb-2 text-sm font-semibold text-ink">{p.name}</p>
+                  <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+                    {p.sizes.map((v) => {
+                      const out = v.stock_qty === 0;
+                      const low = !out && v.stock_qty < LOW_STOCK;
+                      return (
+                        <li
+                          key={v.size}
+                          className={
+                            "rounded-xl border px-2 py-2 text-center " +
+                            (out
+                              ? "border-red-200 bg-red-50"
+                              : low
+                                ? "border-amber-200 bg-amber-50"
+                                : "border-ink/10 bg-cream/60")
+                          }
+                        >
+                          <p className="text-xs font-semibold text-ink/55">{v.size}</p>
+                          <p
+                            className={
+                              "text-lg font-bold tabular-nums " +
+                              (out ? "text-red-600" : low ? "text-amber-700" : "text-ink")
+                            }
+                          >
+                            {out ? "Agotado" : v.stock_qty}
+                          </p>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
           )}
         </Card>
       </section>
