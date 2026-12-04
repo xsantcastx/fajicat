@@ -9,12 +9,12 @@ type LogoProps = {
 export function Logo({ className = "" }: LogoProps) {
   return (
     <Image
-      src="/logo.jpg"
+      src="/brand/fajicat-logo.png"
       alt="Fajicat — Comodidad para tu gato"
-      width={470}
-      height={215}
+      width={1620}
+      height={630}
       priority
-      className={`h-11 w-auto mix-blend-multiply ${className}`}
+      className={`h-11 w-auto ${className}`}
     />
   );
 }

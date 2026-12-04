@@ -55,7 +55,7 @@ export function organizationLd() {
         description:
           "Fajas postquirúrgicas para gatos y perros: la alternativa cómoda al cono isabelino. Hechas en Medellín, con envíos a toda Colombia.",
         url: SITE_URL,
-        logo: `${SITE_URL}/logo.jpg`,
+        logo: `${SITE_URL}/brand/fajicat-icono-fondo.png`,
         image: `${SITE_URL}/hero.jpg`,
         telephone: BUSINESS.phone,
         email: BUSINESS.email,
