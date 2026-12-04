@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Envíos y devoluciones — Fajicat",
+  title: "Envíos y devoluciones a toda Colombia | Fajicat",
+  alternates: { canonical: "/legal/envios-devoluciones" },
 };
 
 export default function EnviosPage() {

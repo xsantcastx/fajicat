@@ -4,8 +4,10 @@ import { ProductCard } from "@/components/storefront/ProductCard";
 import { EmptyState } from "@/components/ui";
 
 export const metadata: Metadata = {
-  title: "Productos — Fajicat",
-  description: "Fajas postquirúrgicas para la recuperación de tu mascota.",
+  title: "Fajas postquirúrgicas para gatos y perros | Comprar en Colombia | Fajicat",
+  description:
+    "Compra fajas postquirúrgicas para gatos y perros, tallas XS a XL. Alternativa al cono isabelino. Pago con MercadoPago o WhatsApp y envío a toda Colombia.",
+  alternates: { canonical: "/productos" },
 };
 
 export const revalidate = 60;

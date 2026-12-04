@@ -137,7 +137,7 @@ function Tile({ video }: { video: GalleryItem }) {
       <video
         ref={ref}
         src={video.video}
-        poster={video.src}
+        poster={video.src || undefined}
         width={video.w}
         height={video.h}
         muted
@@ -231,7 +231,7 @@ function Lightbox({
             <video
               key={item.id}
               src={item.video}
-              poster={item.src}
+              poster={item.src || undefined}
               autoPlay
               muted
               loop
@@ -270,7 +270,7 @@ function Lightbox({
         >
           <ArrowLeftIcon className="h-5 w-5" />
         </button>
-        <p className="flex-1 text-center text-sm text-white/70">{item.alt}</p>
+        <div className="flex-1" />
         <button
           type="button"
           aria-label="Siguiente"

@@ -15,9 +15,10 @@ import {
 } from "@/components/brand/icons";
 
 export const metadata: Metadata = {
-  title: "Nosotros — Fajicat",
+  title: "Nosotros | Fajicat, fajas postquirúrgicas hechas en Medellín",
   description:
-    "Conoce a Fajicat: fajas postquirúrgicas hechas con cariño en Medellín para que tu gato o perro se recupere sin el cono.",
+    "Conoce a Fajicat: fajas postquirúrgicas hechas con cariño en Medellín para que tu gato o perro se recupere sin el cono. Envíos a toda Colombia.",
+  alternates: { canonical: "/nosotros" },
 };
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Términos y condiciones — Fajicat" };
+export const metadata: Metadata = {
+  title: "Términos y condiciones | Fajicat",
+  alternates: { canonical: "/legal/terminos" },
+};
 
 export default function TerminosPage() {
   return (

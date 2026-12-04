@@ -83,3 +83,33 @@ export function mixedGallery(): GalleryItem[] {
 export const GALLERY_TEASER = ["p08", "p20", "p02", "p35", "p17", "p15"].map(
   (id) => GALLERY_PHOTOS.find((p) => p.id === id)!,
 );
+
+/**
+ * Approved items synced from Instagram (newest first). Returns [] when the
+ * table is missing or Supabase is not configured, so the page never breaks.
+ */
+export async function getInstagramGallery(): Promise<GalleryItem[]> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return [];
+  const { createClient } = await import("@supabase/supabase-js");
+  const { data, error } = await createClient(url, key)
+    .from("instagram_media")
+    .select("id, media_type, url, poster_url, width, height, caption")
+    .eq("status", "approved")
+    .order("taken_at", { ascending: false, nullsFirst: false })
+    .limit(200);
+  if (error || !data) return [];
+  return data.map((m) => {
+    const alt = captionAlt(m.caption, m.media_type === "video");
+    return m.media_type === "video"
+      ? { id: `ig-${m.id}`, src: m.poster_url ?? "", video: m.url, w: m.width, h: m.height, alt }
+      : { id: `ig-${m.id}`, src: m.url, w: m.width, h: m.height, alt };
+  });
+}
+
+function captionAlt(caption: string | null, video: boolean) {
+  const first = caption?.split("\n")[0].replace(/#\S+/g, "").trim();
+  const base = first && first.length > 3 ? first.slice(0, 120) : "Mascota con su faja Fajicat";
+  return video ? `Video: ${base}` : base;
+}

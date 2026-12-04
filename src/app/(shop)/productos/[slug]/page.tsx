@@ -1,3 +1,5 @@
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbLd } from "@/lib/seo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/catalog";
@@ -22,12 +24,13 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Producto — Fajicat" };
-  const title = `${product.name} — Fajicat`;
+  const title = `${product.name} | Faja postquirúrgica para mascotas | Fajicat`;
   const description = product.description ?? undefined;
   const image = product.images[0]?.url;
   return {
     title,
     description,
+    alternates: { canonical: `/productos/${product.slug}` },
     openGraph: {
       title,
       description,
@@ -59,6 +62,8 @@ export default async function ProductPage({
     "@type": "Product",
     name: product.name,
     description: product.description ?? undefined,
+    brand: { "@type": "Brand", name: "Fajicat" },
+    category: "Fajas postquirúrgicas para mascotas",
     image: product.images.map((i) => i.url),
     offers: {
       "@type": "AggregateOffer",
@@ -70,6 +75,8 @@ export default async function ProductPage({
         ? "https://schema.org/InStock"
         : "https://schema.org/OutOfStock",
       url: `${SITE_URL}/productos/${product.slug}`,
+      seller: { "@id": `${SITE_URL}/#organization` },
+      eligibleRegion: { "@type": "Country", name: "Colombia" },
     },
   };
 
@@ -81,6 +88,12 @@ export default async function ProductPage({
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
+      />
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Productos", path: "/productos" },
+          { name: product.name, path: `/productos/${product.slug}` },
+        ])}
       />
       <div className="grid gap-8 sm:gap-10 md:grid-cols-2">
         <ProductGallery product={product} />

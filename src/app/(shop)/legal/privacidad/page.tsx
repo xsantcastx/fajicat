@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Política de privacidad — Fajicat" };
+export const metadata: Metadata = {
+  title: "Política de privacidad | Fajicat",
+  alternates: { canonical: "/legal/privacidad" },
+};
 
 export default function PrivacidadPage() {
   return (

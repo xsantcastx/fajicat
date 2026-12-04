@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import { InstagramIcon, MailIcon, WhatsAppIcon } from "@/components/brand/icons";
 
-export const metadata: Metadata = { title: "Contacto — Fajicat" };
+export const metadata: Metadata = {
+  title: "Contacto | Fajicat Medellín, Colombia",
+  description:
+    "Escríbenos por WhatsApp, Instagram o correo. Te asesoramos con la talla de la faja postquirúrgica de tu gato o perro. Medellín, envíos a toda Colombia.",
+  alternates: { canonical: "/contacto" },
+};
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Gallery } from "@/components/storefront/Gallery";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { breadcrumbLd, galleryLd } from "@/lib/seo";
 import { ButtonAnchor } from "@/components/ui";
 import {
   ArrowRightIcon,
@@ -9,24 +11,38 @@ import {
   StitchLine,
   WhatsAppIcon,
 } from "@/components/brand/icons";
-import { GALLERY_PHOTOS, GALLERY_VIDEOS, mixedGallery } from "@/lib/gallery";
+import {
+  GALLERY_PHOTOS,
+  GALLERY_VIDEOS,
+  getInstagramGallery,
+  mixedGallery,
+} from "@/lib/gallery";
 
 export const metadata: Metadata = {
-  title: "Galería — Fajicat",
+  title: "Galería: gatos y perros con su faja postquirúrgica | Fajicat",
   description:
-    "Gatos y perros reales recuperándose con su faja Fajicat, sin el cono. Fotos y videos de nuestra comunidad en Colombia.",
+    "Fotos y videos reales de gatos y perros en Colombia recuperándose de su cirugía o esterilización con la faja Fajicat, sin el cono isabelino.",
+  alternates: { canonical: "/galeria" },
   openGraph: { images: ["/gallery/p08.jpg"] },
 };
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
-export default function GaleriaPage() {
+// Re-read approved Instagram items every 5 min (approving also revalidates).
+export const revalidate = 300;
+
+export default async function GaleriaPage() {
+  const ig = await getInstagramGallery();
+  const igPhotos = ig.filter((i) => !i.video);
+  const igVideos = ig.filter((i) => i.video);
   const waLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
     "¡Hola Fajicat! Les comparto la foto de mi mascota con su faja.",
   )}`;
 
   return (
     <main className="flex flex-col">
+      <JsonLd data={galleryLd([...igPhotos, ...GALLERY_PHOTOS])} />
+      <JsonLd data={breadcrumbLd([{ name: "Galería", path: "/galeria" }])} />
       {/* Intro */}
       <section className="relative overflow-hidden">
         <div
@@ -56,9 +72,9 @@ export default function GaleriaPage() {
       {/* Grid */}
       <section className="mx-auto w-full max-w-6xl px-3 pb-16 sm:px-6 sm:pb-24">
         <Gallery
-          mixed={mixedGallery()}
-          photos={GALLERY_PHOTOS}
-          videos={GALLERY_VIDEOS}
+          mixed={[...ig, ...mixedGallery()]}
+          photos={[...igPhotos, ...GALLERY_PHOTOS]}
+          videos={[...igVideos, ...GALLERY_VIDEOS]}
         />
       </section>
 

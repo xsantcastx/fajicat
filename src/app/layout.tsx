@@ -4,6 +4,8 @@ import { Analytics } from "@/components/Analytics";
 import { MetaPixel } from "@/components/MetaPixel";
 import { CookieConsent } from "@/components/CookieConsent";
 import "./globals.css";
+import { JsonLd } from "@/components/JsonLd";
+import { SEO_KEYWORDS, organizationLd } from "@/lib/seo";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -18,25 +20,35 @@ const pacifico = Pacifico({
 });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+const TITLE = "Faja postquirúrgica para gatos y perros en Colombia | Fajicat";
 const DESCRIPTION =
-  "Fajas postquirúrgicas para mascotas. Comodidad y protección durante la recuperación de tu gato o perro. Medellín, Colombia.";
+  "Fajas postquirúrgicas para gatos y perros: la alternativa cómoda al cono isabelino tras la esterilización o cirugía. Hechas en Medellín, envíos a toda Colombia. Tallas XS a XL.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Fajicat — Comodidad para tu mascota",
+  title: { default: TITLE, template: "%s" },
   description: DESCRIPTION,
-  keywords: [
-    "faja postquirúrgica",
-    "faja para gato",
-    "faja para perro",
-    "mascotas",
-    "recuperación quirúrgica",
-    "Medellín",
-    "Colombia",
-    "Fajicat",
-  ],
+  applicationName: "Fajicat",
+  keywords: SEO_KEYWORDS,
+  category: "Mascotas",
+  formatDetection: { telephone: true },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  // Set NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION to the code from Google Search Console.
+  verification: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION }
+    : undefined,
+  other: {
+    "geo.region": "CO-ANT",
+    "geo.placename": "Medellín",
+    "geo.position": "6.2442;-75.5812",
+    ICBM: "6.2442, -75.5812",
+  },
   openGraph: {
-    title: "Fajicat — Comodidad para tu mascota",
+    title: TITLE,
     description: DESCRIPTION,
     type: "website",
     locale: "es_CO",
@@ -44,7 +56,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Fajicat — Comodidad para tu mascota",
+    title: TITLE,
     description: DESCRIPTION,
   },
 };
@@ -63,10 +75,11 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="es"
+      lang="es-CO"
       className={`${poppins.variable} ${pacifico.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
+        <JsonLd data={organizationLd()} />
         {children}
         <Analytics />
         <MetaPixel />
