@@ -100,7 +100,14 @@ export function AddToCart({ product }: { product: Product }) {
       <fieldset id="size-picker" className="min-w-0">
         <legend className="mb-2 w-full text-sm font-medium text-ink/70">
           Talla
-          <SizeGuideDialog />
+          <SizeGuideDialog
+            onPick={(talla) => {
+              const v = product.variants.find(
+                (x) => x.size.toUpperCase() === talla && x.stock_qty > 0,
+              );
+              if (v) selectSize(v.id);
+            }}
+          />
         </legend>
         <div className="flex flex-wrap gap-2">
           {product.variants.map((v) => {

@@ -3,9 +3,10 @@
 import { useRef } from "react";
 import { Button } from "@/components/ui";
 import { SizeGuideContent } from "./SizeGuide";
+import { SizeFinder } from "./SizeFinder";
 
 /** "¿Qué talla elijo?" link + native <dialog> bottom sheet (focus-trapped, Esc / backdrop closes). */
-export function SizeGuideDialog() {
+export function SizeGuideDialog({ onPick }: { onPick?: (talla: string) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
     <>
@@ -26,6 +27,17 @@ export function SizeGuideDialog() {
       >
         <div className="p-5 pb-safe sm:p-6">
           <SizeGuideContent />
+          <div className="mt-5">
+            <SizeFinder
+              onPick={
+                onPick &&
+                ((t) => {
+                  onPick(t);
+                  ref.current?.close();
+                })
+              }
+            />
+          </div>
           <Button
             variant="secondary"
             size="lg"

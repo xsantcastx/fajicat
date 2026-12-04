@@ -6,7 +6,7 @@ import { loadInvoicePrices } from "@/lib/invoice";
 
 export const dynamic = "force-dynamic";
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; prices?: Record<string, number> | null };
 
 export default async function NuevaFactura({
   searchParams,
@@ -16,7 +16,7 @@ export default async function NuevaFactura({
   const sp = await searchParams;
   const supabase = await createClient();
   const [{ data }, prices, { data: history }] = await Promise.all([
-    supabase.from("clients").select("id, name").order("name"),
+    supabase.from("clients").select("id, name, prices").order("name"),
     loadInvoicePrices(supabase),
     supabase
       .from("orders")

@@ -8,7 +8,7 @@ import { loadInvoicePrices } from "@/lib/invoice";
 export const dynamic = "force-dynamic";
 
 type Item = { size: string | null; quantity: number };
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; prices?: Record<string, number> | null };
 
 export default async function EditarFactura({
   params,
@@ -27,7 +27,7 @@ export default async function EditarFactura({
       .select("*, items:order_items(size, quantity)")
       .eq("id", id)
       .maybeSingle(),
-    supabase.from("clients").select("id, name").order("name"),
+    supabase.from("clients").select("id, name, prices").order("name"),
     loadInvoicePrices(supabase),
   ]);
 

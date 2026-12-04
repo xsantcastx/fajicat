@@ -14,6 +14,7 @@ const SHOP = [
   ["/productos", "Productos"],
   ["/galeria", "Galería"],
   ["/nosotros", "Nosotros"],
+  ["/veterinarias", "Para veterinarias"],
   ["/faq", "Preguntas frecuentes"],
   ["/contacto", "Contacto"],
 ] as const;

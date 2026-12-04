@@ -137,7 +137,7 @@ export async function POST(request: Request) {
   }
 
   // Atomic transition: only the request that flips the row gets it back, so
-  // retries/concurrent webhooks can't double-decrement stock or double-notify.
+  // retries/concurrent webhooks can't double-notify (stock: see 0006 trigger).
   const { data: flipped } = await admin
     .from("orders")
     .update({ status: "paid", ...fields })
@@ -150,14 +150,7 @@ export async function POST(request: Request) {
       .from("order_items")
       .select("variant_id, quantity, product_name, size, line_total")
       .eq("order_id", orderId);
-    for (const it of items ?? []) {
-      if (it.variant_id) {
-        await admin.rpc("decrement_variant_stock", {
-          p_variant_id: it.variant_id,
-          p_qty: it.quantity,
-        });
-      }
-    }
+    // Stock is subtracted by the trg_orders_stock DB trigger (0006).
     await notifyOwnerOrder(
       {
         id: orderId,

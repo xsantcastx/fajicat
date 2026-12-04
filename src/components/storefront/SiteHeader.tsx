@@ -12,6 +12,7 @@ const MOBILE_NAV: [string, string][] = [
   ["/productos", "Productos"],
   ["/galeria", "Galería"],
   ["/nosotros", "Nosotros"],
+  ["/veterinarias", "Para veterinarias"],
   ["/cuenta", "Cuenta"],
   ["/faq", "Preguntas frecuentes"],
   ["/contacto", "Contacto"],

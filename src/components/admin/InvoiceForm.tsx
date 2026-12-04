@@ -29,7 +29,7 @@ function cop(n: number) {
   return "$" + Math.round(n).toLocaleString("es-CO");
 }
 
-type Client = { id: string; name: string };
+type Client = { id: string; name: string; prices?: Record<string, number> | null };
 
 /** A client invoiced before, with what they ordered last time. */
 export type FrequentClient = {
@@ -89,12 +89,16 @@ export function InvoiceForm({
   submitLabel?: string;
   pendingLabel?: string;
 }) {
-  const PRICE = { ...PRICES, ...pricesProp };
   const [qty, setQty] = useState<Record<string, number>>(
     initial?.quantities ?? EMPTY_QTY,
   );
   const [clientId, setClientId] = useState(initial?.clientId ?? defaultClientId ?? "");
   const [filledFrom, setFilledFrom] = useState<FrequentClient | null>(null);
+  // Client's wholesale prices win over catalog prices (server does the same).
+  const clientPrices = clients.find((c) => c.id === clientId)?.prices ?? {};
+  const PRICE: Record<string, number> = { ...PRICES, ...pricesProp };
+  for (const [k, v] of Object.entries(clientPrices)) if (Number(v) > 0) PRICE[k] = Number(v);
+  const hasClientPrices = Object.keys(clientPrices).length > 0;
 
   const pickClient = (id: string, fill: boolean) => {
     setClientId(id);
@@ -210,6 +214,11 @@ export function InvoiceForm({
           title="Cantidades por talla"
           description={units > 0 ? `${units} unidad${units === 1 ? "" : "es"}` : "Usa + y − para agregar"}
         />
+        {hasClientPrices && (
+          <p className="mb-2 rounded-xl bg-brand-orange/10 px-3 py-2 text-sm font-medium text-ink/80">
+            Usando los precios especiales de este cliente.
+          </p>
+        )}
         {filledFrom && filledFrom.id === clientId && (
           <div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-brand-green/10 px-3 py-2 text-sm text-ink/75">
             <span>Copiado del pedido del {shortDate(filledFrom.lastAt)}. Ajusta si cambió.</span>

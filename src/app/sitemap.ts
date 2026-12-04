@@ -27,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/productos", 0.9, "weekly"),
     ...productUrls,
     page("/galeria", 0.7, "weekly", GALLERY_TEASER.map((g) => `${BASE}${g.src}`)),
+    page("/veterinarias", 0.7, "monthly"),
     page("/nosotros", 0.6, "monthly"),
     page("/faq", 0.6, "monthly"),
     page("/contacto", 0.5, "monthly"),

@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { updateClientAction } from "@/app/admin/actions";
+import { markClientInvoicesPaidAction, updateClientAction } from "@/app/admin/actions";
+import { INVOICE_ISSUER, loadInvoicePrices } from "@/lib/invoice";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { DeleteClientButton } from "@/components/admin/DeleteClientButton";
 import { formatCOP } from "@/lib/format";
 import {
   Alert,
+  ButtonAnchor,
   ButtonLink,
   Card,
   CardHeader,
@@ -26,32 +28,50 @@ type Client = {
   email: string | null;
   address: string | null;
   notes: string | null;
+  prices: Record<string, number> | null;
 };
+
+const SIZES = ["XS", "S", "M", "L", "XL"] as const;
+const WHATSAPP_RE = /\D/g;
 
 export default async function ClientePage({
   params,
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; saved?: string }>;
+  searchParams: Promise<{ error?: string; saved?: string; paid?: string }>;
 }) {
   const { id } = await params;
   const sp = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase
     .from("clients")
-    .select("id, name, phone, email, address, notes")
+    .select("id, name, phone, email, address, notes, prices")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
   const client = data as Client;
 
-  const { data: invData, count: invoiceCount } = await supabase
-    .from("orders")
-    .select("id, created_at, total, status", { count: "exact" })
-    .eq("client_id", id)
-    .order("created_at", { ascending: false })
-    .limit(20);
+  const [{ data: invData, count: invoiceCount }, { data: allData }, catalog] = await Promise.all([
+    supabase
+      .from("orders")
+      .select("id, created_at, total, status", { count: "exact" })
+      .eq("client_id", id)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    // Every invoice (just status + total) for the account statement
+    supabase.from("orders").select("total, status").eq("client_id", id),
+    loadInvoicePrices(supabase),
+  ]);
+  const all = (allData ?? []) as { total: number | string; status: string }[];
+  const sum = (f: (s: string) => boolean) =>
+    all.filter((o) => f(o.status)).reduce((t, o) => t + Number(o.total), 0);
+  const owed = sum((s) => s === "pending");
+  const pendingCount = all.filter((o) => o.status === "pending").length;
+  const paidTotal = sum((s) => s === "paid" || s === "shipped" || s === "delivered");
+  const phone = (client.phone ?? "").replace(WHATSAPP_RE, "");
+  const waPhone = phone.length === 10 ? `57${phone}` : phone;
+  const reminder = `Hola ${client.name}, te comparto tu estado de cuenta con Fajicat: ${pendingCount} factura${pendingCount === 1 ? "" : "s"} pendiente${pendingCount === 1 ? "" : "s"} por ${formatCOP(owed)}. Puedes pagar a ${INVOICE_ISSUER.bank.replace("Banco: ", "")}, ${INVOICE_ISSUER.account}. ¡Gracias!`;
   const invoices = (invData ?? []) as {
     id: string;
     created_at: string;
@@ -79,11 +99,57 @@ export default async function ClientePage({
           Cambios guardados.
         </Alert>
       )}
+      {sp.paid && (
+        <Alert tone="success" className="mb-4">
+          Facturas pendientes marcadas como pagadas.
+        </Alert>
+      )}
       {sp.error && (
         <Alert tone="error" className="mb-4">
           {sp.error}
         </Alert>
       )}
+
+      <Card className="mb-6">
+        <CardHeader title="Estado de cuenta" />
+        <div className="grid grid-cols-2 gap-3">
+          <div className={`rounded-xl p-3 ${owed > 0 ? "bg-amber-50" : "bg-cream"}`}>
+            <p className="text-sm text-ink/60">Por cobrar</p>
+            <p className={`text-xl font-bold tabular-nums ${owed > 0 ? "text-amber-700" : "text-ink"}`}>
+              {formatCOP(owed)}
+            </p>
+            <p className="text-sm text-ink/55">
+              {pendingCount} pendiente{pendingCount === 1 ? "" : "s"}
+            </p>
+          </div>
+          <div className="rounded-xl bg-cream p-3">
+            <p className="text-sm text-ink/60">Pagado</p>
+            <p className="text-xl font-bold tabular-nums text-ink">{formatCOP(paidTotal)}</p>
+            <p className="text-sm text-ink/55">histórico</p>
+          </div>
+        </div>
+        {pendingCount > 0 && (
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {waPhone && (
+              <ButtonAnchor
+                href={`https://wa.me/${waPhone}?text=${encodeURIComponent(reminder)}`}
+                target="_blank"
+                rel="noopener"
+                variant="secondary"
+                block
+              >
+                Enviar recordatorio
+              </ButtonAnchor>
+            )}
+            <form action={markClientInvoicesPaidAction}>
+              <input type="hidden" name="client_id" value={client.id} />
+              <SubmitButton pendingText="Guardando…">
+                Marcar {pendingCount === 1 ? "pagada" : `las ${pendingCount} pagadas`}
+              </SubmitButton>
+            </form>
+          </div>
+        )}
+      </Card>
 
       <Card>
         <form action={updateClientAction} className="space-y-4">
@@ -116,6 +182,25 @@ export default async function ClientePage({
               defaultValue={client.address ?? ""}
             />
           </Field>
+          <fieldset>
+            <legend className="text-sm font-semibold text-ink">Precios especiales</legend>
+            <p className="mt-0.5 text-sm text-ink/55">
+              Por unidad. Vacío = precio normal. Se usan al crear sus facturas.
+            </p>
+            <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
+              {SIZES.map((sz) => (
+                <Field key={sz} label={`Talla ${sz}`} htmlFor={`price_${sz}`}>
+                  <Input
+                    id={`price_${sz}`}
+                    name={`price_${sz}`}
+                    inputMode="numeric"
+                    placeholder={catalog[sz] ? String(catalog[sz]) : ""}
+                    defaultValue={client.prices?.[sz] ? String(client.prices[sz]) : ""}
+                  />
+                </Field>
+              ))}
+            </div>
+          </fieldset>
           <Field label="Notas" htmlFor="notes">
             <Textarea
               id="notes"

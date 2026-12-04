@@ -326,10 +326,15 @@ export async function updateClientAction(formData: FormData) {
   const email = String(formData.get("email") ?? "") || null;
   const address = String(formData.get("address") ?? "") || null;
   const notes = String(formData.get("notes") ?? "") || null;
+  const prices: Record<string, number> = {};
+  for (const size of INVOICE_SIZES) {
+    const n = Math.round(Number(String(formData.get(`price_${size}`) ?? "").replace(/[^\d]/g, "")));
+    if (n > 0) prices[size] = n;
+  }
 
   const { error } = await supabase
     .from("clients")
-    .update({ name, phone, email, address, notes })
+    .update({ name, phone, email, address, notes, prices })
     .eq("id", id);
   if (error) {
     redirect(
@@ -397,6 +402,14 @@ async function buildInvoiceItems(
   if (!product) return { error: "Producto no encontrado" };
   const variants = (product.variants ?? []) as VariantRow[];
 
+  // Wholesale prices agreed with this client override the catalog price.
+  const clientId = String(formData.get("client_id") ?? "");
+  let clientPrices: Record<string, number> = {};
+  if (clientId) {
+    const { data: c } = await supabase.from("clients").select("prices").eq("id", clientId).maybeSingle();
+    clientPrices = (c?.prices ?? {}) as Record<string, number>;
+  }
+
   const items: InvoiceItem[] = [];
   let subtotal = 0;
   for (const size of INVOICE_SIZES) {
@@ -404,7 +417,12 @@ async function buildInvoiceItems(
     if (qty <= 0) continue;
     const v = variants.find((x) => x.size === size);
     if (!v) continue;
-    const unit_price = v.price != null ? Number(v.price) : INVOICE_PRICES[size];
+    const unit_price =
+      Number(clientPrices[size]) > 0
+        ? Number(clientPrices[size])
+        : v.price != null
+          ? Number(v.price)
+          : INVOICE_PRICES[size];
     const line_total = unit_price * qty;
     subtotal += line_total;
     items.push({
@@ -644,4 +662,21 @@ export async function deleteOrdersAction(formData: FormData) {
   u.searchParams.delete("error");
   u.searchParams.set("deleted", String(ids.length));
   redirect(`${u.pathname}${u.search}`);
+}
+
+/** Estado de cuenta: mark every pending invoice of a client as paid. */
+export async function markClientInvoicesPaidAction(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("client_id") ?? "");
+  if (!UUID_RE.test(id)) redirect("/admin/clientes");
+  const { error } = await supabase
+    .from("orders")
+    .update({ status: "paid" })
+    .eq("client_id", id)
+    .eq("status", "pending");
+  if (error) fail(`/admin/clientes/${id}`, error.message);
+  revalidatePath(`/admin/clientes/${id}`);
+  revalidatePath("/admin/pedidos");
+  revalidatePath("/admin");
+  redirect(`/admin/clientes/${id}?paid=1`);
 }
