@@ -12,11 +12,21 @@ import {
   useHydrated,
 } from "@/components/ui";
 import { TrustBlock } from "./TrustBlock";
+import { PageIntro } from "./PageIntro";
+import { ProductCard } from "./ProductCard";
+import type { Product } from "@/lib/types";
 import { CloseIcon } from "@/components/brand/icons";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
-export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
+export function CartView({
+  onlineEnabled,
+  suggestions = [],
+}: {
+  onlineEnabled: boolean;
+  /** Shown when the cart is empty, so the shopper can start again here. */
+  suggestions?: Product[];
+}) {
   const items = useCart((s) => s.items);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
@@ -40,13 +50,28 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
 
   if (items.length === 0) {
     return (
-      <section className="mx-auto max-w-3xl px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold text-ink">Tu carrito está vacío</h1>
-        <p className="mt-2 text-ink/60">Agrega una faja para tu mascota.</p>
-        <ButtonLink href="/productos" size="lg" className="mt-6">
-          Ver productos
-        </ButtonLink>
-      </section>
+      <>
+        <PageIntro
+          eyebrow="Carrito"
+          title="Tu carrito está vacío"
+          description="Elige la faja para la recuperación de tu mascota. Tallas XS a XL, envío a toda Colombia."
+        />
+        <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-6 sm:pb-24">
+          {suggestions.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3 sm:gap-6">
+              {suggestions.slice(0, 4).map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center">
+              <ButtonLink href="/productos" size="lg">
+                Ver productos
+              </ButtonLink>
+            </div>
+          )}
+        </section>
+      </>
     );
   }
 

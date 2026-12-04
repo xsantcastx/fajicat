@@ -54,7 +54,7 @@ export default function NosotrosPage() {
       {/* Intro */}
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-8 sm:px-6 sm:pt-14 md:grid-cols-2 md:gap-14 md:pb-20">
         <div className="text-center md:text-left">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-brand-orange-dark">
+          <span className="inline-flex items-center gap-2 text-sm font-semibold text-brand-orange-dark">
             <PawSolid className="h-4 w-4" />
             Nosotros
           </span>

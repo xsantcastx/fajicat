@@ -81,7 +81,7 @@ export function SiteFooter() {
 function FooterCol({ title, children, wide = false }: { title: string; children: React.ReactNode; wide?: boolean }) {
   return (
     <div className={wide ? "col-span-2 md:col-span-1" : undefined}>
-      <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink">{title}</h3>
+      <h3 className="text-sm font-bold text-ink">{title}</h3>
       <div className="mt-3 flex flex-col">{children}</div>
     </div>
   );

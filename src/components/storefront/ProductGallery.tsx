@@ -10,13 +10,13 @@ export function ProductGallery({ product }: { product: Product }) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-ink/10 bg-gradient-to-br from-brand-blue/10 to-brand-green/10 p-6">
+      <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl border border-ink/10 bg-gradient-to-br from-brand-blue/10 to-brand-green/10 p-6">
         <Image
-          src="/logo.jpg"
+          src="/brand/fajicat-logo.png"
           alt={product.name}
-          width={470}
-          height={215}
-          className="h-auto w-4/5 mix-blend-multiply opacity-95"
+          width={1620}
+          height={630}
+          className="h-auto w-4/5"
         />
       </div>
     );
@@ -26,7 +26,7 @@ export function ProductGallery({ product }: { product: Product }) {
 
   return (
     <div className="min-w-0">
-      <div className="relative aspect-square overflow-hidden rounded-3xl border border-ink/10 bg-white">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-ink/10 bg-white">
         <Image
           src={current.url}
           alt={current.alt ?? product.name}
@@ -44,7 +44,7 @@ export function ProductGallery({ product }: { product: Product }) {
               type="button"
               onClick={() => setActive(i)}
               aria-label={`Ver imagen ${i + 1}`}
-              className={`relative h-16 w-16 overflow-hidden rounded-xl border-2 transition ${
+              className={`relative h-20 w-16 overflow-hidden rounded-xl border-2 transition ${
                 i === active ? "border-brand-orange" : "border-ink/10 hover:border-ink/30"
               }`}
             >

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, productLd } from "@/lib/seo";
 import { SHIPPING_FEE } from "@/lib/shipping";
@@ -64,6 +65,19 @@ export default async function ProductPage({
           { name: product.name, path: `/productos/${product.slug}` },
         ])}
       />
+      <nav aria-label="Ruta" className="mb-4 text-sm text-ink/55 sm:mb-6">
+        <ol className="flex min-w-0 items-center gap-2">
+          <li>
+            <Link href="/productos" className="inline-flex min-h-10 items-center hover:text-brand-orange">
+              Productos
+            </Link>
+          </li>
+          <li aria-hidden>/</li>
+          <li className="min-w-0 truncate font-medium text-ink/80" aria-current="page">
+            {product.name}
+          </li>
+        </ol>
+      </nav>
       <div className="grid gap-8 sm:gap-10 md:grid-cols-2">
         <ProductGallery product={product} />
         <div className="min-w-0">

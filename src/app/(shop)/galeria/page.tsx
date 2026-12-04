@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Gallery } from "@/components/storefront/Gallery";
+import { PageIntro } from "@/components/storefront/PageIntro";
 import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, galleryLd } from "@/lib/seo";
@@ -7,8 +8,6 @@ import { ButtonAnchor } from "@/components/ui";
 import {
   ArrowRightIcon,
   InstagramIcon,
-  PawSolid,
-  StitchLine,
   WhatsAppIcon,
 } from "@/components/brand/icons";
 import {
@@ -43,31 +42,11 @@ export default async function GaleriaPage() {
     <main className="flex flex-col">
       <JsonLd data={galleryLd([...igPhotos, ...GALLERY_PHOTOS])} />
       <JsonLd data={breadcrumbLd([{ name: "Galería", path: "/galeria" }])} />
-      {/* Intro */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -left-24 top-0 h-72 w-72 rounded-full bg-brand-orange/12 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 top-20 h-72 w-72 rounded-full bg-brand-blue/15 blur-3xl"
-        />
-        <div className="relative mx-auto max-w-3xl px-5 pb-8 pt-12 text-center sm:px-6 sm:pt-16">
-          <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-brand-orange-dark">
-            <PawSolid className="h-4 w-4" />
-            Galería
-          </span>
-          <h1 className="mt-3 text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl">
-            Pacientes Fajicat
-          </h1>
-          <StitchLine className="mx-auto mt-4 h-3 w-40 text-brand-orange" />
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-ink/70 sm:text-lg">
-            Gatos y perros reales, recién operados, recuperándose en casa con su
-            faja y sin el cono. Fotos que nos envía nuestra comunidad.
-          </p>
-        </div>
-      </section>
+      <PageIntro
+        eyebrow="Galería"
+        title="Pacientes Fajicat"
+        description="Gatos y perros reales, recién operados, recuperándose en casa con su faja y sin el cono. Fotos que nos envía nuestra comunidad."
+      />
 
       {/* Grid */}
       <section className="mx-auto w-full max-w-6xl px-3 pb-16 sm:px-6 sm:pb-24">

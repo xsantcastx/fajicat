@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageIntro } from "@/components/storefront/PageIntro";
 
 export const metadata: Metadata = {
   title: "Política de privacidad | Fajicat",
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 export default function PrivacidadPage() {
   return (
     <article className="mx-auto max-w-2xl space-y-4 break-words px-5 py-8 text-ink/80 sm:py-12">
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Política de privacidad</h1>
+      <PageIntro size="md" eyebrow="Información" title="Política de privacidad" />
       <p className="text-sm text-ink/50">Última actualización: mayo de 2026</p>
 
       <p>

@@ -179,7 +179,12 @@ export function AddToCart({ product }: { product: Product }) {
           </>
         ) : (
           <>
-            <Button size="lg" block onClick={handleAdd} disabled={!variant}>
+            <Button
+              size="lg"
+              block
+              variant={variant ? "primary" : "secondary"}
+              onClick={variant ? handleAdd : pickSize}
+            >
               {!variant
                 ? "Elige una talla"
                 : flash

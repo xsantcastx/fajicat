@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, faqLd } from "@/lib/seo";
+import { PageIntro } from "@/components/storefront/PageIntro";
+import { HelpCta } from "@/components/storefront/HelpCta";
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes sobre la faja postquirúrgica | Fajicat",
@@ -42,11 +44,16 @@ const FAQS = [
 
 export default function FaqPage() {
   return (
-    <section className="mx-auto max-w-2xl px-5 py-8 sm:py-12">
+    <>
       <JsonLd data={faqLd(FAQS)} />
       <JsonLd data={breadcrumbLd([{ name: "Preguntas frecuentes", path: "/faq" }])} />
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h1>
-      <div className="mt-8 space-y-3">
+      <PageIntro
+        eyebrow="Ayuda"
+        title="Preguntas frecuentes"
+        description="Lo que más nos preguntan antes de elegir la faja. Si tu duda no está aquí, escríbenos."
+      />
+      <section className="mx-auto max-w-2xl px-5 pb-16 sm:px-6 sm:pb-24">
+      <div className="space-y-3">
         {FAQS.map((f) => (
           <details
             key={f.q}
@@ -62,6 +69,8 @@ export default function FaqPage() {
           </details>
         ))}
       </div>
-    </section>
+      <HelpCta />
+      </section>
+    </>
   );
 }

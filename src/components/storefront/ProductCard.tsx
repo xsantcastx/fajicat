@@ -9,7 +9,8 @@ export function ProductCard({ product }: { product: Product }) {
       href={`/productos/${product.slug}`}
       className="group block min-w-0 overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-sm transition hover:shadow-md"
     >
-      <div className="relative aspect-square overflow-hidden">
+      {/* 4:5 keeps most of the portrait product photos (and any text on them) in frame. */}
+      <div className="relative aspect-[4/5] overflow-hidden bg-cream">
         <div className="h-full w-full transition duration-300 group-hover:scale-105">
           <ProductThumb product={product} />
         </div>
