@@ -294,6 +294,34 @@ export function ArrowRightIcon(p: IconProps) {
   );
 }
 
+export function ArrowLeftIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <path d="M19 12H5M11 6l-6 6 6 6" />
+    </Svg>
+  );
+}
+
+/** Rounded play triangle, filled — used on video tiles. */
+export function PlayIcon({ className, ...p }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden className={className} {...p}>
+      <path d="M8 5.6v12.8a1 1 0 0 0 1.5.86l10.2-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6Z" />
+    </svg>
+  );
+}
+
+/** Photo frame with the stitch motif on the mountain line. */
+export function GalleryIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+      <circle cx="9" cy="9.5" r="1.6" />
+      <path d="m4 17 4.5-4.5 3.5 3.5 2.5-2.5L20 19" strokeDasharray="2 2.6" />
+    </Svg>
+  );
+}
+
 export function ChatIcon(p: IconProps) {
   return (
     <Svg {...p}>

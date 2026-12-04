@@ -10,6 +10,7 @@ import { CloseIcon, MenuIcon } from "@/components/brand/icons";
 
 const MOBILE_NAV: [string, string][] = [
   ["/productos", "Productos"],
+  ["/galeria", "Galería"],
   ["/nosotros", "Nosotros"],
   ["/cuenta", "Cuenta"],
   ["/faq", "Preguntas frecuentes"],
@@ -36,6 +37,9 @@ export function SiteHeader() {
             className="transition hover:text-brand-orange"
           >
             Productos
+          </Link>
+          <Link href="/galeria" className="transition hover:text-brand-orange">
+            Galería
           </Link>
           <Link href="/nosotros" className="transition hover:text-brand-orange">
             Nosotros

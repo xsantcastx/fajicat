@@ -12,6 +12,7 @@ const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
 const SHOP = [
   ["/productos", "Productos"],
+  ["/galeria", "Galería"],
   ["/nosotros", "Nosotros"],
   ["/faq", "Preguntas frecuentes"],
   ["/contacto", "Contacto"],

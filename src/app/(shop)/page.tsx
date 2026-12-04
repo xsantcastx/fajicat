@@ -4,6 +4,7 @@ import { getProducts } from "@/lib/catalog";
 import { formatCOP } from "@/lib/format";
 import { SHIPPING_FEE } from "@/lib/shipping";
 import { ProductCard } from "@/components/storefront/ProductCard";
+import { GALLERY_TEASER } from "@/lib/gallery";
 import { ButtonAnchor, ButtonLink } from "@/components/ui";
 import {
   ArrowRightIcon,
@@ -418,6 +419,54 @@ export default async function Home() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* ============================ GALLERY TEASER ============================ */}
+      <section className="bg-cream py-16 sm:py-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <Eyebrow>Pacientes Fajicat</Eyebrow>
+              <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">
+                Ellos ya se recuperaron sin el cono
+              </h2>
+              <p className="mt-3 max-w-xl text-ink/65">
+                Fotos reales que nos envía nuestra comunidad desde toda Colombia.
+              </p>
+            </div>
+            <div className="hidden shrink-0 sm:block">
+              <ButtonLink href="/galeria" variant="secondary">
+                Ver la galería
+                <ArrowRightIcon className="h-5 w-5" />
+              </ButtonLink>
+            </div>
+          </div>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
+            {GALLERY_TEASER.map((g, i) => (
+              <Link
+                key={g.id}
+                href="/galeria"
+                className={`group relative aspect-square overflow-hidden rounded-2xl bg-ink/5 shadow-card ${
+                  i >= 4 ? "hidden sm:block" : ""
+                }`}
+              >
+                <Image
+                  src={g.src}
+                  alt={g.alt}
+                  fill
+                  sizes="(max-width: 640px) 50vw, 33vw"
+                  className="object-cover transition duration-500 group-hover:scale-[1.04]"
+                />
+              </Link>
+            ))}
+          </div>
+          <div className="mt-6 sm:hidden">
+            <ButtonLink href="/galeria" variant="secondary" block>
+              Ver la galería
+              <ArrowRightIcon className="h-5 w-5" />
+            </ButtonLink>
+          </div>
         </div>
       </section>
 

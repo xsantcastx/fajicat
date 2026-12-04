@@ -46,3 +46,6 @@ next-env.d.ts
 # supabase
 /supabase/.branches
 /supabase/.temp
+
+# Raw Instagram exports (processed copies live in public/gallery)
+/Images and videos/
