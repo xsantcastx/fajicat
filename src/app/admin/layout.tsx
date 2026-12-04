@@ -9,16 +9,6 @@ import { AdminNav } from "@/components/admin/AdminNav";
 
 export const dynamic = "force-dynamic";
 
-const NAV: [string, string][] = [
-  ["/admin", "Dashboard"],
-  ["/admin/productos", "Productos"],
-  ["/admin/clientes", "Clientes"],
-  ["/admin/pedidos", "Pedidos"],
-  ["/admin/galeria", "Galería"],
-  ["/admin/marca", "Logo y marca"],
-  ["/admin/usuarios", "Usuarios"],
-  ["/admin/facturas/nueva", "Nueva factura"],
-];
 
 export default async function AdminLayout({
   children,
@@ -42,12 +32,12 @@ export default async function AdminLayout({
 
   return (
     <div className="flex min-h-screen flex-col bg-cream md:flex-row">
-      <MobileNav items={NAV} />
+      <MobileNav />
       <aside className="hidden w-56 flex-col border-r border-ink/10 bg-white p-5 md:flex print:hidden">
         <Link href="/admin">
           <Logo showTagline={false} />
         </Link>
-        <AdminNav items={NAV} />
+        <AdminNav />
         <div className="mt-auto flex flex-col gap-2 pt-6 text-sm">
           <Link
             href="/"

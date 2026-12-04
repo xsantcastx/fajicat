@@ -5,7 +5,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { listAuthUsers } from "@/lib/users";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Alert, Badge, Card, Field, Input, PageHeader } from "@/components/ui";
-import { grantAdminByEmail, setUserRole } from "./actions";
+import { RoleButton } from "@/components/admin/RoleButton";
+import { grantAdminByEmail } from "./actions";
 
 export const metadata: Metadata = { title: "Usuarios | Admin Fajicat" };
 export const dynamic = "force-dynamic";
@@ -19,21 +20,7 @@ type Row = { id: string; email: string; name: string | null; role: string; since
 
 function RoleForm({ row, me }: { row: Row; me: string }) {
   if (row.id === me) return <Badge tone="info" className="self-start sm:self-auto">Tú</Badge>;
-  const makeAdmin = row.role !== "admin";
-  return (
-    <form action={setUserRole} className="w-full sm:w-auto">
-      <input type="hidden" name="id" value={row.id} />
-      <input type="hidden" name="role" value={makeAdmin ? "admin" : "customer"} />
-      <SubmitButton
-        size="sm"
-        variant={makeAdmin ? "secondary" : "ghost"}
-        pendingText="Guardando…"
-        className="w-full sm:w-auto"
-      >
-        {makeAdmin ? "Hacer admin" : "Quitar admin"}
-      </SubmitButton>
-    </form>
-  );
+  return <RoleButton userId={row.id} who={row.name || row.email} makeAdmin={row.role !== "admin"} />;
 }
 
 function UserList({ rows, me, empty }: { rows: Row[]; me: string; empty: string }) {
