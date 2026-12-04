@@ -2,15 +2,15 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import {
   updateProduct,
-  deleteProduct,
   addVariant,
   updateVariant,
-  deleteVariant,
 } from "@/app/admin/actions";
 import { ImageManager } from "@/components/admin/ImageManager";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
+import { DeleteVariantButton } from "@/components/admin/DeleteVariantButton";
 import {
-  Button,
+  Alert,
   Card,
   CardHeader,
   Field,
@@ -34,10 +34,13 @@ type Cat = { id: string; name: string };
 
 export default async function EditProduct({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ error?: string; saved?: string }>;
 }) {
   const { id } = await params;
+  const sp = await searchParams;
   const supabase = await createClient();
   const { data: product } = await supabase
     .from("products")
@@ -64,6 +67,9 @@ export default async function EditProduct({
         title="Editar producto"
         description={product.name}
       />
+
+      {sp.saved && <Alert tone="success">Cambios guardados.</Alert>}
+      {sp.error && <Alert tone="error">{sp.error}</Alert>}
 
       <Card>
         <form action={updateProduct} className="space-y-4">
@@ -140,53 +146,54 @@ export default async function EditProduct({
         <CardHeader title="Tallas / variantes" className="mb-4" />
         <div className="space-y-3">
           {variants.map((v) => (
-            <form
+            <div
               key={v.id}
-              action={updateVariant}
-              className="grid grid-cols-2 gap-3 rounded-xl border border-ink/10 p-3 sm:grid-cols-[4rem_1fr_1fr_auto] sm:items-end sm:border-0 sm:p-0"
+              className="space-y-3 rounded-xl border border-ink/10 p-3 sm:border-0 sm:p-0"
             >
-              <input type="hidden" name="id" value={v.id} />
-              <input type="hidden" name="product_id" value={product.id} />
-              <div className="col-span-2 sm:col-span-1">
-                <span className="block text-sm text-ink/60">Talla</span>
-                <span className="flex min-h-11 items-center text-base font-semibold text-ink">
-                  {v.size}
-                </span>
-              </div>
-              <Field label="Precio" htmlFor={`price-${v.id}`}>
-                <Input
-                  id={`price-${v.id}`}
-                  name="price"
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  defaultValue={v.price == null ? "" : Number(v.price)}
-                />
-              </Field>
-              <Field label="Stock" htmlFor={`stock-${v.id}`}>
-                <Input
-                  id={`stock-${v.id}`}
-                  name="stock_qty"
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  defaultValue={v.stock_qty}
-                />
-              </Field>
-              <div className="col-span-2 grid grid-cols-2 gap-2 sm:col-span-1 sm:flex">
-                <SubmitButton variant="success" size="md">
-                  Guardar
-                </SubmitButton>
-                <Button
-                  type="submit"
-                  formAction={deleteVariant}
-                  variant="secondary"
-                  block
-                >
-                  Eliminar
-                </Button>
-              </div>
-            </form>
+              <form
+                action={updateVariant}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-[4rem_1fr_1fr_auto] sm:items-end"
+              >
+                <input type="hidden" name="id" value={v.id} />
+                <input type="hidden" name="product_id" value={product.id} />
+                <div className="col-span-2 sm:col-span-1">
+                  <span className="block text-sm text-ink/60">Talla</span>
+                  <span className="flex min-h-11 items-center text-base font-semibold text-ink">
+                    {v.size}
+                  </span>
+                </div>
+                <Field label="Precio" htmlFor={`price-${v.id}`}>
+                  <Input
+                    id={`price-${v.id}`}
+                    name="price"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    defaultValue={v.price == null ? "" : Number(v.price)}
+                  />
+                </Field>
+                <Field label="Stock" htmlFor={`stock-${v.id}`}>
+                  <Input
+                    id={`stock-${v.id}`}
+                    name="stock_qty"
+                    type="number"
+                    inputMode="numeric"
+                    min="0"
+                    defaultValue={v.stock_qty}
+                  />
+                </Field>
+                <div className="col-span-2 sm:col-span-1">
+                  <SubmitButton variant="success" size="md">
+                    Guardar
+                  </SubmitButton>
+                </div>
+              </form>
+              <DeleteVariantButton
+                variantId={v.id}
+                productId={product.id}
+                size={v.size}
+              />
+            </div>
           ))}
         </div>
         <form
@@ -225,15 +232,7 @@ export default async function EditProduct({
         </form>
       </Card>
 
-      <Card className="border-red-200 bg-red-50/30">
-        <h2 className="font-bold text-ink">Zona de peligro</h2>
-        <form action={deleteProduct} className="mt-3">
-          <input type="hidden" name="id" value={product.id} />
-          <SubmitButton variant="danger" pendingText="Eliminando…">
-            Eliminar producto
-          </SubmitButton>
-        </form>
-      </Card>
+      <DeleteProductButton productId={product.id} productName={product.name} />
     </div>
   );
 }

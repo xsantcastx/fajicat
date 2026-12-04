@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export default async function NuevoCliente({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; next?: string }>;
 }) {
   const sp = await searchParams;
 
@@ -26,6 +26,7 @@ export default async function NuevoCliente({
 
       <Card>
         <form action={createClientAction} className="space-y-4">
+          {sp.next && <input type="hidden" name="next" value={sp.next} />}
           <Field label="Nombre" htmlFor="name">
             <Input
               id="name"

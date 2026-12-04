@@ -1,9 +1,12 @@
 "use client";
 
+import { useHydrated } from "@/components/ui";
+
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Logo } from "@/components/brand/Logo";
 import { useCart, cartCount } from "@/lib/cart";
+import { CloseIcon, MenuIcon } from "@/components/brand/icons";
 
 const MOBILE_NAV: [string, string][] = [
   ["/productos", "Productos"],
@@ -15,9 +18,8 @@ const MOBILE_NAV: [string, string][] = [
 
 export function SiteHeader() {
   const items = useCart((s) => s.items);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useHydrated();
   const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => setMounted(true), []);
   const count = mounted ? cartCount(items) : 0;
 
   return (
@@ -76,7 +78,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             className="flex h-10 w-10 items-center justify-center rounded-lg border border-ink/15 text-lg text-ink/70"
           >
-            {menuOpen ? "✕" : "☰"}
+            {menuOpen ? <CloseIcon className="h-5 w-5" /> : <MenuIcon className="h-5 w-5" />}
           </button>
         </div>
       </div>

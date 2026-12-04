@@ -34,11 +34,17 @@ export default async function CuentaPage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const { data: orders } = await supabase
+  const { data: allOrders } = await supabase
     .from("orders")
     .select("id, created_at, status, total, channel")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
+
+  // Hide abandoned checkouts: pending orders older than 24h.
+  const cutoff = pendingCutoff();
+  const orders = (allOrders ?? []).filter(
+    (o) => o.status !== "pending" || new Date(o.created_at).getTime() >= cutoff,
+  );
 
   return (
     <section className="mx-auto max-w-3xl px-5 py-8 sm:py-12">
@@ -69,7 +75,7 @@ export default async function CuentaPage() {
       </div>
 
       <h2 className="mt-10 text-xl font-bold text-ink">Mis pedidos</h2>
-      {!orders || orders.length === 0 ? (
+      {orders.length === 0 ? (
         <div className="mt-4">
           <EmptyState>Todavía no tienes pedidos.</EmptyState>
         </div>
@@ -103,4 +109,9 @@ export default async function CuentaPage() {
       )}
     </section>
   );
+}
+
+// Server component, rendered per request: "now" is the request time.
+function pendingCutoff() {
+  return Date.now() - 24 * 60 * 60 * 1000;
 }

@@ -10,7 +10,16 @@ import { notifyOwnerOrder } from "@/lib/notify";
 // Verifies the x-signature header per MercadoPago's spec.
 function verifySignature(request: Request, dataId: string): boolean {
   const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
-  if (!secret) return true; // not enforced if no secret configured
+  if (!secret) {
+    // TODO: set MERCADOPAGO_WEBHOOK_SECRET and then reject unsigned requests.
+    // Not rejecting yet so a missing secret can't break live payments.
+    if (process.env.NODE_ENV === "production") {
+      console.error(
+        "[mp-webhook] MERCADOPAGO_WEBHOOK_SECRET is NOT set: webhook signatures are not being verified. Anyone can forge payment notifications.",
+      );
+    }
+    return true;
+  }
 
   const signature = request.headers.get("x-signature");
   const requestId = request.headers.get("x-request-id");
@@ -71,11 +80,13 @@ export async function POST(request: Request) {
   let paymentStatus: string | undefined;
   let orderId: string | null | undefined;
   let paymentId: string | number | undefined;
+  let paidAmount: number | undefined;
   try {
     const payment = await new Payment(mpClient()).get({ id: String(dataId) });
     paymentStatus = payment.status;
     orderId = payment.external_reference;
     paymentId = payment.id;
+    paidAmount = payment.transaction_amount;
   } catch (err) {
     // Returning non-2xx tells MP to retry — otherwise a transient failure
     // fetching this payment means the order sits pending forever.
@@ -103,16 +114,38 @@ export async function POST(request: Request) {
         ? "cancelled"
         : "pending";
 
-  await admin
-    .from("orders")
-    .update({
-      status: newStatus,
-      payment_id: paymentId ? String(paymentId) : null,
-      payment_status: paymentStatus ?? null,
-    })
-    .eq("id", orderId);
+  const fields = {
+    payment_id: paymentId ? String(paymentId) : null,
+    payment_status: paymentStatus ?? null,
+  };
 
-  if (newStatus === "paid") {
+  if (newStatus !== "paid") {
+    // Never touch an order that became paid in the meantime.
+    await admin
+      .from("orders")
+      .update({ status: newStatus, ...fields })
+      .eq("id", orderId)
+      .neq("status", "paid");
+    return NextResponse.json({ ok: true });
+  }
+
+  if (Number(paidAmount) !== Number(order.total)) {
+    console.error(
+      `[mp-webhook] amount mismatch for order ${orderId}: paid ${paidAmount}, expected ${order.total}. Not marking paid.`,
+    );
+    return NextResponse.json({ ok: true });
+  }
+
+  // Atomic transition: only the request that flips the row gets it back, so
+  // retries/concurrent webhooks can't double-decrement stock or double-notify.
+  const { data: flipped } = await admin
+    .from("orders")
+    .update({ status: "paid", ...fields })
+    .eq("id", orderId)
+    .neq("status", "paid")
+    .select("id");
+
+  if (flipped && flipped.length > 0) {
     const { data: items } = await admin
       .from("order_items")
       .select("variant_id, quantity, product_name, size, line_total")

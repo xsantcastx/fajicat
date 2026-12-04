@@ -8,6 +8,8 @@ export const metadata: Metadata = {
   description: "Fajas postquirúrgicas para la recuperación de tu mascota.",
 };
 
+export const revalidate = 60;
+
 export default async function ProductosPage() {
   const products = await getProducts();
 

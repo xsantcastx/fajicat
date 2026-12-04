@@ -20,6 +20,9 @@ export function SubmitButton({
   size = "lg",
   block = true,
   className,
+  formAction,
+  name,
+  value,
 }: {
   children: React.ReactNode;
   pendingText?: string;
@@ -28,6 +31,10 @@ export function SubmitButton({
   size?: ButtonSize;
   block?: boolean;
   className?: string;
+  /** Submit to a different server action than the form's (e.g. a delete). */
+  formAction?: (formData: FormData) => void | Promise<void>;
+  name?: string;
+  value?: string;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -35,6 +42,9 @@ export function SubmitButton({
       type="submit"
       disabled={pending || disabled}
       aria-busy={pending}
+      formAction={formAction}
+      name={name}
+      value={value}
       className={buttonClasses({ variant, size, block, className })}
     >
       {pending ? (

@@ -478,14 +478,24 @@ Print rules (desktop fallback): chrome is `print:hidden`, admin `main` is
 
 ---
 
-## 14. Icons & emoji
+## 14. Icons, motifs — no emoji
 
-- Marketing pages use emoji as icons (`🚚 🔒 📏 🐾`). This is intentional —
-  it matches the client's Instagram voice.
-- Admin uses plain text labels, no emoji, except in status pills where a
-  small ✓ or ✕ is OK.
-- SVG icons: inline as a component (see `Spinner` in `components/ui/Button.tsx`).
-  Don't add an icon library.
+- **No emoji anywhere** (UI, WhatsApp prefill texts, emails). Decided 2026-12-04.
+- Use the Fajicat icon set: `src/components/brand/icons.tsx`. Drawn for the
+  brand: 24×24 grid, 1.75 stroke, round caps, `currentColor`. Size with
+  `className` (`h-5 w-5` inline, `h-6 w-6` in tiles, `h-8+` for features).
+- Key icons: `PawIcon`/`PawSolid`, `FajaIcon`, `ShieldStitchIcon` (protected
+  wound), `ConeIcon`, `BowlIcon`, `SleepIcon`, `MoveIcon`, `BreatheIcon`,
+  `WashIcon`, `HeartStitchIcon`, `CatIcon`, `DogIcon`, `VetIcon`, plus utility
+  icons (Truck, Lock, Ruler, Swap, Cart, Box, Check, Close, Menu, ArrowRight,
+  Chat, Mail, Instagram, Pin) and `WhatsAppIcon` (official glyph, WhatsApp CTAs only).
+- `IconBadge tone="orange|green|blue|ink"` = tinted rounded tile for feature grids.
+- **Signature motif: the stitch.** Dashed strokes = the seams of a faja /
+  sutures. Use `StitchLine` under script accents and as a divider, and
+  `border-2 border-dashed` offset frames behind hero photos. Don't overuse:
+  one or two per section.
+- Section eyebrow: `PawSolid` + uppercase tracked label in `brand-orange-dark`.
+- Don't add an icon library; add new icons to `icons.tsx` in the same style.
 
 ---
 

@@ -8,8 +8,13 @@ import {
   type InvoiceEmail,
 } from "@/lib/emailjs";
 import { Alert, Button, Spinner } from "@/components/ui";
+import { getInvoiceLinkAction } from "@/app/admin/pedidos/[id]/factura/actions";
 
-export function SendInvoiceButton(props: InvoiceEmail) {
+export function SendInvoiceButton({
+  orderId,
+  clientId,
+  ...props
+}: Omit<InvoiceEmail, "link"> & { orderId: string; clientId: string | null }) {
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
     "idle",
   );
@@ -18,8 +23,8 @@ export function SendInvoiceButton(props: InvoiceEmail) {
   if (!invoiceEmailReady()) {
     return (
       <Alert tone="warning" className="print:hidden">
-        Email de factura no configurado. Define{" "}
-        <code>NEXT_PUBLIC_EMAILJS_TEMPLATE_INVOICE_ID</code>.
+        El envío por correo todavía no está activado. Por ahora usa
+        &quot;Descargar PDF&quot; o WhatsApp.
       </Alert>
     );
   }
@@ -27,11 +32,20 @@ export function SendInvoiceButton(props: InvoiceEmail) {
   if (!props.to) {
     return (
       <Alert tone="warning" className="print:hidden">
-        El cliente no tiene correo.{" "}
-        <Link href="/admin/clientes" className="font-semibold underline">
-          Agrégalo en Clientes
-        </Link>{" "}
-        para enviarle la factura.
+        Este cliente no tiene correo.{" "}
+        {clientId ? (
+          <Link
+            href={`/admin/clientes/${clientId}`}
+            className="font-semibold underline"
+          >
+            Agrégalo
+          </Link>
+        ) : (
+          <Link href="/admin/clientes" className="font-semibold underline">
+            Agrégalo en Clientes
+          </Link>
+        )}{" "}
+        para enviarle la factura por correo.
       </Alert>
     );
   }
@@ -40,7 +54,8 @@ export function SendInvoiceButton(props: InvoiceEmail) {
     setStatus("sending");
     setError("");
     try {
-      await sendInvoiceEmail(props);
+      const link = await getInvoiceLinkAction(orderId);
+      await sendInvoiceEmail({ ...props, link });
       setStatus("sent");
     } catch (e) {
       setStatus("error");
@@ -52,6 +67,7 @@ export function SendInvoiceButton(props: InvoiceEmail) {
     <div className="flex flex-col gap-2 print:hidden">
       <Button
         variant="success"
+        size="lg"
         block
         onClick={send}
         disabled={status === "sending" || status === "sent"}
@@ -62,7 +78,7 @@ export function SendInvoiceButton(props: InvoiceEmail) {
             <Spinner /> Enviando…
           </>
         )}
-        {status === "sent" && "✓ Enviada por correo"}
+        {status === "sent" && "Enviada por correo"}
         {(status === "idle" || status === "error") && "Enviar por correo"}
       </Button>
       {status === "sent" && (

@@ -11,6 +11,15 @@ type OrderInfo = {
   }[];
 };
 
+const esc = (v: unknown) =>
+  String(v ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ] as string,
+  );
+
 // Emails the store owner about an order. No-op unless RESEND_API_KEY + OWNER_EMAIL are set.
 export async function notifyOwnerOrder(
   order: OrderInfo,
@@ -26,12 +35,12 @@ export async function notifyOwnerOrder(
   const rows = order.items
     .map(
       (i) =>
-        `<li>${i.quantity} × ${i.product_name} (${i.size ?? ""}) — ${cop(Number(i.line_total))}</li>`,
+        `<li>${esc(i.quantity)} × ${esc(i.product_name)} (${esc(i.size)}) — ${cop(Number(i.line_total))}</li>`,
     )
     .join("");
   const html = `
-    <h2>Pedido ${event} · #${order.id.slice(0, 8)}</h2>
-    <p><b>Cliente:</b> ${order.contactName ?? "—"} · ${order.contactPhone ?? "—"}</p>
+    <h2>Pedido ${esc(event)} · #${esc(order.id.slice(0, 8))}</h2>
+    <p><b>Cliente:</b> ${esc(order.contactName ?? "—")} · ${esc(order.contactPhone ?? "—")}</p>
     <ul>${rows}</ul>
     <p><b>Total:</b> ${cop(order.total)} COP</p>`;
 

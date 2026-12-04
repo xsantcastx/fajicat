@@ -2,6 +2,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { formatCOP } from "@/lib/format";
 import {
+  Alert,
   Badge,
   ButtonLink,
   Card,
@@ -11,7 +12,25 @@ import {
 
 export const dynamic = "force-dynamic";
 
-type Row = { id: string; name: string; status: string; base_price: number | string };
+type Row = {
+  id: string;
+  name: string;
+  status: string;
+  base_price: number | string;
+  variants: { stock_qty: number }[] | null;
+};
+
+const totalStock = (p: Row) => (p.variants ?? []).reduce((s, v) => s + v.stock_qty, 0);
+
+function StockBadge({ p }: { p: Row }) {
+  if ((p.variants ?? []).length === 0) return null;
+  const n = totalStock(p);
+  return n === 0 ? (
+    <Badge tone="danger">Agotado</Badge>
+  ) : (
+    <span className="text-sm text-ink/60">{n} u.</span>
+  );
+}
 
 const PRODUCT_STATUS: Record<string, { label: string; tone: Tone }> = {
   draft: { label: "Borrador", tone: "neutral" },
@@ -24,11 +43,16 @@ function ProductStatus({ status }: { status: string }) {
   return <Badge tone={s.tone}>{s.label}</Badge>;
 }
 
-export default async function AdminProductos() {
+export default async function AdminProductos({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string; error?: string }>;
+}) {
+  const sp = await searchParams;
   const supabase = await createClient();
   const { data } = await supabase
     .from("products")
-    .select("id, name, status, base_price")
+    .select("id, name, status, base_price, variants:product_variants(stock_qty)")
     .order("created_at", { ascending: false });
   const products = (data ?? []) as Row[];
 
@@ -42,6 +66,16 @@ export default async function AdminProductos() {
           </ButtonLink>
         }
       />
+      {sp.deleted && (
+        <Alert tone="success" className="mb-4">
+          Producto eliminado.
+        </Alert>
+      )}
+      {sp.error && (
+        <Alert tone="error" className="mb-4">
+          {sp.error}
+        </Alert>
+      )}
       <Card padded={false} className="overflow-hidden">
         {/* Mobile: cards */}
         <ul className="divide-y divide-ink/10 sm:hidden">
@@ -57,7 +91,10 @@ export default async function AdminProductos() {
                     {formatCOP(Number(p.base_price))}
                   </p>
                 </div>
-                <ProductStatus status={p.status} />
+                <div className="flex shrink-0 flex-col items-end gap-1">
+                  <ProductStatus status={p.status} />
+                  <StockBadge p={p} />
+                </div>
               </Link>
             </li>
           ))}
@@ -70,6 +107,7 @@ export default async function AdminProductos() {
               <tr>
                 <th className="px-4 py-3">Nombre</th>
                 <th className="px-4 py-3">Precio base</th>
+                <th className="px-4 py-3">Stock</th>
                 <th className="px-4 py-3">Estado</th>
               </tr>
             </thead>
@@ -85,6 +123,9 @@ export default async function AdminProductos() {
                     </Link>
                   </td>
                   <td className="px-4 py-3">{formatCOP(Number(p.base_price))}</td>
+                  <td className="px-4 py-3">
+                    <StockBadge p={p} />
+                  </td>
                   <td className="px-4 py-3">
                     <ProductStatus status={p.status} />
                   </td>

@@ -34,20 +34,33 @@ export function rangePresets() {
   return PRESETS;
 }
 
+// All day boundaries are computed in America/Bogota (UTC-5, no DST) so the
+// ranges match the owner's calendar regardless of the server's timezone.
+const TZ = "America/Bogota";
+const BOGOTA_OFFSET_MS = 5 * 3_600_000;
+const DAY_MS = 86_400_000;
+
+/** Real instant of 00:00 Bogota on the given calendar date. */
+function bogotaMidnight(y: number, m: number, d: number) {
+  return new Date(Date.UTC(y, m, d) + BOGOTA_OFFSET_MS);
+}
+/** Bogota calendar parts (year, month 0-11, day) of an instant. */
+function bogotaParts(d: Date) {
+  const s = new Date(d.getTime() - BOGOTA_OFFSET_MS);
+  return { y: s.getUTCFullYear(), m: s.getUTCMonth(), d: s.getUTCDate() };
+}
 function startOfDay(d: Date) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
+  const p = bogotaParts(d);
+  return bogotaMidnight(p.y, p.m, p.d);
 }
 function endOfDay(d: Date) {
-  const x = new Date(d);
-  x.setHours(23, 59, 59, 999);
-  return x;
+  return new Date(startOfDay(d).getTime() + DAY_MS - 1);
 }
 function addDays(d: Date, n: number) {
-  const x = new Date(d);
-  x.setDate(x.getDate() + n);
-  return x;
+  return new Date(d.getTime() + n * DAY_MS);
+}
+function fmtDate(d: Date, opts: Intl.DateTimeFormatOptions) {
+  return d.toLocaleDateString("es-CO", { ...opts, timeZone: TZ });
 }
 
 function parseISO(s: string | undefined): Date | null {
@@ -55,7 +68,7 @@ function parseISO(s: string | undefined): Date | null {
   // Accept YYYY-MM-DD from <input type="date">
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
   if (!m) return null;
-  return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return bogotaMidnight(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
 }
 
 type PresetKey = Exclude<RangeKey, "custom">;
@@ -79,6 +92,7 @@ function presetRange(
   now: Date,
   today: Date,
 ): { from: Date; to: Date; label: string } {
+  const { y, m } = bogotaParts(now);
   switch (key) {
     case "hoy":
       return { from: startOfDay(today), to: endOfDay(today), label: "Hoy" };
@@ -88,32 +102,27 @@ function presetRange(
         to: endOfDay(today),
         label: "Últimos 7 días",
       };
-    case "mes":
-      return {
-        from: new Date(now.getFullYear(), now.getMonth(), 1),
-        to: endOfDay(today),
-        label: now.toLocaleDateString("es-CO", {
-          month: "long",
-          year: "numeric",
-        }),
-      };
-    case "mes-anterior": {
-      const first = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-      const last = new Date(now.getFullYear(), now.getMonth(), 0);
+    case "mes": {
+      const first = bogotaMidnight(y, m, 1);
       return {
         from: first,
-        to: endOfDay(last),
-        label: first.toLocaleDateString("es-CO", {
-          month: "long",
-          year: "numeric",
-        }),
+        to: endOfDay(today),
+        label: fmtDate(first, { month: "long", year: "numeric" }),
+      };
+    }
+    case "mes-anterior": {
+      const first = bogotaMidnight(y, m - 1, 1);
+      return {
+        from: first,
+        to: new Date(bogotaMidnight(y, m, 1).getTime() - 1),
+        label: fmtDate(first, { month: "long", year: "numeric" }),
       };
     }
     case "ano":
       return {
-        from: new Date(now.getFullYear(), 0, 1),
+        from: bogotaMidnight(y, 0, 1),
         to: endOfDay(today),
-        label: String(now.getFullYear()),
+        label: String(y),
       };
     case "30d":
       return {
@@ -143,7 +152,7 @@ export function resolveRange(params: {
     if (f && t && f <= t) {
       from = startOfDay(f);
       to = endOfDay(t);
-      label = `${f.toLocaleDateString("es-CO")} – ${t.toLocaleDateString("es-CO")}`;
+      label = `${fmtDate(f, {})} – ${fmtDate(t, {})}`;
     } else {
       // URL param was malformed (edited/shared badly). Degrade to 30d so the
       // page renders rather than 500ing.
@@ -159,7 +168,7 @@ export function resolveRange(params: {
   const prevTo = new Date(from.getTime() - 1);
   const prevFrom = new Date(prevTo.getTime() - span);
 
-  const days = Math.round(span / 86_400_000);
+  const days = Math.round(span / DAY_MS);
   const bucket: "day" | "week" = days <= 31 ? "day" : "week";
 
   return { key, label, from, to, prevFrom, prevTo, bucket };
@@ -183,11 +192,10 @@ export function rangeHref(
   return `${base}?${params.toString()}`;
 }
 
+/** YYYY-MM-DD of the instant's calendar date in Bogota. */
 export function toISODate(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+  const p = bogotaParts(d);
+  return `${p.y}-${String(p.m + 1).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
 }
 
 /**
@@ -207,10 +215,7 @@ export function bucketize(
       buckets.push({
         start: new Date(cur),
         end,
-        label: cur.toLocaleDateString("es-CO", {
-          day: "numeric",
-          month: "short",
-        }),
+        label: fmtDate(cur, { day: "numeric", month: "short" }),
         total: 0,
       });
       cur = addDays(cur, 1);
@@ -225,10 +230,7 @@ export function bucketize(
       buckets.push({
         start: new Date(cur),
         end,
-        label: cur.toLocaleDateString("es-CO", {
-          day: "numeric",
-          month: "short",
-        }),
+        label: fmtDate(cur, { day: "numeric", month: "short" }),
         total: 0,
       });
       cur = addDays(cur, 7);

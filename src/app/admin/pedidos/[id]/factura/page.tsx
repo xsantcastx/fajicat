@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { PrintButton } from "@/components/admin/PrintButton";
+import { ShareInvoiceButton } from "@/components/admin/ShareInvoiceButton";
 import { SendInvoiceButton } from "@/components/admin/SendInvoiceButton";
 import { InvoicePreview } from "@/components/admin/InvoicePreview";
 import { ButtonAnchor, PageHeader } from "@/components/ui";
@@ -123,7 +124,16 @@ export default async function FacturaPage({
           >
             Ver PDF
           </ButtonAnchor>
+          <ShareInvoiceButton
+            orderId={id}
+            clientName={inv.clientName}
+            clientPhone={inv.clientPhone}
+            total={formatCOP(inv.total)}
+            date={inv.date}
+          />
           <SendInvoiceButton
+            orderId={id}
+            clientId={inv.clientId}
             to={inv.clientEmail ?? ""}
             customer={inv.clientName}
             date={inv.date}

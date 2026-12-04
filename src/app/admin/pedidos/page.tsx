@@ -1,13 +1,16 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatCOP } from "@/lib/format";
-import { resolveRange } from "@/lib/dateRange";
+import { channelLabel, formatCOP } from "@/lib/format";
+import { resolveRange, toISODate } from "@/lib/dateRange";
 import { DateRangePicker } from "@/components/admin/DateRangePicker";
 import {
+  Alert,
   ButtonLink,
   Button,
   Card,
   Field,
+  Input,
+  ListRow,
   PageHeader,
   Select,
   StatTile,
@@ -15,6 +18,9 @@ import {
 } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
+
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("es-CO", { timeZone: "America/Bogota" });
 
 const STATUS_FILTER_OPTIONS: [string, string][] = [
   ["all", "Todos los estados"],
@@ -32,7 +38,24 @@ type Row = {
   total: number | string;
   status: string;
   channel: string;
+  client_id: string | null;
 };
+
+/** Turns a free-text search into a PostgREST `or` filter (name/email/phone/id prefix). */
+function searchFilter(q: string) {
+  // Commas/parens/quotes would break the filter syntax; % and * are wildcards.
+  const t = q.replace(/[,()"'%*\\]/g, " ").trim();
+  const parts = [`contact_name.ilike.*${t}*`, `contact_email.ilike.*${t}*`, `contact_phone.ilike.*${t}*`];
+  const hex = t.replace(/^#/, "").replace(/-/g, "").toLowerCase();
+  if (/^[0-9a-f]{1,32}$/.test(hex)) {
+    const lo = hex.padEnd(32, "0");
+    const hi = hex.padEnd(32, "f");
+    const uuid = (h: string) =>
+      `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+    parts.push(`and(id.gte.${uuid(lo)},id.lte.${uuid(hi)})`);
+  }
+  return parts.join(",");
+}
 
 export default async function AdminPedidos({
   searchParams,
@@ -42,20 +65,30 @@ export default async function AdminPedidos({
     from?: string;
     to?: string;
     status?: string;
+    q?: string;
+    deleted?: string;
+    error?: string;
   }>;
 }) {
   const params = await searchParams;
   const range = resolveRange(params);
   const statusFilter =
     params.status && params.status !== "all" ? params.status : null;
+  const q = (params.q ?? "").trim();
 
   const supabase = await createClient();
   let query = supabase
     .from("orders")
-    .select("id, created_at, contact_name, total, status, channel")
-    .gte("created_at", range.from.toISOString())
-    .lte("created_at", range.to.toISOString())
+    .select("id, created_at, contact_name, total, status, channel, client_id")
     .order("created_at", { ascending: false });
+  // A text search looks through all time, so the date range is ignored.
+  if (q) {
+    query = query.or(searchFilter(q)).limit(200);
+  } else {
+    query = query
+      .gte("created_at", range.from.toISOString())
+      .lte("created_at", range.to.toISOString());
+  }
   if (statusFilter) query = query.eq("status", statusFilter);
   const { data } = await query;
   const orders = (data ?? []) as Row[];
@@ -70,14 +103,30 @@ export default async function AdminPedidos({
       <PageHeader
         className="mb-0"
         title="Pedidos"
-        description={<span className="capitalize">{range.label}</span>}
+        description={
+          q ? (
+            <>Resultados para “{q}” (todas las fechas)</>
+          ) : (
+            <span className="capitalize">{range.label}</span>
+          )
+        }
+        actions={
+          <ButtonLink href="/admin/facturas/nueva" block>
+            + Nueva factura
+          </ButtonLink>
+        }
       />
 
-      <DateRangePicker
-        resolved={range}
-        basePath="/admin/pedidos"
-        keep={{ status: statusFilter ?? undefined }}
-      />
+      {params.deleted && <Alert tone="success">Eliminado correctamente.</Alert>}
+      {params.error && <Alert tone="error">{params.error}</Alert>}
+
+      {!q && (
+        <DateRangePicker
+          resolved={range}
+          basePath="/admin/pedidos"
+          keep={{ status: statusFilter ?? undefined }}
+        />
+      )}
 
       {/* Summary tiles */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -91,7 +140,7 @@ export default async function AdminPedidos({
       <form
         method="GET"
         action="/admin/pedidos"
-        className="grid grid-cols-1 gap-3 rounded-2xl border border-ink/10 bg-white p-4 sm:grid-cols-[minmax(0,16rem)_auto_auto] sm:items-end sm:justify-start"
+        className="grid grid-cols-1 gap-3 rounded-2xl border border-ink/10 bg-white p-4 sm:grid-cols-[minmax(0,18rem)_minmax(0,14rem)_auto_auto] sm:items-end sm:justify-start"
       >
         <input type="hidden" name="range" value={range.key} />
         {range.key === "custom" && (
@@ -99,15 +148,24 @@ export default async function AdminPedidos({
             <input
               type="hidden"
               name="from"
-              value={new Date(range.from).toISOString().slice(0, 10)}
+              value={toISODate(range.from)}
             />
             <input
               type="hidden"
               name="to"
-              value={new Date(range.to).toISOString().slice(0, 10)}
+              value={toISODate(range.to)}
             />
           </>
         )}
+        <Field label="Buscar" htmlFor="order-search">
+          <Input
+            id="order-search"
+            name="q"
+            type="search"
+            defaultValue={q}
+            placeholder="Nombre, correo, teléfono o #"
+          />
+        </Field>
         <Field label="Estado" htmlFor="status-filter">
           <Select
             id="status-filter"
@@ -124,13 +182,13 @@ export default async function AdminPedidos({
         <Button type="submit" variant="secondary" block>
           Aplicar
         </Button>
-        {statusFilter && (
+        {(statusFilter || q) && (
           <ButtonLink
             href={`/admin/pedidos?range=${range.key}`}
             variant="ghost"
             block
           >
-            Limpiar filtro
+            Limpiar filtros
           </ButtonLink>
         )}
       </form>
@@ -139,29 +197,14 @@ export default async function AdminPedidos({
         {/* Mobile: cards */}
         <ul className="divide-y divide-ink/10 sm:hidden">
           {orders.map((o) => (
-            <li key={o.id}>
-              <Link
-                href={`/admin/pedidos/${o.id}`}
-                className="block p-4 hover:bg-cream active:bg-cream"
-              >
-                <div className="flex items-baseline justify-between gap-2">
-                  <p className="truncate font-medium text-ink">
-                    {o.contact_name || `#${o.id.slice(0, 8)}`}
-                  </p>
-                  <p className="shrink-0 text-sm font-semibold text-ink">
-                    {formatCOP(Number(o.total))}
-                  </p>
-                </div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-sm text-ink/60">
-                  <span className="truncate">
-                    #{o.id.slice(0, 8)} ·{" "}
-                    {new Date(o.created_at).toLocaleDateString("es-CO")} ·{" "}
-                    {o.channel}
-                  </span>
-                  <StatusBadge status={o.status} />
-                </div>
-              </Link>
-            </li>
+            <ListRow
+              key={o.id}
+              href={`/admin/pedidos/${o.id}`}
+              title={o.contact_name || `#${o.id.slice(0, 8)}`}
+              value={formatCOP(Number(o.total))}
+              meta={`#${o.id.slice(0, 8)} · ${fmtDate(o.created_at)} · ${channelLabel(o)}`}
+              badge={<StatusBadge status={o.status} />}
+            />
           ))}
         </ul>
         {/* Desktop: table */}
@@ -187,12 +230,12 @@ export default async function AdminPedidos({
                       #{o.id.slice(0, 8)}
                     </Link>
                     <div className="text-xs text-ink/60">
-                      {new Date(o.created_at).toLocaleDateString("es-CO")}
+                      {fmtDate(o.created_at)}
                     </div>
                   </td>
                   <td className="px-4 py-3">{o.contact_name ?? "—"}</td>
                   <td className="px-4 py-3">{formatCOP(Number(o.total))}</td>
-                  <td className="px-4 py-3">{o.channel}</td>
+                  <td className="px-4 py-3">{channelLabel(o)}</td>
                   <td className="px-4 py-3">
                     <StatusBadge status={o.status} />
                   </td>
@@ -217,8 +260,9 @@ export default async function AdminPedidos({
         </div>
         {orders.length === 0 && (
           <p className="px-4 py-8 text-center text-ink/60">
-            No hay pedidos en el período{statusFilter ? " y filtro" : ""}{" "}
-            seleccionado.
+            {q
+              ? "No encontramos pedidos con esa búsqueda."
+              : `No hay pedidos en el período${statusFilter ? " y filtro" : ""} seleccionado.`}
           </p>
         )}
       </Card>

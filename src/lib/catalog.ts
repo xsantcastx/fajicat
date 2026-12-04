@@ -78,12 +78,16 @@ export async function getProducts(): Promise<Product[]> {
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
   if (!isConfigured()) {
-    return LOCAL_PRODUCTS.find((p) => p.slug === slug) ?? null;
+    return (
+      LOCAL_PRODUCTS.find((p) => p.slug === slug && p.status === "active") ??
+      null
+    );
   }
   const { data, error } = await db()
     .from("products")
     .select(SELECT)
     .eq("slug", slug)
+    .eq("status", "active")
     .maybeSingle();
   if (error || !data) return null;
   return toProduct(data as unknown as Row);

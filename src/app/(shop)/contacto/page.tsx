@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { InstagramIcon, MailIcon, WhatsAppIcon } from "@/components/brand/icons";
 
 export const metadata: Metadata = { title: "Contacto — Fajicat" };
 
@@ -6,7 +7,7 @@ const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
 export default function ContactoPage() {
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-    "¡Hola Fajicat! 🐾",
+    "¡Hola Fajicat!",
   )}`;
 
   return (
@@ -24,13 +25,13 @@ export default function ContactoPage() {
           rel="noopener noreferrer"
           className="block rounded-2xl bg-brand-green px-5 py-4 text-center font-semibold text-white shadow-sm transition hover:bg-brand-green-dark active:bg-brand-green-dark"
         >
-          💬 Escríbenos por WhatsApp · 314 560 2688
+          <span className="inline-flex items-center justify-center gap-2"><WhatsAppIcon className="h-5 w-5" />Escríbenos por WhatsApp · 314 560 2688</span>
         </a>
         <a
           href="mailto:mariana.rtp@gmail.com"
           className="block break-words rounded-2xl border border-ink/10 bg-white px-5 py-4 font-medium text-ink transition hover:border-brand-orange"
         >
-          ✉️ mariana.rtp@gmail.com
+          <span className="inline-flex items-center gap-3"><MailIcon className="h-5 w-5 shrink-0 text-brand-orange" />mariana.rtp@gmail.com</span>
         </a>
         <a
           href="https://instagram.com/faji_cat"
@@ -38,7 +39,7 @@ export default function ContactoPage() {
           rel="noopener noreferrer"
           className="block break-words rounded-2xl border border-ink/10 bg-white px-5 py-4 font-medium text-ink transition hover:border-brand-orange"
         >
-          📷 @faji_cat en Instagram
+          <span className="inline-flex items-center gap-3"><InstagramIcon className="h-5 w-5 shrink-0 text-brand-orange" />@faji_cat en Instagram</span>
         </a>
       </div>
 

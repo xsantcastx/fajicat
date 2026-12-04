@@ -11,6 +11,8 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 type ReqItem = { variantId: string; quantity: number };
 
+const MAX_QTY = 20;
+
 type ProductRel = { name: string; base_price: number | string; status: string };
 type VarRow = {
   id: string;
@@ -28,14 +30,30 @@ export async function POST(request: Request) {
     );
   }
 
-  let payload: { items?: ReqItem[]; contact?: Record<string, string> };
+  let payload: {
+    items?: ReqItem[];
+    contact?: Record<string, string>;
+    expectedTotal?: number;
+  };
   try {
     payload = await request.json();
   } catch {
     return NextResponse.json({ error: "Solicitud inválida." }, { status: 400 });
   }
 
-  const reqItems = Array.isArray(payload.items) ? payload.items : [];
+  const rawItems = Array.isArray(payload.items) ? payload.items : [];
+  // Aggregate duplicate variantIds; floor + clamp quantities to 1..MAX_QTY.
+  const merged = new Map<string, number>();
+  for (const ri of rawItems) {
+    const id = String(ri?.variantId ?? "");
+    if (!id) continue;
+    const q = Math.min(MAX_QTY, Math.max(1, Math.floor(Number(ri.quantity)) || 1));
+    merged.set(id, Math.min(MAX_QTY, (merged.get(id) ?? 0) + q));
+  }
+  const reqItems = [...merged].map(([variantId, quantity]) => ({
+    variantId,
+    quantity,
+  }));
   const contact = payload.contact ?? {};
   if (reqItems.length === 0) {
     return NextResponse.json({ error: "El carrito está vacío." }, { status: 400 });
@@ -68,7 +86,7 @@ export async function POST(request: Request) {
 
   for (const ri of reqItems) {
     const v = variants.find((x) => x.id === ri.variantId);
-    const qty = Math.max(1, Number(ri.quantity) || 1);
+    const qty = ri.quantity;
     if (!v) {
       return NextResponse.json(
         { error: "Producto no encontrado." },
@@ -102,6 +120,24 @@ export async function POST(request: Request) {
 
   const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
+
+  // Price drift: the cart was priced from a stale page. Send fresh prices back.
+  const expected = Number(payload.expectedTotal);
+  if (Number.isFinite(expected) && payload.expectedTotal != null && expected !== total) {
+    return NextResponse.json(
+      {
+        error: "price_changed",
+        prices: orderItems.map((oi) => ({
+          variantId: oi.variant_id,
+          unitPrice: oi.unit_price,
+        })),
+        subtotal,
+        shipping,
+        total,
+      },
+      { status: 409 },
+    );
+  }
 
   // Associate the order with the logged-in user, if any.
   let userId: string | null = null;
@@ -211,7 +247,7 @@ export async function POST(request: Request) {
         { status: 500 },
       );
     }
-    return NextResponse.json({ url });
+    return NextResponse.json({ url, subtotal, shipping, total });
   } catch (err) {
     console.error("[checkout] MP preference create failed:", err);
     return NextResponse.json(

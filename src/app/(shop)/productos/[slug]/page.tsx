@@ -5,6 +5,10 @@ import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { AddToCart } from "@/components/storefront/AddToCart";
 import { SizeGuide } from "@/components/storefront/SizeGuide";
 
+export const revalidate = 60;
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
 export async function generateStaticParams() {
   const products = await getProducts();
   return products.map((p) => ({ slug: p.slug }));
@@ -17,9 +21,25 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
+  if (!product) return { title: "Producto — Fajicat" };
+  const title = `${product.name} — Fajicat`;
+  const description = product.description ?? undefined;
+  const image = product.images[0]?.url;
   return {
-    title: product ? `${product.name} — Fajicat` : "Producto — Fajicat",
-    description: product?.description ?? undefined,
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      images: image ? [{ url: image, alt: product.images[0]?.alt ?? product.name }] : undefined,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: image ? [image] : undefined,
+    },
   };
 }
 
@@ -32,8 +52,36 @@ export default async function ProductPage({
   const product = await getProductBySlug(slug);
   if (!product) notFound();
 
+  const prices = product.variants.map((v) => v.price ?? product.base_price);
+  const inStock = product.variants.some((v) => v.stock_qty > 0);
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description ?? undefined,
+    image: product.images.map((i) => i.url),
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "COP",
+      lowPrice: prices.length ? Math.min(...prices) : product.base_price,
+      highPrice: prices.length ? Math.max(...prices) : product.base_price,
+      offerCount: Math.max(1, product.variants.length),
+      availability: inStock
+        ? "https://schema.org/InStock"
+        : "https://schema.org/OutOfStock",
+      url: `${SITE_URL}/productos/${product.slug}`,
+    },
+  };
+
   return (
-    <section className="mx-auto max-w-5xl px-5 py-8 sm:py-12">
+    // pb-28 leaves room for the phone sticky bar
+    <section className="mx-auto max-w-5xl px-5 py-8 pb-28 sm:py-12 sm:pb-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="grid gap-8 sm:gap-10 md:grid-cols-2">
         <ProductGallery product={product} />
         <div className="min-w-0">

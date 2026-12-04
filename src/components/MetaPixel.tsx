@@ -1,10 +1,41 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Script from "next/script";
 
 const PIXEL = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const CONSENT_KEY = "fajicat-cookies";
 
-// Meta (Facebook/Instagram) Pixel. Renders nothing unless NEXT_PUBLIC_META_PIXEL_ID is set.
+function hasConsent() {
+  try {
+    return localStorage.getItem(CONSENT_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+// Meta (Facebook/Instagram) Pixel. Renders nothing unless NEXT_PUBLIC_META_PIXEL_ID
+// is set AND the visitor accepted cookies. CookieConsent can't notify us, so we
+// re-check on mount, on tab visibility and on storage events.
 export function MetaPixel() {
-  if (!PIXEL) return null;
+  const [consent, setConsent] = useState(false);
+
+  useEffect(() => {
+    const check = () => {
+      if (hasConsent()) setConsent(true);
+    };
+    check();
+    document.addEventListener("visibilitychange", check);
+    window.addEventListener("storage", check);
+    window.addEventListener("focus", check);
+    return () => {
+      document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("storage", check);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+
+  if (!PIXEL || !consent) return null;
   return (
     <>
       <Script id="meta-pixel" strategy="afterInteractive">

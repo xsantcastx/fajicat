@@ -38,6 +38,8 @@ export type InvoiceData = {
   id: string;
   clientName: string;
   clientEmail: string | null;
+  clientPhone: string | null;
+  clientId: string | null;
   date: string;
   rows: InvoiceRow[];
   subtotal: number;
@@ -78,13 +80,15 @@ export async function loadInvoice(
 
   // Prefer the saved client's current email over the order snapshot.
   let clientEmail: string | null = order.contact_email ?? null;
+  let clientPhone: string | null = order.contact_phone ?? null;
   if (order.client_id) {
     const { data: c } = await supabase
       .from("clients")
-      .select("email")
+      .select("email, phone")
       .eq("id", order.client_id)
       .maybeSingle();
     if (c?.email) clientEmail = c.email;
+    if (c?.phone) clientPhone = c.phone;
   }
 
   const rows: InvoiceRow[] = INVOICE_SIZES.map((s) => {
@@ -108,6 +112,8 @@ export async function loadInvoice(
     id: order.id,
     clientName: order.contact_name || `Pedido #${order.id.slice(0, 8)}`,
     clientEmail,
+    clientPhone,
+    clientId: order.client_id ?? null,
     date,
     rows,
     subtotal,
@@ -126,4 +132,20 @@ export function invoiceFileName(inv: InvoiceData): string {
     .replace(/^-|-$/g, "")
     .toLowerCase();
   return `fajicat-cuenta-de-cobro-${name || inv.id.slice(0, 8)}.pdf`;
+}
+
+/** Real per-size prices of the faja variants (same product createInvoice uses). */
+export async function loadInvoicePrices(
+  supabase: SupabaseClient,
+): Promise<Record<string, number>> {
+  const { data } = await supabase
+    .from("products")
+    .select("variants:product_variants(size, price)")
+    .eq("slug", "faja-postquirurgica")
+    .maybeSingle();
+  const prices: Record<string, number> = {};
+  for (const v of (data?.variants ?? []) as { size: string; price: number | string | null }[]) {
+    if (v.price != null) prices[v.size] = Number(v.price);
+  }
+  return prices;
 }

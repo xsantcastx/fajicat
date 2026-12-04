@@ -1,95 +1,156 @@
 import Image from "next/image";
-import { ButtonAnchor, ButtonLink } from "@/components/ui";
 import type { Metadata } from "next";
+import { ButtonAnchor, ButtonLink } from "@/components/ui";
+import {
+  ArrowRightIcon,
+  FajaIcon,
+  HeartStitchIcon,
+  IconBadge,
+  PawSolid,
+  PinIcon,
+  RulerIcon,
+  ShieldStitchIcon,
+  StitchLine,
+  WhatsAppIcon,
+} from "@/components/brand/icons";
 
 export const metadata: Metadata = {
   title: "Nosotros — Fajicat",
   description:
-    "Conoce a Fajicat: fajas postquirúrgicas hechas con cariño para la recuperación de tu mascota, en Medellín, Colombia.",
+    "Conoce a Fajicat: fajas postquirúrgicas hechas con cariño en Medellín para que tu gato o perro se recupere sin el cono.",
 };
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
+const VALUES = [
+  {
+    Icon: ShieldStitchIcon,
+    tone: "orange" as const,
+    title: "Protección primero",
+    text: "Cada faja existe para una cosa: que la herida sane sin que tu mascota la toque.",
+  },
+  {
+    Icon: HeartStitchIcon,
+    tone: "green" as const,
+    title: "Bienestar de verdad",
+    text: "Una recuperación con menos estrés: que coma, duerma y se sienta en casa.",
+  },
+  {
+    Icon: RulerIcon,
+    tone: "blue" as const,
+    title: "Talla a talla",
+    text: "De XS a XL, para gatos y perros. Si dudas, te ayudamos a medir.",
+  },
+];
+
 export default function NosotrosPage() {
   const waLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-    "¡Hola Fajicat! Quiero saber más 🐾",
+    "¡Hola Fajicat! Quiero saber más.",
   )}`;
 
   return (
-    <div>
-      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 sm:py-16 md:grid-cols-2">
-        <div>
-          <span className="inline-block rounded-full bg-brand-blue/20 px-4 py-1 text-sm font-medium text-ink/80">
+    <div className="overflow-hidden">
+      {/* Intro */}
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-8 sm:px-6 sm:pt-14 md:grid-cols-2 md:gap-14 md:pb-20">
+        <div className="text-center md:text-left">
+          <span className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-brand-orange-dark">
+            <PawSolid className="h-4 w-4" />
             Nosotros
           </span>
-          <h1 className="mt-5 text-3xl font-bold leading-tight text-ink sm:text-4xl">
-            Cuidamos la recuperación de quienes más quieres
+          <h1 className="mt-4 text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+            Cuidamos la recuperación de{" "}
+            <span className="relative inline-block font-script font-normal text-brand-orange">
+              quienes más quieres
+              <StitchLine className="absolute -bottom-2 left-0 h-3 w-full text-brand-green" />
+            </span>
           </h1>
-          <p className="mt-5 text-base text-ink/70 sm:text-lg">
-            Fajicat nace en Medellín del amor por los animales. Diseñamos fajas
-            postquirúrgicas cómodas y seguras que ayudan a tu gato o perro a
-            recuperarse sin estrés, evitando que lama o muerda sus heridas
-            después de una cirugía.
+          <p className="mt-7 text-base leading-relaxed text-ink/70 sm:text-lg">
+            Fajicat nace en Medellín del amor por los animales y de algo que
+            vimos muchas veces: mascotas recién operadas, tristes y
+            desorientadas dentro de un cono. Quisimos darles otra opción.
           </p>
-          <p className="mt-4 text-ink/70">
-            Cada faja está pensada para dar protección y tranquilidad —para tu
-            mascota y para ti—. Hechas con cariño, talla a talla.
+          <p className="mt-4 leading-relaxed text-ink/70">
+            Diseñamos fajas postquirúrgicas suaves que cubren la herida y dejan
+            libre todo lo demás, para que tu gato o perro se recupere tranquilo
+            y tú también.
           </p>
-          <ButtonLink href="/productos" size="lg" block className="mt-7">
-            Ver productos
-          </ButtonLink>
+          <p className="mt-6 flex items-center justify-center gap-2 text-sm font-medium text-ink/55 md:justify-start">
+            <PinIcon className="h-4 w-4 text-brand-orange" />
+            Medellín · Envíos a toda Colombia
+          </p>
         </div>
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden rounded-3xl shadow-lg">
-          <Image
-            src="/about-1.jpg"
-            alt="Fajicat — cuidado de mascotas"
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, 40vw"
-          />
+
+        <div className="relative mx-auto w-full max-w-sm">
+          <div aria-hidden className="absolute -left-3 -top-3 h-full w-full rounded-[2.5rem] border-2 border-dashed border-brand-green/50" />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-float">
+            <Image
+              src="/about-1.jpg"
+              alt="Equipo Fajicat con una perrita chihuahua"
+              fill
+              className="object-cover object-[45%_center]"
+              sizes="(max-width: 768px) 90vw, 380px"
+            />
+          </div>
         </div>
       </section>
 
-      <section className="bg-white px-5 py-12 sm:py-14">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
-          <div className="relative order-2 mx-auto aspect-[4/3] w-full max-w-md overflow-hidden rounded-3xl shadow-lg md:order-1">
+      {/* Mission strip */}
+      <section className="bg-ink px-5 py-14 text-center text-white sm:px-6 sm:py-20">
+        <FajaIcon className="mx-auto h-10 w-10 text-brand-orange" />
+        <p className="mx-auto mt-6 max-w-3xl text-2xl font-semibold leading-snug sm:text-3xl">
+          Creemos que la recuperación de una mascota debe sentirse como estar
+          en casa,{" "}
+          <span className="font-script font-normal text-brand-orange">no como un castigo.</span>
+        </p>
+      </section>
+
+      {/* Values */}
+      <section className="mx-auto max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
+        <h2 className="text-center text-3xl font-bold text-ink sm:text-4xl">Lo que nos mueve</h2>
+        <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 md:gap-5">
+          {VALUES.map(({ Icon, tone, title, text }) => (
+            <div key={title} className="rounded-3xl bg-white p-6 shadow-card sm:p-7">
+              <IconBadge tone={tone}>
+                <Icon className="h-6 w-6" />
+              </IconBadge>
+              <h3 className="mt-5 text-lg font-bold text-ink">{title}</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink/65">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Second photo + CTA */}
+      <section className="bg-white px-5 py-16 sm:px-6 sm:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-14">
+          <div className="relative order-2 mx-auto aspect-[1/1] w-full max-w-md overflow-hidden rounded-full shadow-float ring-8 ring-cream md:order-1">
             <Image
               src="/about-2.jpg"
-              alt="Mascota en recuperación con Fajicat"
+              alt="Golden retriever descansando junto a una integrante de Fajicat"
               fill
               className="object-cover"
-              sizes="(max-width: 768px) 100vw, 40vw"
+              sizes="(max-width: 768px) 90vw, 450px"
             />
           </div>
-          <div className="order-1 md:order-2">
-            <h2 className="text-2xl font-bold text-ink">
-              Por qué una faja postquirúrgica
+          <div className="order-1 text-center md:order-2 md:text-left">
+            <h2 className="text-3xl font-bold leading-tight text-ink sm:text-4xl">
+              Estamos para acompañarte
             </h2>
-            <ul className="mt-5 space-y-3 text-ink/70">
-              <li>
-                ✓ <b>Protege la herida</b> sin el incómodo cono isabelino.
-              </li>
-              <li>
-                ✓ <b>Tela suave y transpirable</b> para que descanse mejor.
-              </li>
-              <li>
-                ✓ <b>Varias tallas</b> (XS a XL) para gatos y perros.
-              </li>
-              <li>
-                ✓ <b>Fácil de poner y lavar</b>, pensada para el día a día.
-              </li>
-            </ul>
-            <ButtonAnchor
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              variant="success"
-              size="lg"
-              block
-              className="mt-7"
-            >
-              Escríbenos por WhatsApp
-            </ButtonAnchor>
+            <p className="mt-4 text-base leading-relaxed text-ink/70">
+              ¿No sabes qué talla pedir o cuánto tiempo debe usarla? Escríbenos.
+              Te respondemos personalmente y te ayudamos a elegir
+              la faja correcta para tu mascota.
+            </p>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
+              <ButtonLink href="/productos" size="lg">
+                Ver productos
+                <ArrowRightIcon className="h-5 w-5" />
+              </ButtonLink>
+              <ButtonAnchor href={waLink} target="_blank" rel="noopener noreferrer" variant="secondary" size="lg">
+                <WhatsAppIcon className="h-5 w-5 text-[#1faa53]" />
+                Escríbenos
+              </ButtonAnchor>
+            </div>
           </div>
         </div>
       </section>

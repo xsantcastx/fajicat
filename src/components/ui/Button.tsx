@@ -7,7 +7,8 @@ export type ButtonVariant =
   | "secondary"
   | "success"
   | "ghost"
-  | "danger";
+  | "danger"
+  | "inverse";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const VARIANTS: Record<ButtonVariant, string> = {
@@ -19,20 +20,25 @@ const VARIANTS: Record<ButtonVariant, string> = {
     "bg-brand-green text-white shadow-sm hover:bg-brand-green-dark active:bg-brand-green-dark",
   ghost: "text-ink/70 hover:bg-ink/5 hover:text-ink",
   danger: "bg-red-600 text-white shadow-sm hover:bg-red-700",
+  /** White button for dark or gradient backgrounds. */
+  inverse: "bg-white text-ink shadow-sm hover:bg-cream",
 };
 
 // Every size is a ≥40px tap target (CLAUDE.md mobile rules).
 const SIZES: Record<ButtonSize, string> = {
-  sm: "h-10 px-4 text-sm",
-  md: "h-11 px-5 text-sm",
-  lg: "h-12 px-6 text-base",
+  sm: "min-h-10 px-4 text-sm",
+  md: "min-h-11 px-5 text-sm",
+  lg: "min-h-12 px-6 text-base",
 };
+const HEIGHTS: Record<ButtonSize, string> = { sm: "h-10", md: "h-11", lg: "h-12" };
 
 export type ButtonStyleProps = {
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Full width on mobile; natural width from `sm:` up. */
   block?: boolean;
+  /** Allow long labels to wrap onto two lines (keeps ≥ the size's height). */
+  wrap?: boolean;
   className?: string;
 };
 
@@ -40,10 +46,12 @@ export function buttonClasses({
   variant = "primary",
   size = "md",
   block = false,
+  wrap = false,
   className,
 }: ButtonStyleProps = {}) {
   return cn(
-    "inline-flex select-none items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition",
+    "inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition",
+    wrap ? "py-2.5 text-center leading-snug" : cn("whitespace-nowrap", HEIGHTS[size]),
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-2",
     "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",
     VARIANTS[variant],
@@ -57,6 +65,7 @@ export function Button({
   variant,
   size,
   block,
+  wrap,
   className,
   type = "button",
   ...props
@@ -64,7 +73,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={buttonClasses({ variant, size, block, className })}
+      className={buttonClasses({ variant, size, block, wrap, className })}
       {...props}
     />
   );
@@ -75,12 +84,13 @@ export function ButtonLink({
   variant,
   size,
   block,
+  wrap,
   className,
   ...props
 }: ButtonStyleProps & ComponentProps<typeof Link>) {
   return (
     <Link
-      className={buttonClasses({ variant, size, block, className })}
+      className={buttonClasses({ variant, size, block, wrap, className })}
       {...props}
     />
   );
@@ -91,12 +101,13 @@ export function ButtonAnchor({
   variant,
   size,
   block,
+  wrap,
   className,
   ...props
 }: ButtonStyleProps & ComponentProps<"a">) {
   return (
     <a
-      className={buttonClasses({ variant, size, block, className })}
+      className={buttonClasses({ variant, size, block, wrap, className })}
       {...props}
     />
   );

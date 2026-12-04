@@ -9,12 +9,16 @@ const HIDDEN_ON = ["/carrito", "/checkout"];
 
 export function WhatsAppFab() {
   const pathname = usePathname();
-  if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
+  // Product detail pages also have a phone sticky bar (with a WhatsApp option).
+  if (
+    pathname.startsWith("/productos/") ||
+    HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(`${p}/`))
+  ) {
     return null;
   }
 
   const href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-    "¡Hola Fajicat! 🐾",
+    "¡Hola Fajicat!",
   )}`;
   return (
     <a

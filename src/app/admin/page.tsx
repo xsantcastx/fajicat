@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
-import { formatCOP } from "@/lib/format";
+import { channelLabel, formatCOP } from "@/lib/format";
 import { bucketize, resolveRange } from "@/lib/dateRange";
 import { DateRangePicker } from "@/components/admin/DateRangePicker";
 import { KpiTile } from "@/components/admin/dashboard/KpiTile";
 import { RevenueTrend } from "@/components/admin/dashboard/RevenueTrend";
 import { SizeBars } from "@/components/admin/dashboard/SizeBars";
 import { ChannelSplit } from "@/components/admin/dashboard/ChannelSplit";
-import { Badge, Card, PageHeader, StatusBadge } from "@/components/ui";
+import { Badge, ButtonLink, Card, PageHeader, StatusBadge } from "@/components/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +18,7 @@ type OrderRow = {
   total: number | string;
   status: string;
   channel: string;
+  client_id?: string | null;
 };
 
 type ItemRow = {
@@ -76,7 +77,7 @@ export default async function AdminDashboard({
     // Recent orders (ignores range — always the last 5 anywhere)
     supabase
       .from("orders")
-      .select("id, created_at, contact_name, total, status, channel")
+      .select("id, created_at, contact_name, total, status, channel, client_id")
       .order("created_at", { ascending: false })
       .limit(5),
     // Live stock — present-tense, not date-scoped
@@ -143,6 +144,11 @@ export default async function AdminDashboard({
         className="mb-0"
         title="Dashboard"
         description={<span className="capitalize">{range.label}</span>}
+        actions={
+          <ButtonLink href="/admin/facturas/nueva" block>
+            + Nueva factura
+          </ButtonLink>
+        }
       />
 
       <DateRangePicker resolved={range} basePath="/admin" />
@@ -216,7 +222,10 @@ export default async function AdminDashboard({
                         {o.contact_name || `#${o.id.slice(0, 8)}`}
                       </p>
                       <p className="text-xs text-ink/60">
-                        {new Date(o.created_at).toLocaleDateString("es-CO")}
+                        {new Date(o.created_at).toLocaleDateString("es-CO", {
+                          timeZone: "America/Bogota",
+                        })}{" "}
+                        · {channelLabel(o)}
                       </p>
                     </div>
                     <StatusBadge status={o.status} />
@@ -242,7 +251,7 @@ export default async function AdminDashboard({
           </div>
           {lowStock.length === 0 ? (
             <p className="mt-6 text-center text-sm text-ink/60">
-              Todo en stock ✓
+              Todo en stock
             </p>
           ) : (
             <ul className="mt-3 divide-y divide-ink/10">

@@ -15,6 +15,8 @@ type CartState = {
   add: (item: Omit<CartItem, "quantity">, qty?: number) => void;
   remove: (variantId: string) => void;
   setQty: (variantId: string, qty: number) => void;
+  /** Overwrite unit prices from the server's fresh per-variant prices. */
+  applyPrices: (prices: Record<string, number>) => void;
   clear: () => void;
 };
 
@@ -31,7 +33,7 @@ export const useCart = create<CartState>()(
             return {
               items: state.items.map((i) =>
                 i.variantId === item.variantId
-                  ? { ...i, quantity: i.quantity + qty }
+                  ? { ...i, quantity: Math.min(20, i.quantity + qty) }
                   : i,
               ),
             };
@@ -50,6 +52,14 @@ export const useCart = create<CartState>()(
               : state.items.map((i) =>
                   i.variantId === variantId ? { ...i, quantity: qty } : i,
                 ),
+        })),
+      applyPrices: (prices) =>
+        set((state) => ({
+          items: state.items.map((i) =>
+            prices[i.variantId] != null
+              ? { ...i, unitPrice: prices[i.variantId] }
+              : i,
+          ),
         })),
       clear: () => set({ items: [] }),
     }),

@@ -40,7 +40,7 @@ export async function sendOrderEmail(data: OrderEmail) {
         channel: data.channel,
         order: data.order,
         // unified variables
-        heading: "¡Nuevo pedido! 🐾",
+        heading: "¡Nuevo pedido!",
         intro: `Recibiste un pedido por ${data.channel}.`,
         meta_label: "Cliente",
         meta_value: data.phone
@@ -71,6 +71,12 @@ export type InvoiceEmail = {
   subtotal: string;
   total: string;
   total_label: string;
+  /**
+   * Signed link to the cuenta de cobro PDF (see lib/invoiceLink.ts). EmailJS
+   * attachments need a paid plan, so the email links to the PDF instead.
+   * Also sent as {{invoice_link}} for templates that want a button.
+   */
+  link?: string;
 };
 
 export function invoiceEmailReady() {
@@ -98,8 +104,10 @@ export async function sendInvoiceEmail(data: InvoiceEmail) {
       subject: `Factura Fajicat — ${data.customer}`,
       // unified variables
       customer: data.customer,
-      heading: `Hola, ${data.customer} 🐾`,
-      intro: "Te enviamos tu cuenta de cobro de Fajicat.",
+      heading: `Hola, ${data.customer}`,
+      intro: data.link
+        ? `Te enviamos tu cuenta de cobro de Fajicat. Descárgala en PDF aquí:\n${data.link}`
+        : "Te enviamos tu cuenta de cobro de Fajicat.",
       meta_label: "Fecha",
       meta_value: data.date,
       body_label: "Detalle",
@@ -116,6 +124,7 @@ export async function sendInvoiceEmail(data: InvoiceEmail) {
       subtotal: data.subtotal,
       total: data.total,
       total_label: data.total_label,
+      invoice_link: data.link ?? "",
     },
     { publicKey: PUBLIC_KEY },
   );
@@ -130,7 +139,7 @@ export async function sendCustomerEmail(data: CustomerEmail) {
       TEMPLATE_CUSTOMER,
       {
         to_email: data.to,
-        subject: "Tu pedido en Fajicat 🐾",
+        subject: "Tu pedido en Fajicat",
         customer: data.customer,
         order: data.order,
       },

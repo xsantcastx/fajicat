@@ -44,9 +44,6 @@ export default async function NuevoProducto({
           <Field label="Nombre" htmlFor="name">
             <Input id="name" name="name" required placeholder="Nombre" />
           </Field>
-          <Field label="Slug" htmlFor="slug">
-            <Input id="slug" name="slug" placeholder="Slug (opcional)" />
-          </Field>
           <Field label="Descripción" htmlFor="description">
             <Textarea
               id="description"
@@ -85,6 +82,20 @@ export default async function NuevoProducto({
               </Select>
             </Field>
           </div>
+          <details className="rounded-xl border border-ink/10 px-4">
+            <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium text-ink/70">
+              Avanzado
+            </summary>
+            <div className="pb-4">
+              <Field
+                label="Slug"
+                htmlFor="slug"
+                hint="Dirección web del producto. Déjalo vacío para crearlo del nombre."
+              >
+                <Input id="slug" name="slug" placeholder="Slug (opcional)" />
+              </Field>
+            </div>
+          </details>
           <SubmitButton pendingText="Creando…">Crear</SubmitButton>
         </form>
       </Card>

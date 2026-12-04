@@ -8,9 +8,11 @@ import { SubmitButton } from "./SubmitButton";
 export function DeleteOrderButton({
   orderId,
   label,
+  kind = "factura",
 }: {
   orderId: string;
   label: string;
+  kind?: "factura" | "pedido";
 }) {
   const [confirming, setConfirming] = useState(false);
 
@@ -20,16 +22,15 @@ export function DeleteOrderButton({
         variant="danger"
         size="lg"
         block
-        className="mt-4"
         onClick={() => setConfirming(true)}
       >
-        Eliminar factura
+        Eliminar {kind}
       </Button>
     );
   }
 
   return (
-    <form action={deleteOrderAction} className="mt-4">
+    <form action={deleteOrderAction}>
       <input type="hidden" name="id" value={orderId} />
       <Alert tone="error">
         ¿Eliminar <b>{label}</b>? Esta acción no se puede deshacer y borra

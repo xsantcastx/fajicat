@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Poppins, Pacifico } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
 import { MetaPixel } from "@/components/MetaPixel";
@@ -47,6 +47,13 @@ export const metadata: Metadata = {
     title: "Fajicat — Comodidad para tu mascota",
     description: DESCRIPTION,
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fafaf7",
 };
 
 export default function RootLayout({

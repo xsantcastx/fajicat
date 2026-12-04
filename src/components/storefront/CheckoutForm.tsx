@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart, cartTotal } from "@/lib/cart";
 import { formatCOP } from "@/lib/format";
 import { shippingFor } from "@/lib/shipping";
@@ -13,17 +13,47 @@ import {
   Field,
   Input,
   Spinner,
+  StickyBar,
   Textarea,
+  useHydrated,
 } from "@/components/ui";
+import { TrustBlock } from "./TrustBlock";
 
 export function CheckoutForm() {
   const items = useCart((s) => s.items);
-  const [mounted, setMounted] = useState(false);
+  const applyPrices = useCart((s) => s.applyPrices);
+  const mounted = useHydrated();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => setMounted(true), []);
-  if (!mounted) return <div className="py-12" />;
+  const errorRef = useRef<HTMLDivElement>(null);
+
+  // Bring the error into view + focus it for screen readers.
+  useEffect(() => {
+    if (!error) return;
+    errorRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    errorRef.current?.focus({ preventScroll: true });
+  }, [error]);
+
+  // Coming back (bfcache) from MercadoPago: the page is restored with loading=true.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setLoading(false);
+    };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <div aria-busy="true" className="grid animate-pulse gap-4 py-4">
+        <div className="h-8 w-48 rounded-lg bg-ink/10" />
+        <div className="h-12 rounded-xl bg-ink/5" />
+        <div className="h-12 rounded-xl bg-ink/5" />
+        <div className="h-12 rounded-xl bg-ink/5" />
+      </div>
+    );
+  }
 
   if (items.length === 0) {
     return (
@@ -63,9 +93,20 @@ export function CheckoutForm() {
             quantity: i.quantity,
           })),
           contact,
+          expectedTotal: total,
         }),
       });
       const data = await res.json();
+      if (res.status === 409 && Array.isArray(data.prices)) {
+        const prices: Record<string, number> = {};
+        for (const p of data.prices as { variantId: string; unitPrice: number }[]) {
+          prices[p.variantId] = Number(p.unitPrice);
+        }
+        applyPrices(prices);
+        setError("El precio cambió, revisa tu pedido");
+        setLoading(false);
+        return;
+      }
       if (!res.ok || !data.url) {
         setError(data.error ?? "No se pudo iniciar el pago.");
         setLoading(false);
@@ -81,18 +122,22 @@ export function CheckoutForm() {
           )
           .join("\n") +
         `\nEnvío: ${shipping === 0 ? "Gratis" : formatCOP(shipping)}\nTotal: ${formatCOP(total)}`;
-      await sendOrderEmail({
-        customer: contact.name,
-        phone: contact.phone,
-        channel: "En línea",
-        order: summary,
-      });
-      await sendCustomerEmail({
-        to: contact.email,
-        customer: contact.name,
-        order: summary,
-      });
-      window.location.href = data.url;
+      // Don't let EmailJS delay (or block) the redirect to MercadoPago.
+      const emails = Promise.allSettled([
+        sendOrderEmail({
+          customer: contact.name,
+          phone: contact.phone,
+          channel: "En línea",
+          order: summary,
+        }),
+        sendCustomerEmail({
+          to: contact.email,
+          customer: contact.name,
+          order: summary,
+        }),
+      ]);
+      await Promise.race([emails, new Promise((r) => setTimeout(r, 1500))]);
+      window.location.assign(data.url);
     } catch {
       setError("No se pudo conectar. Inténtalo de nuevo.");
       setLoading(false);
@@ -104,7 +149,11 @@ export function CheckoutForm() {
     <div className="grid gap-8 pb-28 sm:pb-0 md:grid-cols-[1fr_320px]">
       <form onSubmit={handleSubmit} className="min-w-0 space-y-4">
         <h2 className="text-lg font-bold text-ink">Datos de envío</h2>
-        {error && <Alert tone="error">{error}</Alert>}
+        {error && (
+          <div ref={errorRef} tabIndex={-1} className="rounded-xl outline-none">
+            <Alert tone="error">{error}</Alert>
+          </div>
+        )}
         <Field label="Nombre completo" htmlFor="name">
           <Input
             id="name"
@@ -158,20 +207,17 @@ export function CheckoutForm() {
         <Field label="Notas (opcional)" htmlFor="notes">
           <Textarea id="notes" name="notes" rows={3} placeholder="Notas (opcional)" />
         </Field>
+        <TrustBlock />
         <p className="text-center text-sm text-ink/55">
-          Serás redirigido a MercadoPago para completar el pago de forma segura.
+          Serás redirigido a MercadoPago para completar el pago.
         </p>
 
         {/* Sticky total + pay bar on phones; inline from sm: up */}
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-4 pt-3 pb-safe shadow-float backdrop-blur sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
-          <div className="mb-2 flex items-center justify-between text-base font-bold text-ink sm:hidden">
-            <span>Total</span>
-            <span>{formatCOP(total)}</span>
-          </div>
+        <StickyBar label="Total" value={formatCOP(total)}>
           <Button
             type="submit"
             size="lg"
-            className="w-full"
+            className="shrink-0 sm:w-full"
             disabled={loading}
             aria-busy={loading}
           >
@@ -184,7 +230,7 @@ export function CheckoutForm() {
               "Pagar con MercadoPago"
             )}
           </Button>
-        </div>
+        </StickyBar>
       </form>
 
       <aside className="h-fit min-w-0">

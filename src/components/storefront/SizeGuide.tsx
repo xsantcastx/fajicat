@@ -1,6 +1,6 @@
 import { Card } from "@/components/ui";
 
-const ROWS = [
+export const SIZE_ROWS = [
   { talla: "XS", largo: "18 – 22 cm", contorno: "20 – 26 cm" },
   { talla: "S", largo: "23 – 28 cm", contorno: "27 – 34 cm" },
   { talla: "M", largo: "29 – 34 cm", contorno: "35 – 42 cm" },
@@ -11,6 +11,14 @@ const ROWS = [
 export function SizeGuide() {
   return (
     <Card className="mt-14 rounded-3xl">
+      <SizeGuideContent />
+    </Card>
+  );
+}
+
+export function SizeGuideContent() {
+  return (
+    <>
       <h2 className="text-xl font-bold text-ink sm:text-2xl">
         ¿Cómo medir a tu mascota?
       </h2>
@@ -37,7 +45,7 @@ export function SizeGuide() {
             </tr>
           </thead>
           <tbody className="divide-y divide-ink/10">
-            {ROWS.map((r) => (
+            {SIZE_ROWS.map((r) => (
               <tr key={r.talla}>
                 <td className="px-3 py-3 font-semibold text-brand-orange sm:px-4">
                   {r.talla}
@@ -53,6 +61,6 @@ export function SizeGuide() {
         * Medidas de referencia. Si tu mascota está entre dos tallas, elige la
         más grande o escríbenos por WhatsApp y te ayudamos.
       </p>
-    </Card>
+    </>
   );
 }
