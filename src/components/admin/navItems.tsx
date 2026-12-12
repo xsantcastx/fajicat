@@ -35,6 +35,7 @@ export const NAV_SECTIONS: NavSection[] = [
     items: [
       { href: "/admin/pedidos", label: "Pedidos", icon: <Icon d="M3 7l9-4 9 4-9 4-9-4zM3 7v10l9 4 9-4V7M12 11v10" /> },
       { href: "/admin/clientes", label: "Clientes", icon: <Icon d="M16 20v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM22 20v-1a4 4 0 0 0-3-3.87M16 5.13a3 3 0 0 1 0 5.74" /> },
+      { href: "/admin/prospectos", label: "Prospectos", icon: <Icon d="M21 11.5a8.4 8.4 0 0 1-12.3 7.4L3 21l2.1-5.7A8.4 8.4 0 1 1 21 11.5z" /> },
       { href: "/admin/facturas/nueva", label: "Nueva factura", icon: <Icon d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M9 13h6M9 17h6" /> },
     ],
   },
