@@ -9,20 +9,26 @@ export function TrustBlock({ className }: { className?: string }) {
     FREE_SHIPPING_OVER > 0
       ? `Envío ${formatCOP(SHIPPING_FEE)} · gratis desde ${formatCOP(FREE_SHIPPING_OVER)}`
       : `Envío a todo Colombia: ${formatCOP(SHIPPING_FEE)}`;
+  const rows = [
+    { Icon: TruckIcon, text: `${shipping} · llega en 2 a 6 días hábiles` },
+    { Icon: SwapIcon, text: "Cambio de talla dentro de 5 días hábiles tras la entrega" },
+    { Icon: LockIcon, text: "Pago seguro con MercadoPago (tarjeta / PSE)" },
+  ];
   return (
-    <ul className={cn("space-y-2.5 rounded-2xl bg-white p-4 text-sm text-ink/70 shadow-card", className)}>
-      <li className="flex items-start gap-3">
-        <TruckIcon className="h-5 w-5 shrink-0 text-brand-orange" />
-        <span>{shipping} · llega en 2 a 6 días hábiles</span>
-      </li>
-      <li className="flex items-start gap-3">
-        <SwapIcon className="h-5 w-5 shrink-0 text-brand-orange" />
-        <span>Cambio de talla dentro de 5 días hábiles tras la entrega</span>
-      </li>
-      <li className="flex items-start gap-3">
-        <LockIcon className="h-5 w-5 shrink-0 text-brand-orange" />
-        <span>Pago seguro con MercadoPago (tarjeta / PSE)</span>
-      </li>
+    <ul
+      className={cn(
+        "divide-y divide-ink/5 rounded-2xl bg-white px-4 py-1 text-sm text-ink/70 shadow-card",
+        className,
+      )}
+    >
+      {rows.map(({ Icon, text }) => (
+        <li key={text} className="flex items-center gap-3 py-2.5">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange">
+            <Icon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 leading-snug">{text}</span>
+        </li>
+      ))}
     </ul>
   );
 }

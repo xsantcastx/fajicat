@@ -1,16 +1,26 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
 
+/** Hover lift for tappable cards; reuse on any card-shaped link. */
+export const INTERACTIVE_CARD =
+  "transition hover:border-ink/15 hover:shadow-card motion-safe:hover:-translate-y-0.5 motion-safe:active:translate-y-0 motion-safe:active:scale-[0.99]";
+
 export function Card({
   className,
   padded = true,
+  interactive = false,
   ...props
-}: ComponentProps<"div"> & { padded?: boolean }) {
+}: ComponentProps<"div"> & {
+  padded?: boolean;
+  /** Lifts on hover. Only for cards that are (or wrap) a link or button. */
+  interactive?: boolean;
+}) {
   return (
     <div
       className={cn(
         "rounded-2xl border border-ink/10 bg-white shadow-sm",
         padded && "p-4 sm:p-6",
+        interactive && INTERACTIVE_CARD,
         className,
       )}
       {...props}

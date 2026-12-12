@@ -13,6 +13,8 @@ import {
   syncNowAction,
 } from "./actions";
 
+export const metadata = { title: "Galería" };
+
 export const dynamic = "force-dynamic";
 
 const TABS = [
@@ -195,7 +197,7 @@ export default async function AdminGaleriaPage({
             aria-current={tab === t.key ? "page" : undefined}
             className={cn(
               "flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-semibold transition",
-              tab === t.key ? "bg-brand-orange text-white" : "text-ink/65 hover:text-ink",
+              tab === t.key ? "bg-brand-orange text-white" : "text-ink/65 hover:text-ink active:bg-ink/5",
             )}
           >
             {t.label}
@@ -227,7 +229,10 @@ export default async function AdminGaleriaPage({
       ) : (
         <ul className="mt-5 grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {media.map((m) => (
-            <li key={m.id} className="flex flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white">
+            <li
+              key={m.id}
+              className="flex animate-fade-up flex-col overflow-hidden rounded-2xl border border-ink/10 bg-white"
+            >
               <div className="relative aspect-[4/5] bg-ink/5">
                 {m.media_type === "video" ? (
                   <video

@@ -43,6 +43,8 @@ Defined once in [`src/app/globals.css`](../src/app/globals.css):
   floating panels) in addition to Tailwind's scale.
 - **`pb-safe`** — bottom padding that clears the iPhone home indicator; use
   on anything `fixed bottom-0`.
+- **Motion** — durations, easings and entrance utilities (`animate-fade-up`,
+  `animate-pop-in`, …): see §17.
 - Base layer: brand-orange `:focus-visible` ring, `touch-action:
   manipulation` on controls (no double-tap delay), reduced-motion support.
 
@@ -533,3 +535,98 @@ Print rules (desktop fallback): chrome is `print:hidden`, admin `main` is
 5. Empty state — §11.
 6. Actions (Edit/Delete) use `SubmitButton` inside `<form action={…}>`.
 7. Verify at 375px, `sm`, `md`, and print if the page has an invoice link.
+
+---
+
+## 17. Motion
+
+Fajicat is a calm, warm pet-care shop. Motion is soft and short, and every
+animation shows a state change, a relationship, or feedback to an action.
+Nothing moves just for decoration: no parallax, no idle pulsing, no infinite
+loops except spinners and skeletons.
+
+### Tokens (CSS)
+
+Defined in [`src/app/globals.css`](../src/app/globals.css):
+
+| Token / utility | Value | Use for |
+| --- | --- | --- |
+| bare `transition` | 180ms, soft ease-out | Hover, focus, press, colour and shadow changes |
+| `ease-soft` | `cubic-bezier(0.22, 1, 0.36, 1)` | Entrances |
+| `ease-pop` | `cubic-bezier(0.34, 1.4, 0.64, 1)` | Small confirmations (badge, check) |
+| `animate-fade-in` | 240ms | Overlays, backdrops, swapped content |
+| `animate-fade-up` | 420ms, rises 12px | First-paint entrances (titles, cards, alerts) |
+| `animate-pop-in` | 320ms, slight overshoot | Cart badge, success check, count changes |
+| `animate-sheet-up` | 360ms, rises 24px | Bottom sheets, banners |
+| `animate-grow-x` / `animate-grow-y` | 620ms | Chart bars growing in once (pair with `origin-left` / `origin-bottom`) |
+
+Stagger first-paint entrances with arbitrary delays (`[animation-delay:80ms]`),
+finishing the whole group within about 400ms.
+
+### Motion for React
+
+The `motion` package is set up once in
+[`src/components/motion/`](../src/components/motion/) and wraps the app in
+`MotionProvider` (`LazyMotion strict`, features loaded after hydration,
+`reducedMotion="user"`).
+
+- Client components: `import * as m from "motion/react-m"`, plus
+  `AnimatePresence` / hooks from `"motion/react"`. Never the `motion.`
+  component (strict mode throws) and never `framer-motion`.
+- Server components: use the helpers, not Motion directly.
+
+| Helper | Use for |
+| --- | --- |
+| `Reveal` | A block that fades up once when scrolled into view |
+| `RevealGroup` + `RevealItem` | Grids and lists that reveal with a short stagger |
+| `Collapse` | Height to/from auto: menus, answers, inline notices |
+| `SPRING_SNAPPY` | Small toggles, chips, badges |
+| `SPRING_SOFT` | Sheets, drawers, panels (no overshoot) |
+| `FADE`, `REVEAL`, `EASE_SOFT` | Fades and scroll reveals |
+
+Loaded features are `domAnimation` only: `animate`, variants, `exit`,
+`whileInView`, hover/tap/focus. `layout`, `layoutId` and `drag` are not
+loaded; adding them means switching the feature bundle in
+`components/motion/features.ts` (bigger download on phones).
+
+### Which tool
+
+| Effect | Use |
+| --- | --- |
+| Hover, focus, press, colour/shadow | CSS `transition` |
+| Entrance on first paint (hero, page title, first card) | CSS `animate-*` classes. Never hide it with Motion: it stays invisible until JS loads |
+| Entrance on scroll, below the fold | `Reveal` / `RevealGroup` |
+| Element leaving the DOM (menu, banner, cart line, toast) | `AnimatePresence` + `exit` |
+| Height to/from auto | `Collapse` |
+| Tap feedback with spring, count changes | `m.*` with `whileTap`, or `key` + `animate-pop-in` |
+
+### Rules
+
+- 150 to 300ms for small elements, up to about 500ms for large surfaces.
+- Animate transforms and opacity only (the exception is `Collapse`).
+- No overshoot on checkout, payment, errors or destructive actions.
+- Phones have no hover: every hover effect needs an `active:` state too.
+- Tappable cards use `Card interactive` or `INTERACTIVE_CARD`; buttons
+  already press in.
+- Entrance keyframes only define `from` and fill `backwards`. Don't use
+  `both`/`forwards`: a finished animation that keeps filling traps
+  `position: fixed` children inside its element (a bottom sheet opens off
+  screen) and keeps a stacking context alive.
+- Never animate `Logo` or its link wrapper (no `animate-*`, no `Reveal`).
+  The logo blends into the page with `mix-blend-multiply`; an animated
+  wrapper isolates it and the JPEG's white box shows.
+- Reduced motion is handled globally (CSS durations zeroed, Motion drops
+  movement and keeps fades). Put `motion-safe:` on hover/press transforms.
+  Motion's setting only covers transforms, so anything that animates `height`
+  must read `useReducedMotion()` and snap instead (`Collapse` and the cart's
+  row removal do).
+
+## 18. Scroll story (`/como-funciona`)
+
+A picture stays pinned while step cards scroll past it, and it cross-fades to each step's picture. `FajaStory` (`src/components/storefront/FajaStory.tsx`) owns the sticky stage, the cards and the scroll position; the page chooses the pictures.
+
+- **Real photos first.** The page shows customer photos from the gallery, one per step (`CUSTOMER_PHOTOS` in the page, each with an optional `focus` point for cropping), labelled as real. If `public/como-funciona/` holds `paso-1` … `paso-7` (webp, jpg or png, square, subject centred), those replace them and the stage is labelled as illustrative. The check runs at build time, so the page is pinned static and new pictures need a deploy.
+- **No 3D.** A three.js cat was tried here and removed (December 2026): built from shapes it looked wrong, and a free low-poly model still looked worse than real photos. Do not build animals from primitives; if 3D returns, start from an artist-made `.glb` and ask before adding the dependency.
+- **Text is HTML.** Every step is real, server-rendered copy beside the stage; the pictures are decorative (`alt=""`), since the cards say what they show.
+- **Cross-fade.** Pictures are stacked; each fades in over the one before, which stays solid underneath. Only pictures up to the step after the furthest one reached are mounted. With reduced motion they swap without a fade.
+- **Mobile first.** The stage is `sticky` under the header at about 42svh with an opaque background; cards scroll under it. Two columns and a square stage from `md:`.

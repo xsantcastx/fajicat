@@ -48,10 +48,10 @@ export function SubmitButton({
       className={buttonClasses({ variant, size, block, className })}
     >
       {pending ? (
-        <>
+        <span className="inline-flex animate-fade-in items-center gap-2">
           <Spinner />
           {pendingText}
-        </>
+        </span>
       ) : (
         children
       )}

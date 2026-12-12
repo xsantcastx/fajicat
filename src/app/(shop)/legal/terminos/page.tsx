@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Términos y condiciones | Fajicat",
+  description:
+    "Términos y condiciones de compra en Fajicat: precios en COP, pagos, envíos a toda Colombia, cambios de talla y garantía de las fajas postquirúrgicas.",
   alternates: { canonical: "/legal/terminos" },
 };
 

@@ -7,6 +7,8 @@ import { InvoicePreview } from "@/components/admin/InvoicePreview";
 import { ButtonAnchor, PageHeader } from "@/components/ui";
 import { INVOICE_ISSUER, formatCOP, loadInvoice } from "@/lib/invoice";
 
+export const metadata = { title: "Factura" };
+
 export const dynamic = "force-dynamic";
 
 // Scoped to .factura-page so it doesn't leak into the admin layout.

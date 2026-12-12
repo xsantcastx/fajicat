@@ -52,18 +52,21 @@ export function SizeBars({
         </p>
       ) : (
         <ul className="mt-5 space-y-3">
-          {rows.map((r) => {
+          {rows.map((r, i) => {
             const pct = max > 0 ? (r.qty / max) * 100 : 0;
             return (
               <li key={r.size} className="flex items-center gap-3">
                 <span className="w-8 text-sm font-bold text-ink">{r.size}</span>
                 <div className="relative h-6 flex-1 overflow-hidden rounded-full bg-cream">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-brand-orange to-brand-orange-dark"
-                    style={{ width: `${Math.max(pct, r.qty > 0 ? 6 : 0)}%` }}
+                    className="origin-left animate-grow-x h-full rounded-full bg-gradient-to-r from-brand-orange to-brand-orange-dark"
+                    style={{
+                      width: `${Math.max(pct, r.qty > 0 ? 6 : 0)}%`,
+                      animationDelay: `${200 + i * 60}ms`,
+                    }}
                   />
                 </div>
-                <span className="w-12 text-right text-sm font-semibold text-ink">
+                <span className="w-12 text-right text-sm font-semibold tabular-nums text-ink">
                   {r.qty}
                 </span>
               </li>

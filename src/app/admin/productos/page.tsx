@@ -10,6 +10,8 @@ import {
   type Tone,
 } from "@/components/ui";
 
+export const metadata = { title: "Productos" };
+
 export const dynamic = "force-dynamic";
 
 type Row = {
@@ -76,14 +78,14 @@ export default async function AdminProductos({
           {sp.error}
         </Alert>
       )}
-      <Card padded={false} className="overflow-hidden">
+      <Card padded={false} className="animate-fade-up overflow-hidden [animation-delay:60ms]">
         {/* Mobile: cards */}
         <ul className="divide-y divide-ink/10 sm:hidden">
           {products.map((p) => (
             <li key={p.id}>
               <Link
                 href={`/admin/productos/${p.id}`}
-                className="flex min-h-16 items-center justify-between gap-3 p-4 hover:bg-cream active:bg-cream"
+                className="group flex min-h-16 items-center justify-between gap-3 p-4 transition-colors hover:bg-cream active:bg-ink/5"
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium text-ink">{p.name}</p>
@@ -91,9 +93,17 @@ export default async function AdminProductos({
                     {formatCOP(Number(p.base_price))}
                   </p>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <ProductStatus status={p.status} />
-                  <StockBadge p={p} />
+                <div className="flex shrink-0 items-center gap-3">
+                  <div className="flex flex-col items-end gap-1">
+                    <ProductStatus status={p.status} />
+                    <StockBadge p={p} />
+                  </div>
+                  <span
+                    className="text-brand-orange transition-transform motion-safe:group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  >
+                    →
+                  </span>
                 </div>
               </Link>
             </li>
@@ -113,7 +123,7 @@ export default async function AdminProductos({
             </thead>
             <tbody className="divide-y divide-ink/10">
               {products.map((p) => (
-                <tr key={p.id} className="hover:bg-cream">
+                <tr key={p.id} className="transition-colors hover:bg-cream">
                   <td className="px-4 py-3">
                     <Link
                       href={`/admin/productos/${p.id}`}

@@ -30,13 +30,13 @@ export function ChannelSplit({
         <>
           <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-cream">
             <div
-              className="bg-brand-green"
-              style={{ width: `${waPct}%` }}
+              className="origin-left animate-grow-x bg-brand-green"
+              style={{ width: `${waPct}%`, animationDelay: "240ms" }}
               title={`WhatsApp: ${whatsapp}`}
             />
             <div
-              className="bg-brand-orange"
-              style={{ width: `${webPct}%` }}
+              className="origin-left animate-grow-x bg-brand-orange"
+              style={{ width: `${webPct}%`, animationDelay: "300ms" }}
               title={`Web: ${web}`}
             />
           </div>
@@ -46,7 +46,7 @@ export function ChannelSplit({
               <p className="mt-1 text-xl font-bold text-brand-green-dark">
                 {whatsapp}
               </p>
-              <p className="text-xs text-ink/60">
+              <p className="text-sm text-ink/60">
                 {waPct.toFixed(0)}% del total
               </p>
             </div>
@@ -55,7 +55,7 @@ export function ChannelSplit({
               <p className="mt-1 text-xl font-bold text-brand-orange-dark">
                 {web}
               </p>
-              <p className="text-xs text-ink/60">
+              <p className="text-sm text-ink/60">
                 {webPct.toFixed(0)}% del total
               </p>
             </div>

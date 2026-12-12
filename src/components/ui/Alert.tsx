@@ -20,7 +20,7 @@ export function Alert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("rounded-xl border px-4 py-3 text-sm", TONES[tone], className)}
+      className={cn("animate-fade-up rounded-xl border px-4 py-3 text-sm", TONES[tone], className)}
     >
       {children}
     </div>

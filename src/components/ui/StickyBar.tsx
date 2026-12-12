@@ -5,7 +5,10 @@ import { cn } from "./cn";
  * Phone-only bottom bar with a label/value on the left and an action on the
  * right. Static, right-aligned row from `sm:` up. Give the page/form
  * `pb-28 sm:pb-0` so the bar never covers content. Marked with
- * data-sticky-bar so floating UI (cookie banner, WhatsApp) moves above it.
+ * data-sticky-bar so the cookie banner moves above it (globals.css). The
+ * WhatsApp button does not move: it is hidden on pages that have this bar
+ * (see storefront/WhatsAppFab), so add a new page there too.
+ * Slides up once on phones when it mounts; no motion from `sm:` up.
  */
 export function StickyBar({
   label,
@@ -25,7 +28,7 @@ export function StickyBar({
     <div
       data-sticky-bar
       className={cn(
-        "fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-4 pt-3 pb-safe shadow-float backdrop-blur",
+        "fixed inset-x-0 bottom-0 z-40 border-t border-ink/10 bg-white/95 px-4 pt-3 pb-safe shadow-float backdrop-blur max-sm:animate-sheet-up",
         desktop === "row"
           ? "sm:static sm:z-auto sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none"
           : "sm:hidden",

@@ -11,13 +11,13 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        "flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-ink/15 bg-white px-4 py-3 transition hover:border-brand-orange/50 has-[:checked]:border-brand-orange has-[:checked]:bg-brand-orange/5",
+        "flex min-h-11 cursor-pointer items-start gap-3 rounded-xl border border-ink/15 bg-white px-4 py-3 transition motion-safe:active:scale-[0.99] hover:border-brand-orange/50 active:bg-brand-orange/5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-orange/30 has-[:checked]:border-brand-orange has-[:checked]:bg-brand-orange/5",
         className,
       )}
     >
       <input
         type="checkbox"
-        className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-brand-orange)]"
+        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer transition motion-safe:active:scale-90 accent-[var(--color-brand-orange)]"
         {...props}
       />
       <span className="min-w-0">
