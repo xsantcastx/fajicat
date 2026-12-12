@@ -10,9 +10,12 @@ import { logout } from "@/app/auth/actions";
 import { cn } from "@/components/ui";
 import { Collapse } from "@/components/motion";
 import { isNavActive } from "./AdminNav";
+import { NAV_SECTIONS } from "./navItems";
 
 const ROW =
   "flex min-h-12 w-full items-center border-b border-ink/5 px-4 text-base transition-colors";
+const ITEM =
+  "flex min-h-12 w-full items-center gap-3 px-4 text-base font-medium transition-colors";
 
 const ICON_SWAP = {
   initial: { opacity: 0, rotate: -60, scale: 0.7 },
@@ -21,7 +24,7 @@ const ICON_SWAP = {
   transition: { duration: 0.14 },
 } as const;
 
-export function MobileNav({ items }: { items: [string, string][] }) {
+export function MobileNav() {
   const pathname = usePathname();
   // Remember which page the menu was opened on: navigating elsewhere closes it
   // without an effect.
@@ -86,33 +89,33 @@ export function MobileNav({ items }: { items: [string, string][] }) {
           className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-ink/10 bg-white pb-safe"
           aria-label="Administración"
         >
-          {items.map(([href, label]) => {
-            const active = isNavActive(pathname, href);
-            return (
-              <Link
-                key={href}
-                href={href}
-                onClick={close}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  ROW,
-                  "gap-3 font-medium",
-                  active
-                    ? "bg-brand-orange/10 text-brand-orange-dark"
-                    : "text-ink/80 active:bg-cream",
-                )}
-              >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "h-2 w-2 shrink-0 rounded-full transition-colors",
-                    active ? "bg-brand-orange" : "bg-transparent",
-                  )}
-                />
-                {label}
-              </Link>
-            );
-          })}
+          {NAV_SECTIONS.map((section, i) => (
+            <div key={section.label ?? i} className="border-b border-ink/5 py-1">
+              {section.label && (
+                <p className="px-4 pb-1 pt-3 text-xs font-semibold text-ink/45">{section.label}</p>
+              )}
+              {section.items.map(({ href, label, icon }) => {
+                const active = isNavActive(pathname, href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={close}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      ITEM,
+                      active
+                        ? "bg-brand-orange/10 text-brand-orange-dark"
+                        : "text-ink/80 active:bg-cream",
+                    )}
+                  >
+                    <span className={active ? "text-brand-orange" : "text-ink/45"}>{icon}</span>
+                    {label}
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
           <Link href="/" onClick={close} className={cn(ROW, "text-ink/60 active:bg-cream")}>
             ← Ver tienda
           </Link>

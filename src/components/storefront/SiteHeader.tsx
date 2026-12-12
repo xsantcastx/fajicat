@@ -1,78 +1,62 @@
 "use client";
 
-import { cn, useHydrated } from "@/components/ui";
-
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { cn, useHydrated } from "@/components/ui";
 import { Logo } from "@/components/brand/Logo";
 import { useCart, cartCount } from "@/lib/cart";
-import { CartIcon, CloseIcon, MenuIcon } from "@/components/brand/icons";
+import { CartIcon, CloseIcon, MenuIcon, UserIcon } from "@/components/brand/icons";
 import { Collapse } from "@/components/motion";
 
-const DESKTOP_NAV: [string, string][] = [
+/** What a shopper browses; account and cart sit apart on the right. */
+const MAIN_NAV: [string, string][] = [
   ["/productos", "Productos"],
   ["/como-funciona", "Cómo funciona"],
   ["/galeria", "Galería"],
   ["/nosotros", "Nosotros"],
-  ["/cuenta", "Cuenta"],
+  ["/veterinarias", "Veterinarias"],
 ];
 
-const MOBILE_NAV: [string, string][] = [
-  ["/productos", "Productos"],
-  ["/como-funciona", "Cómo funciona"],
-  ["/galeria", "Galería"],
-  ["/nosotros", "Nosotros"],
-  ["/veterinarias", "Para veterinarias"],
-  ["/cuenta", "Cuenta"],
+const HELP_NAV: [string, string][] = [
   ["/faq", "Preguntas frecuentes"],
   ["/contacto", "Contacto"],
 ];
 
 const MENU_ID = "mobile-nav";
 
-const isActive = (pathname: string, href: string) =>
-  pathname === href || pathname.startsWith(`${href}/`);
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
-// Underline grows from the left on hover; stays drawn on the current page.
-const DESKTOP_LINK = cn(
-  "relative py-2 text-ink/80 transition-colors hover:text-brand-orange",
-  "after:absolute after:inset-x-0 after:bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:rounded-full after:bg-brand-orange after:transition-transform after:duration-200 after:ease-soft",
-  "hover:after:scale-x-100 aria-[current=page]:text-ink aria-[current=page]:after:scale-x-100",
-);
-
-function CountBadge({ count, className }: { count: number; className: string }) {
+function CartBadge({ count, className }: { count: number; className?: string }) {
   if (count <= 0) return null;
   return (
     // key: a new element per count, so the pop replays on every change
     <span
       key={count}
-      aria-hidden="true"
       className={cn(
-        "absolute min-w-5 animate-pop-in rounded-full bg-brand-orange px-1.5 text-center text-[0.65rem] font-bold leading-5 text-white",
+        "flex h-5 min-w-5 animate-pop-in items-center justify-center rounded-full bg-brand-orange px-1 text-[0.7rem] font-bold leading-none text-white",
         className,
       )}
     >
-      {count}
+      {count > 9 ? "9+" : count}
     </span>
   );
 }
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const items = useCart((s) => s.items);
   const mounted = useHydrated();
-  const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const count = mounted ? cartCount(items) : 0;
+  // Remember which page the menu was opened on: navigating closes it.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const menuOpen = openedAt === pathname;
+  const close = () => setOpenedAt(null);
   const [scrolled, setScrolled] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const count = mounted ? cartCount(items) : 0;
-
-  // Close the phone menu whenever the route changes (adjust state during render).
-  const [lastPath, setLastPath] = useState(pathname);
-  if (pathname !== lastPath) {
-    setLastPath(pathname);
-    setMenuOpen(false);
-  }
+  const cartLabel = `Carrito${count > 0 ? `, ${count} ${count === 1 ? "producto" : "productos"}` : ""}`;
 
   // Announce cart changes politely, but not the count restored on page load.
   const [seenCount, setSeenCount] = useState<number | null>(null);
@@ -93,7 +77,7 @@ export function SiteHeader() {
     if (!menuOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      setMenuOpen(false);
+      setOpenedAt(null);
       toggleRef.current?.focus();
     };
     window.addEventListener("keydown", onKey);
@@ -108,8 +92,6 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const cartLabel = `Carrito${count > 0 ? ` (${count})` : ""}`;
-
   return (
     <header
       className={cn(
@@ -117,57 +99,66 @@ export function SiteHeader() {
         scrolled || menuOpen ? "border-ink/10 shadow-card" : "border-ink/5",
       )}
     >
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-3">
-        <Link href="/" aria-label="Inicio" onClick={() => setMenuOpen(false)}>
-          <Logo />
+      <div className="mx-auto flex max-w-6xl items-center gap-6 px-5 py-2.5 sm:px-6">
+        <Link href="/" aria-label="Fajicat, inicio" onClick={close} className="shrink-0">
+          <Logo showTagline={false} className="h-12 sm:h-14" />
         </Link>
 
-        {/* Desktop nav */}
-        <nav aria-label="Principal" className="hidden items-center gap-4 whitespace-nowrap text-sm font-medium sm:flex md:gap-6">
-          {DESKTOP_NAV.map(([href, label]) => (
-            <Link
-              key={href}
-              href={href}
-              aria-current={isActive(pathname, href) ? "page" : undefined}
-              className={DESKTOP_LINK}
-            >
-              {label}
-            </Link>
-          ))}
-          <Link
-            href="/carrito"
-            aria-label={cartLabel}
-            aria-current={isActive(pathname, "/carrito") ? "page" : undefined}
-            className={DESKTOP_LINK}
-          >
-            Carrito
-            <CountBadge count={count} className="-right-5 -top-1.5" />
-          </Link>
+        {/* Desktop: browse links */}
+        <nav className="hidden flex-1 items-center gap-1 whitespace-nowrap md:flex" aria-label="Principal">
+          {MAIN_NAV.map(([href, label]) => {
+            const active = isActive(pathname, href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative flex h-10 items-center rounded-full px-3.5 text-[0.95rem] font-medium transition-colors",
+                  active ? "text-ink" : "text-ink/65 hover:bg-ink/5 hover:text-ink",
+                )}
+              >
+                {label}
+                {active && (
+                  <span className="absolute inset-x-3.5 -bottom-[18px] h-0.5 rounded-full bg-brand-orange" />
+                )}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Mobile: cart shortcut + hamburger */}
-        <div className="flex items-center gap-2 sm:hidden">
+        {/* Right: account + cart (cart always visible, every size) */}
+        <div className="ml-auto flex items-center gap-2">
+          <Link
+            href="/cuenta"
+            aria-label="Mi cuenta"
+            aria-current={isActive(pathname, "/cuenta") ? "page" : undefined}
+            className="hidden h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink md:flex"
+          >
+            <UserIcon className="h-5 w-5" />
+            <span className="hidden lg:inline">Cuenta</span>
+          </Link>
           <Link
             href="/carrito"
             aria-label={cartLabel}
             aria-current={isActive(pathname, "/carrito") ? "page" : undefined}
-            className="relative flex h-11 items-center gap-1.5 rounded-full border border-ink/15 bg-white/60 px-3.5 text-sm font-medium text-ink/80 transition active:bg-cream motion-safe:active:scale-[0.97] aria-[current=page]:border-brand-orange/40 aria-[current=page]:text-ink"
-            onClick={() => setMenuOpen(false)}
+            onClick={close}
+            className="flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-white shadow-sm transition hover:bg-ink/85 motion-safe:active:scale-[0.97]"
           >
             <CartIcon className="h-5 w-5" />
-            Carrito
-            <CountBadge count={count} className="-right-1.5 -top-1.5" />
+            <span className="hidden sm:inline">Carrito</span>
+            <CartBadge count={count} />
           </Link>
           <button
             ref={toggleRef}
             type="button"
-            onClick={() => setMenuOpen((o) => !o)}
+            onClick={() => setOpenedAt(menuOpen ? null : pathname)}
             aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? MENU_ID : undefined}
             className={cn(
-              "relative flex h-11 w-11 items-center justify-center rounded-full border text-ink/70 transition active:bg-cream motion-safe:active:scale-95",
-              menuOpen ? "border-brand-orange/40 bg-white text-ink" : "border-ink/15 bg-white/60",
+              "relative flex h-10 w-10 items-center justify-center rounded-full border text-ink/70 transition active:bg-ink/5 motion-safe:active:scale-95 md:hidden",
+              menuOpen ? "border-brand-orange/40 bg-white text-ink" : "border-ink/15",
             )}
           >
             {/* Both icons stay mounted and cross-fade with a quarter turn. */}
@@ -187,34 +178,57 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Mobile dropdown menu */}
-      <Collapse open={menuOpen} className="sm:hidden">
-        <nav id={MENU_ID} aria-label="Menú" className="border-t border-ink/10 bg-white">
-          {MOBILE_NAV.map(([href, label], i) => {
-            const active = isActive(pathname, href);
-            return (
+      {/* Phone / tablet menu */}
+      <Collapse open={menuOpen} className="md:hidden">
+        <nav
+          id={MENU_ID}
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-ink/10 bg-white pb-safe"
+          aria-label="Menú"
+        >
+          <div className="py-1">
+            {MAIN_NAV.map(([href, label]) => {
+              const active = isActive(pathname, href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={close}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex min-h-12 items-center px-5 text-base font-medium transition-colors",
+                    active
+                      ? "bg-brand-orange/10 text-brand-orange-dark"
+                      : "text-ink/85 active:bg-cream",
+                  )}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </div>
+          <div className="border-t border-ink/5 py-1">
+            <Link
+              href="/cuenta"
+              onClick={close}
+              aria-current={isActive(pathname, "/cuenta") ? "page" : undefined}
+              className="flex min-h-12 items-center gap-3 px-5 text-base font-medium text-ink/85 transition-colors active:bg-cream"
+            >
+              <UserIcon className="h-5 w-5 text-ink/45" />
+              Mi cuenta
+            </Link>
+          </div>
+          <div className="border-t border-ink/5 py-1">
+            {HELP_NAV.map(([href, label]) => (
               <Link
                 key={href}
                 href={href}
-                aria-current={active ? "page" : undefined}
-                onClick={() => setMenuOpen(false)}
-                style={{ animationDelay: `${i * 25}ms` }}
-                className={cn(
-                  "flex min-h-12 animate-fade-in items-center gap-3 border-b border-ink/5 px-5 text-base font-medium transition-colors active:bg-cream",
-                  active ? "text-brand-orange-dark" : "text-ink/80 hover:bg-cream",
-                )}
+                onClick={close}
+                className="flex min-h-12 items-center px-5 text-base text-ink/60 transition-colors active:bg-cream"
               >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "h-5 w-1 rounded-full transition-colors",
-                    active ? "bg-brand-orange" : "bg-transparent",
-                  )}
-                />
                 {label}
               </Link>
-            );
-          })}
+            ))}
+          </div>
         </nav>
       </Collapse>
 

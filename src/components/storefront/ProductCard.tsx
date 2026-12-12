@@ -18,7 +18,8 @@ export function ProductCard({ product }: { product: Product }) {
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/50 focus-visible:ring-offset-2",
       )}
     >
-      <div className="relative aspect-square overflow-hidden bg-cream">
+      {/* 4:5 keeps most of the portrait product photos (and any text on them) in frame. */}
+      <div className="relative aspect-[4/5] overflow-hidden bg-cream">
         <div className="h-full w-full transition duration-500 ease-soft motion-safe:group-hover:scale-[1.04]">
           <ProductThumb product={product} />
         </div>

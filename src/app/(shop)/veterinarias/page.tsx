@@ -4,6 +4,7 @@ import { breadcrumbLd } from "@/lib/seo";
 import { WholesaleForm } from "@/components/storefront/WholesaleForm";
 import { Card } from "@/components/ui";
 import { Reveal } from "@/components/motion";
+import { PageIntro } from "@/components/storefront/PageIntro";
 
 export const metadata: Metadata = {
   title: "Fajas postquirúrgicas para veterinarias | Precios por volumen | Fajicat",
@@ -33,23 +34,22 @@ const POINTS = [
 
 export default function VeterinariasPage() {
   return (
-    <section className="mx-auto max-w-3xl px-5 py-8 sm:py-12">
+    <>
       <JsonLd data={breadcrumbLd([{ name: "Veterinarias", path: "/veterinarias" }])} />
-      <p className="animate-fade-up text-sm font-semibold uppercase tracking-wide text-brand-orange">Para veterinarias</p>
-      <h1 className="mt-1 animate-fade-up text-2xl font-bold text-ink sm:text-4xl [animation-delay:60ms]">
-        La alternativa al cono, para todos tus pacientes
-      </h1>
-      <p className="mt-3 animate-fade-up text-ink/70 [animation-delay:120ms] sm:text-lg">
-        Fajas postquirúrgicas para gatos y perros que tus clientes agradecen. Compra para tu
-        clínica con precios por volumen y recibe cada pedido con su cuenta de cobro.
-      </p>
+      <PageIntro
+        eyebrow="Para veterinarias"
+        title="La alternativa al cono para"
+        accent="tus pacientes"
+        description="Fajas postquirúrgicas para gatos y perros que tus clientes agradecen. Compra para tu clínica con precios por volumen y recibe cada pedido con su cuenta de cobro."
+      />
 
-      <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-6 sm:pb-24">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {POINTS.map((p, i) => (
           <li
             key={p.title}
             className="animate-fade-up rounded-2xl border border-ink/10 bg-white p-4"
-            style={{ animationDelay: `${180 + i * 60}ms` }}
+            style={{ animationDelay: `${i * 60}ms` }}
           >
             <p className="font-bold text-ink">{p.title}</p>
             <p className="mt-1 text-sm text-ink/70">{p.body}</p>
@@ -67,6 +67,7 @@ export default function VeterinariasPage() {
         <WholesaleForm />
       </Card>
       </Reveal>
-    </section>
+      </section>
+    </>
   );
 }

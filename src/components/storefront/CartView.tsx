@@ -27,8 +27,11 @@ import {
 } from "@/components/ui";
 import { Collapse, EASE_SOFT } from "@/components/motion";
 import { TrustBlock } from "./TrustBlock";
+import { PageIntro } from "./PageIntro";
+import { ProductCard } from "./ProductCard";
 import { PopOnChange } from "./cart/PopOnChange";
-import { CartIcon, CloseIcon } from "@/components/brand/icons";
+import type { Product } from "@/lib/types";
+import { CloseIcon } from "@/components/brand/icons";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
@@ -49,7 +52,14 @@ const ROW_EXIT_REDUCED = {
 
 type Undo = { items: CartItem[]; message: string };
 
-export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
+export function CartView({
+  onlineEnabled,
+  suggestions = [],
+}: {
+  onlineEnabled: boolean;
+  /** Shown when the cart is empty, so the shopper can start again here. */
+  suggestions?: Product[];
+}) {
   const items = useCart((s) => s.items);
   const add = useCart((s) => s.add);
   const setQty = useCart((s) => s.setQty);
@@ -125,22 +135,34 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
 
   const empty = items.length === 0;
 
+  // The section and the undo notice keep their place in both states, so the
+  // notice stays mounted (and announced) when the last item is removed.
   return (
-    <section
-      className={cn(
-        "mx-auto max-w-3xl px-5",
-        empty ? "py-16 text-center sm:py-20" : "py-8 sm:py-12",
+    <>
+      {empty && (
+        <PageIntro
+          eyebrow="Carrito"
+          title="Tu carrito está vacío"
+          description="Elige la faja para la recuperación de tu mascota. Tallas XS a XL, envío a toda Colombia."
+        />
       )}
-    >
-      <h1 className={cn("text-2xl font-bold text-ink", empty ? "animate-fade-up" : "sm:text-3xl")}>
-        {empty ? "Tu carrito está vacío" : "Tu carrito"}
-      </h1>
+      <section
+        className={cn(
+          "mx-auto max-w-3xl px-5",
+          empty ? "pb-16 sm:px-6 sm:pb-24" : "py-8 sm:py-12",
+        )}
+      >
+      {!empty && <h1 className="text-2xl font-bold text-ink sm:text-3xl">Tu carrito</h1>}
 
-      {/* Stays mounted in both states so the undo offer is always announced. */}
       <div aria-live="polite" className="text-left">
         <Collapse open={undo !== null}>
           {shownUndo && (
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white py-2 pl-4 pr-2 shadow-card">
+            <div
+              className={cn(
+                "flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white py-2 pl-4 pr-2 shadow-card",
+                empty ? "mb-6" : "mt-4",
+              )}
+            >
               <p className="min-w-0 text-sm text-ink/70">{shownUndo.message}</p>
               <Button variant="secondary" size="sm" onClick={restore} className="shrink-0">
                 Deshacer
@@ -153,6 +175,7 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
       {empty ? (
         <EmptyCart
           parked={liveParked(parkedState, now)}
+          suggestions={suggestions}
           onRestore={restoreParked}
           onDismiss={dropParked}
         />
@@ -165,23 +188,26 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
           onClear={clearAll}
         />
       )}
-    </section>
+      </section>
+    </>
   );
 }
 
 function EmptyCart({
   parked,
+  suggestions,
   onRestore,
   onDismiss,
 }: {
   parked: CartItem[] | null;
+  suggestions: Product[];
   onRestore: () => void;
   onDismiss: () => void;
 }) {
   if (parked) {
     const units = cartCount(parked);
     return (
-      <div className="mx-auto mt-6 max-w-md animate-fade-up rounded-2xl border border-brand-orange/25 bg-brand-orange/5 p-4 text-left [animation-delay:60ms]">
+      <div className="mx-auto max-w-md animate-fade-up rounded-2xl border border-brand-orange/25 bg-brand-orange/5 p-4 text-left [animation-delay:60ms]">
         <p className="font-semibold text-ink">Tienes un pedido con el pago pendiente</p>
         <p className="mt-1 text-sm text-ink/70">
           Guardamos lo que ibas a comprar ({units} {units === 1 ? "unidad" : "unidades"}).
@@ -197,16 +223,18 @@ function EmptyCart({
       </div>
     );
   }
-  return (
-    <div className="animate-fade-up [animation-delay:60ms]">
-      <div
-        aria-hidden="true"
-        className="mx-auto mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange"
-      >
-        <CartIcon className="h-8 w-8" />
+  if (suggestions.length > 0) {
+    return (
+      <div className="grid animate-fade-up grid-cols-2 gap-3 [animation-delay:60ms] sm:gap-6">
+        {suggestions.slice(0, 4).map((p) => (
+          <ProductCard key={p.id} product={p} />
+        ))}
       </div>
-      <p className="mt-4 text-ink/60">Agrega una faja para tu mascota.</p>
-      <ButtonLink href="/productos" size="lg" className="mt-6">
+    );
+  }
+  return (
+    <div className="animate-fade-up text-center [animation-delay:60ms]">
+      <ButtonLink href="/productos" size="lg">
         Ver productos
       </ButtonLink>
     </div>

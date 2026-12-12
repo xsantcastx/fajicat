@@ -218,6 +218,16 @@ export function CartIcon(p: IconProps) {
   );
 }
 
+/** Account: head + shoulders. */
+export function UserIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <circle cx="12" cy="8.5" r="3.5" />
+      <path d="M5 20a7 7 0 0 1 14 0" />
+    </Svg>
+  );
+}
+
 export function BoxIcon(p: IconProps) {
   return (
     <Svg {...p}>

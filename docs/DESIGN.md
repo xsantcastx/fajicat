@@ -613,8 +613,6 @@ loaded; adding them means switching the feature bundle in
   `position: fixed` children inside its element (a bottom sheet opens off
   screen) and keeps a stacking context alive.
 - Never animate `Logo` or its link wrapper (no `animate-*`, no `Reveal`).
-  The logo blends into the page with `mix-blend-multiply`; an animated
-  wrapper isolates it and the JPEG's white box shows.
 - Reduced motion is handled globally (CSS durations zeroed, Motion drops
   movement and keeps fades). Put `motion-safe:` on hover/press transforms.
   Motion's setting only covers transforms, so anything that animates `height`

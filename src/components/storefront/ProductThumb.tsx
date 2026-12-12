@@ -17,11 +17,11 @@ export function ProductThumb({ product }: { product: Product }) {
   return (
     <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-blue/10 to-brand-green/10 p-6">
       <Image
-        src="/logo.jpg"
+        src="/brand/fajicat-logo.png"
         alt={product.name}
-        width={470}
-        height={215}
-        className="h-auto w-4/5 mix-blend-multiply opacity-95"
+        width={1620}
+        height={630}
+        className="h-auto w-4/5"
       />
     </div>
   );

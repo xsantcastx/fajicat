@@ -14,13 +14,13 @@ export function ProductGallery({ product }: { product: Product }) {
 
   if (images.length === 0) {
     return (
-      <div className="flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-ink/10 bg-gradient-to-br from-brand-blue/10 to-brand-green/10 p-6">
+      <div className="flex aspect-[4/5] items-center justify-center overflow-hidden rounded-3xl border border-ink/10 bg-gradient-to-br from-brand-blue/10 to-brand-green/10 p-6">
         <Image
-          src="/logo.jpg"
+          src="/brand/fajicat-logo.png"
           alt={product.name}
-          width={470}
-          height={215}
-          className="h-auto w-4/5 mix-blend-multiply opacity-95"
+          width={1620}
+          height={630}
+          className="h-auto w-4/5"
         />
       </div>
     );
@@ -31,7 +31,7 @@ export function ProductGallery({ product }: { product: Product }) {
 
   return (
     <div className="min-w-0">
-      <div className="relative aspect-square overflow-hidden rounded-3xl border border-ink/10 bg-cream">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-ink/10 bg-cream">
         {/* Overlapping crossfade: the outgoing photo fades while the next one
             fades in on top. initial={false} keeps the first (LCP) image visible
             on first paint. */}
@@ -77,7 +77,7 @@ export function ProductGallery({ product }: { product: Product }) {
                 aria-label={`Ver imagen ${i + 1} de ${images.length}`}
                 aria-current={selected ? "true" : undefined}
                 className={cn(
-                  "relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border transition motion-safe:active:scale-95",
+                  "relative h-20 w-16 shrink-0 overflow-hidden rounded-xl border transition motion-safe:active:scale-95",
                   selected
                     ? "border-transparent ring-2 ring-brand-orange ring-offset-2"
                     : "border-ink/10 opacity-70 hover:opacity-100 hover:border-ink/30",

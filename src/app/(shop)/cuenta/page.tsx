@@ -66,10 +66,10 @@ export default async function CuentaPage({
       <div className="flex animate-fade-up flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">Mi cuenta</h1>
-          <p className="mt-1 break-words text-ink/60">
-            {profile?.full_name || user.email}
-          </p>
-          <p className="break-all text-sm text-ink/55">{user.email}</p>
+          {profile?.full_name && (
+            <p className="mt-1 break-words text-ink/60">{profile.full_name}</p>
+          )}
+          <p className="mt-1 break-all text-sm text-ink/55">{user.email}</p>
         </div>
         <div className="flex flex-col gap-2 sm:items-end [&>form]:w-full sm:[&>form]:w-auto">
           {profile?.role === "admin" && (
