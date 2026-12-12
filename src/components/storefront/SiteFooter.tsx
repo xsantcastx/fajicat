@@ -12,6 +12,7 @@ const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
 const SHOP = [
   ["/productos", "Productos"],
+  ["/como-funciona", "Cómo funciona"],
   ["/galeria", "Galería"],
   ["/nosotros", "Nosotros"],
   ["/veterinarias", "Para veterinarias"],
@@ -51,19 +52,19 @@ export function SiteFooter() {
         </FooterCol>
 
         <FooterCol title="Contacto" wide>
-          <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2.5 transition hover:text-brand-orange">
+          <a href={`https://wa.me/${WHATSAPP}`} target="_blank" rel="noopener noreferrer" className="-mx-2 inline-flex min-h-10 items-center gap-2.5 rounded-lg px-2 transition hover:text-brand-orange active:bg-ink/5 active:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40">
             <WhatsAppIcon className="h-4 w-4 text-[#1faa53]" />
             314 560 2688
           </a>
-          <a href="mailto:mariana.rtp@gmail.com" className="inline-flex min-h-10 items-center gap-2.5 break-all transition hover:text-brand-orange">
+          <a href="mailto:mariana.rtp@gmail.com" className="-mx-2 inline-flex min-h-10 items-center gap-2.5 rounded-lg px-2 transition hover:text-brand-orange active:bg-ink/5 active:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 break-all">
             <MailIcon className="h-4 w-4 shrink-0 text-brand-orange" />
             mariana.rtp@gmail.com
           </a>
-          <a href="https://instagram.com/faji_cat" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2.5 transition hover:text-brand-orange">
+          <a href="https://instagram.com/faji_cat" target="_blank" rel="noopener noreferrer" className="-mx-2 inline-flex min-h-10 items-center gap-2.5 rounded-lg px-2 transition hover:text-brand-orange active:bg-ink/5 active:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40">
             <InstagramIcon className="h-4 w-4 text-brand-orange" />
             @faji_cat
           </a>
-          <span className="inline-flex min-h-10 items-center gap-2.5">
+          <span className="-mx-2 inline-flex min-h-10 items-center gap-2.5 px-2">
             <PinIcon className="h-4 w-4 text-brand-orange" />
             Medellín, Colombia
           </span>
@@ -89,7 +90,7 @@ function FooterCol({ title, children, wide = false }: { title: string; children:
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <Link href={href} className="inline-flex min-h-10 items-center transition hover:text-brand-orange">
+    <Link href={href} className="-mx-2 inline-flex min-h-10 items-center rounded-lg px-2 transition hover:text-brand-orange active:bg-ink/5 active:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40">
       {children}
     </Link>
   );

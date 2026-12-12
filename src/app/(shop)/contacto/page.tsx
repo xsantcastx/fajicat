@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, InstagramIcon, MailIcon, WhatsAppIcon } from "@/components/brand/icons";
 import { PageIntro } from "@/components/storefront/PageIntro";
+import { INTERACTIVE_CARD, cn } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Contacto | Fajicat Medellín, Colombia",
@@ -12,6 +13,8 @@ export const metadata: Metadata = {
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
+const CARD =
+  "group flex min-h-16 items-center gap-4 rounded-2xl border px-5 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-2";
 const QUICK: [string, string, string][] = [
   ["/faq", "Preguntas frecuentes", "Tallas, cuidados, pagos"],
   ["/legal/envios-devoluciones", "Envíos y cambios", "Tiempos de entrega y cambio de talla"],
@@ -37,24 +40,53 @@ export default function ContactoPage() {
           href={wa}
           target="_blank"
           rel="noopener noreferrer"
-          className="block rounded-2xl bg-brand-green px-5 py-4 text-center font-semibold text-white shadow-sm transition hover:bg-brand-green-dark active:bg-brand-green-dark"
+          className={cn(
+            CARD,
+            INTERACTIVE_CARD,
+            "animate-fade-up border-transparent bg-brand-green text-white shadow-sm [animation-delay:120ms] hover:bg-brand-green-dark active:bg-brand-green-dark",
+          )}
         >
-          <span className="inline-flex items-center justify-center gap-2"><WhatsAppIcon className="h-5 w-5" />Escríbenos por WhatsApp</span>
-          <span className="mt-0.5 block text-sm font-normal text-white/85">314 560 2688</span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/20">
+            <WhatsAppIcon className="h-6 w-6" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold">Escríbenos por WhatsApp</span>
+            <span className="block text-sm text-white/85">314 560 2688 · Respuesta personal</span>
+          </span>
         </a>
         <a
           href="mailto:mariana.rtp@gmail.com"
-          className="block break-words rounded-2xl border border-ink/10 bg-white px-5 py-4 font-medium text-ink transition hover:border-brand-orange"
+          className={cn(
+            CARD,
+            INTERACTIVE_CARD,
+            "animate-fade-up border-ink/10 bg-white text-ink [animation-delay:180ms] hover:border-brand-orange active:border-brand-orange",
+          )}
         >
-          <span className="inline-flex items-center gap-3"><MailIcon className="h-5 w-5 shrink-0 text-brand-orange" />mariana.rtp@gmail.com</span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange">
+            <MailIcon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold">Correo</span>
+            <span className="block break-words text-sm text-ink/65">mariana.rtp@gmail.com</span>
+          </span>
         </a>
         <a
           href="https://instagram.com/faji_cat"
           target="_blank"
           rel="noopener noreferrer"
-          className="block break-words rounded-2xl border border-ink/10 bg-white px-5 py-4 font-medium text-ink transition hover:border-brand-orange"
+          className={cn(
+            CARD,
+            INTERACTIVE_CARD,
+            "animate-fade-up border-ink/10 bg-white text-ink [animation-delay:240ms] hover:border-brand-orange active:border-brand-orange",
+          )}
         >
-          <span className="inline-flex items-center gap-3"><InstagramIcon className="h-5 w-5 shrink-0 text-brand-orange" />@faji_cat en Instagram</span>
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange">
+            <InstagramIcon className="h-5 w-5" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold">Instagram</span>
+            <span className="block break-words text-sm text-ink/65">@faji_cat en Instagram</span>
+          </span>
         </a>
       </div>
 

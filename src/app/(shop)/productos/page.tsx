@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { getProducts } from "@/lib/catalog";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { EmptyState } from "@/components/ui";
+import { Reveal } from "@/components/motion";
+
+// Cards visible on first paint (two rows on phones, one row on desktop) fade in
+// with CSS so they never wait for JavaScript; the rest reveal on scroll.
+const ABOVE_FOLD = 4;
 import { IntroFacts, PageIntro } from "@/components/storefront/PageIntro";
 
 export const metadata: Metadata = {
@@ -41,9 +46,21 @@ export default async function ProductosPage() {
                 : "grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4"
             }
           >
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
+            {products.map((p, i) =>
+              i < ABOVE_FOLD ? (
+                <div
+                  key={p.id}
+                  className="min-w-0 animate-fade-up"
+                  style={{ animationDelay: `${i * 60}ms` }}
+                >
+                  <ProductCard product={p} />
+                </div>
+              ) : (
+                <Reveal key={p.id} delay={(i % 4) * 0.05} className="min-w-0">
+                  <ProductCard product={p} />
+                </Reveal>
+              ),
+            )}
           </div>
         )}
       </section>

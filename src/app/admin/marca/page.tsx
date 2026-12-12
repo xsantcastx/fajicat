@@ -3,7 +3,7 @@ import { ButtonAnchor, PageHeader } from "@/components/ui";
 import { CopyImageButton } from "@/components/storefront/CopyImageButton";
 
 export const metadata: Metadata = {
-  title: "Logo y marca | Fajicat",
+  title: "Logo y marca",
 };
 
 const CHECKER =

@@ -14,6 +14,8 @@ import {
   StatTile,
 } from "@/components/ui";
 
+export const metadata = { title: "Pedidos" };
+
 export const dynamic = "force-dynamic";
 
 const fmtDate = (iso: string) =>

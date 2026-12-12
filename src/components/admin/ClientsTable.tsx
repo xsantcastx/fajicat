@@ -37,14 +37,14 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
         />
       </Field>
 
-      <Card padded={false} className="mt-4 overflow-hidden">
+      <Card padded={false} className="mt-4 animate-fade-up overflow-hidden [animation-delay:60ms]">
         {/* Mobile: cards */}
         <ul className="divide-y divide-ink/10 sm:hidden">
           {filtered.map((c) => (
             <li key={c.id}>
               <Link
                 href={`/admin/clientes/${c.id}`}
-                className="flex min-h-16 items-center justify-between gap-3 p-4 hover:bg-cream active:bg-cream"
+                className="group flex min-h-16 items-center justify-between gap-3 p-4 transition-colors hover:bg-cream active:bg-ink/5"
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium text-ink">{c.name}</p>
@@ -55,7 +55,10 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
                     {c.email || "—"}
                   </p>
                 </div>
-                <span className="shrink-0 text-brand-orange" aria-hidden="true">
+                <span
+                  className="shrink-0 text-brand-orange transition-transform motion-safe:group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                >
                   →
                 </span>
               </Link>
@@ -76,7 +79,7 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
             </thead>
             <tbody className="divide-y divide-ink/10">
               {filtered.map((c) => (
-                <tr key={c.id} className="hover:bg-cream">
+                <tr key={c.id} className="transition-colors hover:bg-cream">
                   <td className="px-4 py-3 font-medium text-ink">
                     <Link
                       href={`/admin/clientes/${c.id}`}
@@ -90,7 +93,7 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
                   <td className="px-4 py-3 text-right">
                     <Link
                       href={`/admin/clientes/${c.id}`}
-                      className="inline-flex h-10 items-center text-sm font-semibold text-brand-orange-dark hover:underline"
+                      className="inline-flex h-10 items-center rounded-full px-3 text-sm font-semibold text-brand-orange-dark transition-colors hover:bg-brand-orange/10 active:bg-brand-orange/15"
                     >
                       Ver/Editar
                     </Link>
@@ -110,7 +113,7 @@ export function ClientsTable({ clients }: { clients: ClientRow[] }) {
         )}
       </Card>
 
-      <p className="mt-3 text-sm text-ink/60">
+      <p className="mt-3 text-sm text-ink/60" aria-live="polite">
         {filtered.length} {filtered.length === 1 ? "cliente" : "clientes"}
         {q && ` (de ${clients.length})`}
       </p>

@@ -3,6 +3,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd } from "@/lib/seo";
 import { WholesaleForm } from "@/components/storefront/WholesaleForm";
 import { Card } from "@/components/ui";
+import { Reveal } from "@/components/motion";
 import { PageIntro } from "@/components/storefront/PageIntro";
 
 export const metadata: Metadata = {
@@ -44,14 +45,19 @@ export default function VeterinariasPage() {
 
       <section className="mx-auto max-w-3xl px-5 pb-16 sm:px-6 sm:pb-24">
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {POINTS.map((p) => (
-          <li key={p.title} className="rounded-2xl border border-ink/10 bg-white p-4">
+        {POINTS.map((p, i) => (
+          <li
+            key={p.title}
+            className="animate-fade-up rounded-2xl border border-ink/10 bg-white p-4"
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
             <p className="font-bold text-ink">{p.title}</p>
             <p className="mt-1 text-sm text-ink/70">{p.body}</p>
           </li>
         ))}
       </ul>
 
+      <Reveal>
       <Card className="mt-8 rounded-3xl">
         <h2 className="text-xl font-bold text-ink">Pide tus precios</h2>
         <p className="mt-1 mb-5 text-ink/70">
@@ -60,6 +66,7 @@ export default function VeterinariasPage() {
         </p>
         <WholesaleForm />
       </Card>
+      </Reveal>
       </section>
     </>
   );

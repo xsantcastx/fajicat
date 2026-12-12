@@ -32,10 +32,10 @@ export function AdminNav() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-medium transition",
+                      "flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 font-medium transition-colors",
                       active
                         ? "bg-brand-orange/10 text-brand-orange-dark"
-                        : "text-ink/75 hover:bg-cream hover:text-ink",
+                        : "text-ink/75 hover:bg-cream hover:text-ink active:bg-ink/5",
                     )}
                   >
                     <span className={active ? "text-brand-orange" : "text-ink/45"}>{icon}</span>

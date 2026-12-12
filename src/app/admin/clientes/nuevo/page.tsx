@@ -2,6 +2,8 @@ import { createClientAction } from "@/app/admin/actions";
 import { SubmitButton } from "@/components/admin/SubmitButton";
 import { Alert, Card, Field, Input, PageHeader, Textarea } from "@/components/ui";
 
+export const metadata = { title: "Nuevo cliente" };
+
 export const dynamic = "force-dynamic";
 
 export default async function NuevoCliente({

@@ -4,6 +4,8 @@ import { InvoiceForm, type FrequentClient } from "@/components/admin/InvoiceForm
 import { createInvoice } from "@/app/admin/actions";
 import { loadInvoicePrices } from "@/lib/invoice";
 
+export const metadata = { title: "Nueva factura" };
+
 export const dynamic = "force-dynamic";
 
 type Client = { id: string; name: string; prices?: Record<string, number> | null };

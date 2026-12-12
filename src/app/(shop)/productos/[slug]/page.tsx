@@ -7,6 +7,7 @@ import { getProductBySlug, getProducts } from "@/lib/catalog";
 import { ProductGallery } from "@/components/storefront/ProductGallery";
 import { AddToCart } from "@/components/storefront/AddToCart";
 import { SizeGuide } from "@/components/storefront/SizeGuide";
+import { Reveal } from "@/components/motion";
 
 export const revalidate = 60;
 
@@ -83,7 +84,9 @@ export default async function ProductPage({
           </div>
         </div>
       </div>
-      <SizeGuide />
+      <Reveal>
+        <SizeGuide />
+      </Reveal>
     </section>
   );
 }

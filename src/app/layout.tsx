@@ -3,6 +3,7 @@ import { Poppins, Pacifico } from "next/font/google";
 import { Analytics } from "@/components/Analytics";
 import { MetaPixel } from "@/components/MetaPixel";
 import { CookieConsent } from "@/components/CookieConsent";
+import { MotionProvider } from "@/components/motion";
 import "./globals.css";
 import { JsonLd } from "@/components/JsonLd";
 import { SEO_KEYWORDS, organizationLd } from "@/lib/seo";
@@ -80,10 +81,12 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-cream text-ink">
         <JsonLd data={organizationLd()} />
-        {children}
+        <MotionProvider>
+          {children}
+          <CookieConsent />
+        </MotionProvider>
         <Analytics />
         <MetaPixel />
-        <CookieConsent />
       </body>
     </html>
   );

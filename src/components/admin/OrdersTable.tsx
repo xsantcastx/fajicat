@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { deleteOrdersAction } from "@/app/admin/actions";
 import { Button, StatusBadge, cn } from "@/components/ui";
+import { Collapse, SPRING_SOFT } from "@/components/motion";
 import { SubmitButton } from "./SubmitButton";
 
 export type OrderRow = {
@@ -36,6 +39,20 @@ export function OrdersTable({
 }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirming, setConfirming] = useState(false);
+  // Selected rows dim while the delete is in flight, so they don't just vanish.
+  const [deleting, setDeleting] = useState(false);
+
+  // A fresh list from the server (after a delete or a filter change) clears
+  // the selection instead of keeping ids of rows that no longer exist.
+  const [seenOrders, setSeenOrders] = useState(orders);
+  if (seenOrders !== orders) {
+    setSeenOrders(orders);
+    setSelected(new Set());
+    setConfirming(false);
+    setDeleting(false);
+  }
+  const rowState = (id: string) =>
+    selected.has(id) && deleting ? "opacity-40" : undefined;
 
   const toggle = (id: string) =>
     setSelected((s) => {
@@ -70,8 +87,15 @@ export function OrdersTable({
         {/* Mobile: cards */}
         <ul className="divide-y divide-ink/10 sm:hidden">
           {orders.map((o) => (
-            <li key={o.id} className={cn("flex items-stretch", selected.has(o.id) && "bg-brand-orange/5")}>
-              <label className="flex w-12 shrink-0 cursor-pointer items-center justify-center">
+            <li
+              key={o.id}
+              className={cn(
+                "flex items-stretch transition-[background-color,box-shadow,opacity] duration-200",
+                selected.has(o.id) && "bg-brand-orange/5 shadow-[inset_3px_0_0_var(--color-brand-orange)]",
+                rowState(o.id),
+              )}
+            >
+              <label className="flex w-12 shrink-0 cursor-pointer items-center justify-center active:bg-ink/5">
                 <input
                   type="checkbox"
                   checked={selected.has(o.id)}
@@ -80,7 +104,10 @@ export function OrdersTable({
                   className="h-5 w-5 accent-brand-orange"
                 />
               </label>
-              <Link href={`/admin/pedidos/${o.id}`} className="min-w-0 flex-1 py-3 pr-2">
+              <Link
+                href={`/admin/pedidos/${o.id}`}
+                className="min-w-0 flex-1 py-3 pr-2 transition-colors active:bg-ink/5"
+              >
                 <div className="flex items-baseline justify-between gap-2">
                   <p className="min-w-0 truncate font-medium text-ink">{o.name}</p>
                   <p className="shrink-0 text-sm font-semibold text-ink">{o.total}</p>
@@ -96,7 +123,7 @@ export function OrdersTable({
                 href={pdfHref(o.id)}
                 download
                 aria-label={`Descargar PDF de ${o.name}`}
-                className="flex w-12 shrink-0 items-center justify-center text-brand-orange active:bg-cream"
+                className="flex w-12 shrink-0 items-center justify-center text-brand-orange transition-colors active:bg-brand-orange/10"
               >
                 <DownloadIcon />
               </a>
@@ -128,8 +155,20 @@ export function OrdersTable({
             </thead>
             <tbody className="divide-y divide-ink/10">
               {orders.map((o) => (
-                <tr key={o.id} className={cn("hover:bg-cream", selected.has(o.id) && "bg-brand-orange/5")}>
-                  <td className="px-4 py-3">
+                <tr
+                  key={o.id}
+                  className={cn(
+                    "transition-[background-color,opacity] duration-200 hover:bg-cream",
+                    selected.has(o.id) && "bg-brand-orange/5 hover:bg-brand-orange/10",
+                    rowState(o.id),
+                  )}
+                >
+                  <td
+                    className={cn(
+                      "px-4 py-3 transition-shadow duration-200",
+                      selected.has(o.id) && "shadow-[inset_3px_0_0_var(--color-brand-orange)]",
+                    )}
+                  >
                     <input
                       type="checkbox"
                       checked={selected.has(o.id)}
@@ -159,7 +198,7 @@ export function OrdersTable({
                         href={pdfHref(o.id)}
                         download
                         title="Descargar PDF"
-                        className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 font-semibold text-brand-orange hover:bg-brand-orange/10"
+                        className="inline-flex h-10 items-center gap-1.5 rounded-full px-3 font-semibold text-brand-orange transition-colors hover:bg-brand-orange/10 active:bg-brand-orange/15"
                       >
                         <DownloadIcon /> PDF
                       </a>
@@ -168,7 +207,7 @@ export function OrdersTable({
                         onClick={() => askDelete([o.id])}
                         title="Eliminar"
                         aria-label={`Eliminar #${o.id.slice(0, 8)}`}
-                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink/45 hover:bg-red-50 hover:text-red-600"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink/45 transition-colors hover:bg-red-50 hover:text-red-600 active:bg-red-100"
                       >
                         <TrashIcon />
                       </button>
@@ -192,53 +231,70 @@ export function OrdersTable({
         </div>
       </div>
 
-      {selected.size > 0 && <div className="h-32 sm:h-20" aria-hidden />}
-      {selected.size > 0 && (
-        <form
-          action={deleteOrdersAction}
-          data-sticky-bar
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] md:left-56"
-        >
-          <input type="hidden" name="back" value={back} />
-          {[...selected].map((id) => (
-            <input key={id} type="hidden" name="ids" value={id} />
-          ))}
-          <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">
-            <p className="flex-1 text-sm text-ink/75">
-              {confirming ? (
-                <>
-                  ¿Eliminar <b>{selected.size}</b> pedido{selected.size === 1 ? "" : "s"}? No se puede
-                  deshacer.
-                </>
-              ) : (
-                <>
-                  <b>{selected.size}</b> seleccionado{selected.size === 1 ? "" : "s"}
-                </>
-              )}
-            </p>
-            <div className="grid grid-cols-2 gap-3 sm:flex">
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  if (confirming) setConfirming(false);
-                  else setSelected(new Set());
-                }}
+      <Collapse open={selected.size > 0}>
+        <div className="h-32 sm:h-20" aria-hidden />
+      </Collapse>
+      <AnimatePresence>
+        {selected.size > 0 && (
+          <m.form
+            key="bulk-bar"
+            action={deleteOrdersAction}
+            onSubmit={() => setDeleting(true)}
+            data-sticky-bar
+            initial={{ y: "100%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "100%", opacity: 0 }}
+            transition={SPRING_SOFT}
+            className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_rgba(0,0,0,0.08)] md:left-56"
+          >
+            <input type="hidden" name="back" value={back} />
+            {[...selected].map((id) => (
+              <input key={id} type="hidden" name="ids" value={id} />
+            ))}
+            <div className="mx-auto flex max-w-3xl flex-col gap-3 sm:flex-row sm:items-center">
+              <p
+                className={cn(
+                  "flex-1 text-sm transition-colors",
+                  confirming ? "font-medium text-red-700" : "text-ink/75",
+                )}
+                aria-live="polite"
               >
-                {confirming ? "Cancelar" : "Quitar selección"}
-              </Button>
-              {confirming ? (
-                <SubmitButton variant="danger" pendingText="Eliminando…" block={false}>
-                  Sí, eliminar
-                </SubmitButton>
-              ) : (
-                <Button variant="danger" onClick={() => setConfirming(true)}>
-                  Eliminar ({selected.size})
+                {confirming ? (
+                  <>
+                    ¿Eliminar <b>{selected.size}</b> pedido{selected.size === 1 ? "" : "s"}? No se puede
+                    deshacer.
+                  </>
+                ) : (
+                  <>
+                    <b>{selected.size}</b> seleccionado{selected.size === 1 ? "" : "s"}
+                  </>
+                )}
+              </p>
+              <div className="grid grid-cols-2 gap-3 sm:flex">
+                <Button
+                  variant="secondary"
+                  disabled={deleting}
+                  onClick={() => {
+                    if (confirming) setConfirming(false);
+                    else setSelected(new Set());
+                  }}
+                >
+                  {confirming ? "Cancelar" : "Quitar selección"}
                 </Button>
-              )}
+                {confirming ? (
+                  <SubmitButton variant="danger" pendingText="Eliminando…" block={false}>
+                    Sí, eliminar
+                  </SubmitButton>
+                ) : (
+                  <Button variant="danger" onClick={() => setConfirming(true)}>
+                    Eliminar ({selected.size})
+                  </Button>
+                )}
+              </div>
             </div>
-          </div>
-        </form>
-      )}
+          </m.form>
+        )}
+      </AnimatePresence>
     </>
   );
 }

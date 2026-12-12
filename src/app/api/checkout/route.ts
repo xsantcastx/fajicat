@@ -13,6 +13,83 @@ type ReqItem = { variantId: string; quantity: number };
 
 const MAX_QTY = 20;
 
+/** A repeat of the same checkout inside this window reuses the unpaid order. */
+const REUSE_WINDOW_MS = 30 * 60 * 1000;
+
+const text = (v: unknown) => String(v ?? "").trim();
+
+type OrderLine = {
+  variant_id: string;
+  product_name: string;
+  size: string;
+  unit_price: number;
+  quantity: number;
+  line_total: number;
+};
+
+/** Order lines as one comparable string, whatever order they come in. */
+function linesKey(
+  lines: { variant_id: string | null; quantity: number; unit_price: number | string }[],
+) {
+  return lines
+    .map((l) => `${l.variant_id}:${l.quantity}:${Number(l.unit_price)}`)
+    .sort()
+    .join("|");
+}
+
+/**
+ * Server-side duplicate guard. A retry after a dropped connection, a second
+ * tab or "back" from MercadoPago sends the very same checkout again: same
+ * buyer details, same lines, same total. Reuse that unpaid order instead of
+ * creating another. Anything that differs (an edited address, a changed cart,
+ * another account) is a new order, so a stranger can never alter someone
+ * else's. An order MercadoPago has already reported a payment for is never
+ * reused: a second payment on it would be a double charge nobody sees.
+ */
+async function findUnpaidDuplicate(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string | null,
+  contact: Record<string, string>,
+  total: number,
+  lines: OrderLine[],
+): Promise<string | null> {
+  const query = admin
+    .from("orders")
+    .select(
+      "id, contact_name, contact_phone, contact_email, shipping_address, items:order_items(variant_id, quantity, unit_price)",
+    )
+    .eq("status", "pending")
+    .eq("channel", "web")
+    .eq("payment_provider", "mercadopago")
+    .is("payment_id", null)
+    .eq("total", total);
+  const { data } = await (userId ? query.eq("user_id", userId) : query.is("user_id", null))
+    .gte("created_at", new Date(Date.now() - REUSE_WINDOW_MS).toISOString())
+    .order("created_at", { ascending: false })
+    .limit(20);
+
+  const want = linesKey(lines);
+  type Row = {
+    id: string;
+    contact_name: string | null;
+    contact_phone: string | null;
+    contact_email: string | null;
+    shipping_address: { city?: string | null; address?: string | null; notes?: string | null } | null;
+    items: { variant_id: string | null; quantity: number; unit_price: number | string }[] | null;
+  };
+  const match = ((data ?? []) as unknown as Row[]).find(
+    (o) =>
+      text(o.contact_name) === text(contact.name) &&
+      text(o.contact_phone) === text(contact.phone) &&
+      text(o.contact_email) === text(contact.email) &&
+      text(o.shipping_address?.city) === text(contact.city) &&
+      text(o.shipping_address?.address) === text(contact.address) &&
+      text(o.shipping_address?.notes) === text(contact.notes) &&
+      linesKey(o.items ?? []) === want,
+  );
+  return match?.id ?? null;
+}
+
 type ProductRel = { name: string; base_price: number | string; status: string };
 type VarRow = {
   id: string;
@@ -21,6 +98,55 @@ type VarRow = {
   stock_qty: number;
   product: ProductRel | ProductRel[] | null;
 };
+
+/** Inserts the pending order and its lines; null if either insert fails. */
+async function createOrder(
+  admin: ReturnType<typeof createAdminClient>,
+  userId: string | null,
+  contact: Record<string, string>,
+  totals: { subtotal: number; shipping: number; total: number },
+  lines: OrderLine[],
+): Promise<string | null> {
+  const { data: order, error: orderError } = await admin
+    .from("orders")
+    .insert({
+      user_id: userId,
+      status: "pending",
+      channel: "web",
+      ...totals,
+      currency: "COP",
+      contact_name: contact.name ?? null,
+      contact_phone: contact.phone ?? null,
+      contact_email: contact.email ?? null,
+      shipping_address: {
+        city: contact.city ?? null,
+        address: contact.address ?? null,
+        notes: contact.notes ?? null,
+      },
+      payment_provider: "mercadopago",
+    })
+    .select("id")
+    .single();
+
+  if (orderError || !order) {
+    console.error("[checkout] order insert failed:", orderError);
+    return null;
+  }
+
+  const { error: itemsError } = await admin
+    .from("order_items")
+    .insert(lines.map((oi) => ({ ...oi, order_id: order.id })));
+
+  if (itemsError) {
+    // Roll back the orphan order so we don't ship a pending row with no lines.
+    // Swallow the delete result — even if it fails the row is harmless
+    // (status=pending, will be reaped by any cleanup job).
+    console.error("[checkout] order_items insert failed:", itemsError);
+    await admin.from("orders").delete().eq("id", order.id);
+    return null;
+  }
+  return order.id as string;
+}
 
 export async function POST(request: Request) {
   if (!isSupabaseConfigured() || !isMercadoPagoConfigured()) {
@@ -74,37 +200,30 @@ export async function POST(request: Request) {
   }
   const variants = data as unknown as VarRow[];
 
-  const orderItems: {
-    variant_id: string;
-    product_name: string;
-    size: string;
-    unit_price: number;
-    quantity: number;
-    line_total: number;
-  }[] = [];
+  const orderItems: OrderLine[] = [];
   let subtotal = 0;
+  // Lines the cart can no longer have as asked; the client fits the cart to these.
+  const short: { variantId: string; available: number; label: string | null }[] = [];
 
   for (const ri of reqItems) {
     const v = variants.find((x) => x.id === ri.variantId);
     const qty = ri.quantity;
     if (!v) {
-      return NextResponse.json(
-        { error: "Producto no encontrado." },
-        { status: 400 },
-      );
+      short.push({ variantId: ri.variantId, available: 0, label: null });
+      continue;
     }
     const product = Array.isArray(v.product) ? v.product[0] : v.product;
     if (!product || product.status !== "active") {
-      return NextResponse.json(
-        { error: "Producto no disponible." },
-        { status: 400 },
-      );
+      short.push({ variantId: v.id, available: 0, label: product?.name ?? null });
+      continue;
     }
     if (v.stock_qty < qty) {
-      return NextResponse.json(
-        { error: `Stock insuficiente para la talla ${v.size}.` },
-        { status: 400 },
-      );
+      short.push({
+        variantId: v.id,
+        available: Math.max(0, v.stock_qty),
+        label: `${product.name} talla ${v.size}`,
+      });
+      continue;
     }
     const unit = v.price == null ? Number(product.base_price) : Number(v.price);
     subtotal += unit * qty;
@@ -116,6 +235,26 @@ export async function POST(request: Request) {
       quantity: qty,
       line_total: unit * qty,
     });
+  }
+
+  if (short.length > 0) {
+    const parts = short.map((s) =>
+      s.available > 0
+        ? `de ${s.label} ${s.available === 1 ? "solo queda 1" : `solo quedan ${s.available}`}`
+        : s.label
+          ? `${s.label} se agotó`
+          : "un producto ya no está disponible",
+    );
+    // `error` holds the text too: a tab opened before this version shows it as is.
+    const message = `Ajustamos tu carrito: ${parts.join("; ")}. Revisa tu pedido antes de pagar.`;
+    return NextResponse.json(
+      {
+        error: message,
+        message,
+        stock: short.map((s) => ({ variantId: s.variantId, available: s.available })),
+      },
+      { status: 409 },
+    );
   }
 
   const shipping = shippingFor(subtotal);
@@ -151,46 +290,10 @@ export async function POST(request: Request) {
     userId = null;
   }
 
-  const { data: order, error: orderError } = await admin
-    .from("orders")
-    .insert({
-      user_id: userId,
-      status: "pending",
-      channel: "web",
-      subtotal,
-      shipping,
-      total,
-      currency: "COP",
-      contact_name: contact.name ?? null,
-      contact_phone: contact.phone ?? null,
-      contact_email: contact.email ?? null,
-      shipping_address: {
-        city: contact.city ?? null,
-        address: contact.address ?? null,
-        notes: contact.notes ?? null,
-      },
-      payment_provider: "mercadopago",
-    })
-    .select("id")
-    .single();
-
-  if (orderError || !order) {
-    return NextResponse.json(
-      { error: "No se pudo crear el pedido." },
-      { status: 500 },
-    );
-  }
-
-  const { error: itemsError } = await admin
-    .from("order_items")
-    .insert(orderItems.map((oi) => ({ ...oi, order_id: order.id })));
-
-  if (itemsError) {
-    // Roll back the orphan order so we don't ship a pending row with no lines.
-    // Swallow the delete result — even if it fails the row is harmless
-    // (status=pending, will be reaped by any cleanup job).
-    console.error("[checkout] order_items insert failed:", itemsError);
-    await admin.from("orders").delete().eq("id", order.id);
+  const orderId =
+    (await findUnpaidDuplicate(admin, userId, contact, total, orderItems)) ??
+    (await createOrder(admin, userId, contact, { subtotal, shipping, total }, orderItems));
+  if (!orderId) {
     return NextResponse.json(
       { error: "No se pudo crear el pedido." },
       { status: 500 },
@@ -224,7 +327,7 @@ export async function POST(request: Request) {
               ]
             : []),
         ],
-        external_reference: order.id,
+        external_reference: orderId,
         back_urls: {
           success: `${SITE}/checkout/exito`,
           failure: `${SITE}/checkout/error`,

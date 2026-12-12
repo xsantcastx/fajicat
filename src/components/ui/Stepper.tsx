@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { cn } from "./cn";
 
 /** −/value/+ quantity control with 44px buttons. Controlled. */
@@ -28,6 +29,13 @@ export function Stepper({
   className?: string;
 }) {
   const clamp = (v: number) => Math.max(min, Math.min(max, Math.round(v) || 0));
+  // Pop the number when it changes, but not on first render.
+  const [shown, setShown] = useState(value);
+  const [changed, setChanged] = useState(false);
+  if (value !== shown) {
+    setShown(value);
+    setChanged(true);
+  }
   const btn = size === "sm" ? "h-10 w-10" : "h-11 w-11";
   return (
     <div
@@ -41,7 +49,7 @@ export function Stepper({
         onClick={() => onChange(clamp(value - 1))}
         disabled={value <= min}
         aria-label={`Quitar una ${label}`}
-        className={cn(btn, "flex items-center justify-center rounded-full text-xl text-ink/70 transition hover:bg-cream disabled:opacity-30")}
+        className={cn(btn, "flex items-center justify-center rounded-full text-xl text-ink/70 transition hover:bg-cream active:bg-ink/5 disabled:opacity-30")}
       >
         −
       </button>
@@ -60,8 +68,10 @@ export function Stepper({
         />
       ) : (
         <>
-          <span aria-live="polite" className="w-10 text-center text-base font-semibold text-ink">
-            {value}
+          <span aria-live="polite" className="w-10 text-center text-base font-semibold tabular-nums text-ink">
+            <span key={value} className={cn("inline-block", changed && "animate-pop-in")}>
+              {value}
+            </span>
           </span>
           {name && <input type="hidden" name={name} value={value} />}
         </>
@@ -71,7 +81,7 @@ export function Stepper({
         onClick={() => onChange(clamp(value + 1))}
         disabled={value >= max}
         aria-label={`Agregar una ${label}`}
-        className={cn(btn, "flex items-center justify-center rounded-full text-xl text-brand-orange transition hover:bg-brand-orange/10 disabled:opacity-30")}
+        className={cn(btn, "flex items-center justify-center rounded-full text-xl text-brand-orange transition hover:bg-brand-orange/10 active:bg-brand-orange/15 disabled:opacity-30")}
       >
         +
       </button>

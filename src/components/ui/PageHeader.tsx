@@ -21,13 +21,13 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <header className={cn("mb-6", className)}>
+    <header className={cn("mb-6 animate-fade-up", className)}>
       {back && (
         <Link
           href={back.href}
-          className="-ml-2 mb-2 inline-flex h-10 items-center gap-1 rounded-full px-2 text-sm font-medium text-ink/60 transition hover:text-brand-orange"
+          className="group -ml-2 mb-2 inline-flex h-10 items-center gap-1 rounded-full px-2 text-sm font-medium text-ink/60 transition hover:text-brand-orange active:bg-ink/5"
         >
-          <span aria-hidden="true">←</span> {back.label ?? "Volver"}
+          <span aria-hidden="true" className="transition-transform motion-safe:group-hover:-translate-x-0.5">←</span> {back.label ?? "Volver"}
         </Link>
       )}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

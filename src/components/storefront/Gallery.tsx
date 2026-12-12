@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import * as m from "motion/react-m";
+import { AnimatePresence, useIsPresent } from "motion/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftIcon,
@@ -9,6 +11,7 @@ import {
   PlayIcon,
 } from "@/components/brand/icons";
 import { cn } from "@/components/ui";
+import { FADE } from "@/components/motion";
 import type { GalleryItem } from "@/lib/gallery";
 
 type Filter = "todo" | "fotos" | "videos";
@@ -30,6 +33,7 @@ export function Gallery({
 }) {
   const [filter, setFilter] = useState<Filter>("todo");
   const [open, setOpen] = useState<number | null>(null);
+  const closeLightbox = useCallback(() => setOpen(null), []);
 
   const items = useMemo(
     () => (filter === "fotos" ? photos : filter === "videos" ? videos : mixed),
@@ -76,14 +80,21 @@ export function Gallery({
         ))}
       </div>
 
-      <ul className="mt-8 columns-2 gap-3 sm:mt-10 sm:columns-3 sm:gap-4 lg:columns-4">
+      <ul
+        key={filter}
+        className="mt-8 columns-2 gap-3 sm:mt-10 sm:columns-3 sm:gap-4 lg:columns-4"
+      >
         {items.map((item, i) => (
-          <li key={item.id} className="mb-3 break-inside-avoid sm:mb-4">
+          <li
+            key={item.id}
+            className="mb-3 animate-fade-up break-inside-avoid sm:mb-4"
+            style={{ animationDelay: `${Math.min(i, 10) * 40}ms` }}
+          >
             <button
               type="button"
               onClick={() => setOpen(i)}
               aria-label={`Ver ${item.alt.toLowerCase()}`}
-              className="group relative block w-full overflow-hidden rounded-2xl bg-ink/5 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
+              className="group relative block w-full overflow-hidden rounded-2xl bg-ink/5 shadow-card transition hover:shadow-float motion-safe:active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2"
             >
               {item.video ? (
                 <Tile video={item} />
@@ -102,14 +113,17 @@ export function Gallery({
         ))}
       </ul>
 
-      {open !== null && (
-        <Lightbox
-          items={items}
-          index={open}
-          onIndex={setOpen}
-          onClose={() => setOpen(null)}
-        />
-      )}
+      <AnimatePresence>
+        {open !== null && items[open] && (
+          <Lightbox
+            key="lightbox"
+            items={items}
+            index={open}
+            onIndex={setOpen}
+            onClose={closeLightbox}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }
@@ -169,6 +183,8 @@ function Lightbox({
   const item = items[index];
   const touchX = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const isPresent = useIsPresent();
 
   const go = useCallback(
     (d: number) => onIndex((index + d + items.length) % items.length),
@@ -176,10 +192,32 @@ function Lightbox({
   );
 
   useEffect(() => {
+    // Closing: ignore keys during the exit fade so an arrow can't reopen it.
+    if (!isPresent) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight") go(1);
       else if (e.key === "ArrowLeft") go(-1);
+      else if (e.key === "Tab") {
+        // Keep focus inside the dialog.
+        // Phone and desktop arrows both exist in the DOM; skip the hidden set.
+        const nodes = Array.from(
+          dialogRef.current?.querySelectorAll<HTMLElement>(
+            "button, [href], video[controls], [tabindex]:not([tabindex='-1'])",
+          ) ?? [],
+        ).filter((n) => n.getClientRects().length > 0);
+        if (!nodes.length) return;
+        const first = nodes[0];
+        const last = nodes[nodes.length - 1];
+        const active = document.activeElement;
+        if (e.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && (active === last || !dialogRef.current?.contains(active))) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
@@ -188,12 +226,22 @@ function Lightbox({
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [go, onClose]);
+  }, [go, onClose, isPresent]);
 
-  useEffect(() => closeRef.current?.focus(), []);
+  // Move focus in on open, hand it back to the thumbnail on close.
+  useEffect(() => {
+    const trigger = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus();
+    return () => trigger?.focus?.();
+  }, []);
 
   return (
-    <div
+    <m.div
+      ref={dialogRef}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={FADE}
       role="dialog"
       aria-modal="true"
       aria-label={item.alt}
@@ -216,17 +264,30 @@ function Lightbox({
           type="button"
           onClick={onClose}
           aria-label="Cerrar"
-          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:bg-white/25 motion-safe:active:scale-95"
         >
           <CloseIcon className="h-5 w-5" />
         </button>
       </div>
 
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-3 pb-4 sm:px-20">
-        <div
+        <m.div
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          exit={{ opacity: 0, scale: 0.98 }}
+          transition={FADE}
           className="relative flex h-full w-full items-center justify-center"
           onClick={(e) => e.stopPropagation()}
         >
+          <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            key={item.id}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="flex h-full w-full items-center justify-center"
+          >
           {item.video ? (
             <video
               key={item.id}
@@ -252,7 +313,9 @@ function Lightbox({
               style={{ maxHeight: "calc(100dvh - 9rem)" }}
             />
           )}
-        </div>
+          </m.div>
+          </AnimatePresence>
+        </m.div>
 
         <NavButton side="left" onClick={() => go(-1)} />
         <NavButton side="right" onClick={() => go(1)} />
@@ -266,7 +329,7 @@ function Lightbox({
           type="button"
           aria-label="Anterior"
           onClick={() => go(-1)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white sm:hidden"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:bg-white/25 motion-safe:active:scale-95 sm:hidden"
         >
           <ArrowLeftIcon className="h-5 w-5" />
         </button>
@@ -275,12 +338,12 @@ function Lightbox({
           type="button"
           aria-label="Siguiente"
           onClick={() => go(1)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white sm:hidden"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:bg-white/25 motion-safe:active:scale-95 sm:hidden"
         >
           <ArrowRightIcon className="h-5 w-5" />
         </button>
       </div>
-    </div>
+    </m.div>
   );
 }
 
@@ -301,7 +364,7 @@ function NavButton({
         onClick();
       }}
       className={cn(
-        "absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 sm:flex",
+        "absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition hover:bg-white/20 active:bg-white/25 sm:flex",
         side === "left" ? "left-4" : "right-4",
       )}
     >

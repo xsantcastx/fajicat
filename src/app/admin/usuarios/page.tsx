@@ -8,7 +8,7 @@ import { Alert, Badge, Card, Field, Input, PageHeader } from "@/components/ui";
 import { RoleButton } from "@/components/admin/RoleButton";
 import { grantAdminByEmail } from "./actions";
 
-export const metadata: Metadata = { title: "Usuarios | Admin Fajicat" };
+export const metadata: Metadata = { title: "Usuarios" };
 export const dynamic = "force-dynamic";
 
 const OK: Record<string, string> = {

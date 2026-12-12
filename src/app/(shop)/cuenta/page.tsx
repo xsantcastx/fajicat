@@ -4,7 +4,9 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { logout, updateProfile } from "@/app/auth/actions";
 import { formatCOP } from "@/lib/format";
 import { SubmitButton } from "@/components/admin/SubmitButton";
+import { Reveal } from "@/components/motion";
 import { Alert, ButtonLink, Card, EmptyState, Field, Input, StatusBadge } from "@/components/ui";
+import { authMessage } from "@/app/auth/messages";
 
 export const metadata = { title: "Mi cuenta | Fajicat", robots: { index: false, follow: false } };
 
@@ -19,6 +21,7 @@ export default async function CuentaPage({
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
   const sp = await searchParams;
+  const error = authMessage(sp.error);
   if (!isSupabaseConfigured()) {
     return (
       <section className="mx-auto max-w-3xl px-5 py-20 text-center">
@@ -60,7 +63,7 @@ export default async function CuentaPage({
 
   return (
     <section className="mx-auto max-w-3xl px-5 py-8 sm:py-12">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex animate-fade-up flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">Mi cuenta</h1>
           {profile?.full_name && (
@@ -68,7 +71,7 @@ export default async function CuentaPage({
           )}
           <p className="mt-1 break-all text-sm text-ink/55">{user.email}</p>
         </div>
-        <div className="flex flex-col gap-2 sm:items-end">
+        <div className="flex flex-col gap-2 sm:items-end [&>form]:w-full sm:[&>form]:w-auto">
           {profile?.role === "admin" && (
             <ButtonLink href="/admin" variant="success" block>
               Panel admin
@@ -91,14 +94,14 @@ export default async function CuentaPage({
           {OK[sp.ok]}
         </Alert>
       )}
-      {sp.error && (
+      {error && (
         <Alert tone="error" className="mt-6">
-          {sp.error}
+          {error}
         </Alert>
       )}
 
-      <h2 className="mt-10 text-xl font-bold text-ink">Mis datos</h2>
-      <Card className="mt-4">
+      <h2 className="mt-10 animate-fade-up text-xl font-bold text-ink [animation-delay:80ms]">Mis datos</h2>
+      <Card className="mt-4 animate-fade-up [animation-delay:120ms]">
         <form action={updateProfile} className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Nombre" htmlFor="full_name">
@@ -123,35 +126,49 @@ export default async function CuentaPage({
             </Field>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <SubmitButton pendingText="Guardando…" block={false}>
+            <SubmitButton pendingText="Guardando…" block={false} className="w-full sm:w-auto">
               Guardar datos
             </SubmitButton>
-            <ButtonLink href="/auth/nueva-clave" variant="secondary">
+            <ButtonLink href="/auth/nueva-clave" variant="secondary" className="w-full sm:w-auto">
               Cambiar contraseña
             </ButtonLink>
           </div>
         </form>
       </Card>
 
-      <h2 className="mt-10 text-xl font-bold text-ink">Mis pedidos</h2>
+      <Reveal>
+        <h2 className="mt-10 text-xl font-bold text-ink">Mis pedidos</h2>
+      </Reveal>
       {orders.length === 0 ? (
-        <div className="mt-4">
-          <EmptyState>Todavía no tienes pedidos.</EmptyState>
-        </div>
+        <Reveal className="mt-4">
+          <EmptyState
+            action={
+              <ButtonLink href="/productos" block={false}>
+                Ver productos
+              </ButtonLink>
+            }
+          >
+            Todavía no tienes pedidos. Cuando hagas uno, lo verás aquí.
+          </EmptyState>
+        </Reveal>
       ) : (
-        <Card padded={false} className="mt-4 overflow-hidden">
+        <Reveal className="mt-4">
+        <Card padded={false} className="overflow-hidden">
           <ul className="divide-y divide-ink/10">
             {orders.map((o) => (
               <li
                 key={o.id}
-                className="flex items-center justify-between gap-3 px-4 py-4 sm:px-5"
+                className="flex min-h-16 items-center justify-between gap-3 px-4 py-4 sm:px-5"
               >
                 <div className="min-w-0">
                   <p className="font-semibold text-ink">
                     Pedido #{o.id.slice(0, 8)}
                   </p>
                   <p className="text-sm text-ink/55">
-                    {new Date(o.created_at).toLocaleDateString("es-CO")} ·{" "}
+                    {new Date(o.created_at).toLocaleDateString("es-CO", {
+                      timeZone: "America/Bogota",
+                    })}{" "}
+                    ·{" "}
                     {o.channel === "whatsapp" ? "WhatsApp" : "En línea"}
                   </p>
                 </div>
@@ -165,6 +182,7 @@ export default async function CuentaPage({
             ))}
           </ul>
         </Card>
+        </Reveal>
       )}
     </section>
   );

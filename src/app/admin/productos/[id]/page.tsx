@@ -20,6 +20,8 @@ import {
   Textarea,
 } from "@/components/ui";
 
+export const metadata = { title: "Producto" };
+
 export const dynamic = "force-dynamic";
 
 type Variant = {

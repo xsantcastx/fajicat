@@ -57,15 +57,18 @@ export default function FaqPage() {
         {FAQS.map((f) => (
           <details
             key={f.q}
-            className="group rounded-2xl border border-ink/10 bg-white px-4 py-1 sm:px-5"
+            className="group rounded-2xl border border-ink/10 bg-white px-4 py-1 transition hover:border-ink/20 open:border-brand-orange/40 open:shadow-card sm:px-5"
           >
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-ink">
-              {f.q}
-              <span className="shrink-0 text-xl text-brand-orange transition group-open:rotate-45">
+            <summary className="-mx-2 my-0.5 flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-3 font-semibold text-ink transition hover:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 active:bg-ink/5 [&::-webkit-details-marker]:hidden">
+              <span>{f.q}</span>
+              <span
+                aria-hidden
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-xl leading-none text-brand-orange transition group-open:rotate-45 group-open:bg-brand-orange group-open:text-white"
+              >
                 +
               </span>
             </summary>
-            <p className="pb-4 text-ink/70">{f.a}</p>
+            <p className="animate-fade-in pb-4 text-ink/70">{f.a}</p>
           </details>
         ))}
       </div>

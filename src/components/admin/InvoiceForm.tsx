@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Collapse } from "@/components/motion";
 import { SubmitButton } from "./SubmitButton";
 import {
   cn,
@@ -143,10 +144,10 @@ export function InvoiceForm({
                   onClick={() => pickClient(f.id, true)}
                   aria-pressed={active}
                   className={cn(
-                    "flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-4 py-2 text-left transition",
+                    "flex min-h-14 items-center justify-between gap-3 rounded-2xl border px-4 py-2 text-left transition motion-safe:active:scale-[0.98]",
                     active
                       ? "border-brand-orange bg-brand-orange/10"
-                      : "border-ink/10 bg-white hover:border-brand-orange/40",
+                      : "border-ink/10 bg-white hover:border-brand-orange/40 active:bg-cream",
                   )}
                 >
                   <span className="min-w-0">
@@ -214,26 +215,34 @@ export function InvoiceForm({
           title="Cantidades por talla"
           description={units > 0 ? `${units} unidad${units === 1 ? "" : "es"}` : "Usa + y − para agregar"}
         />
-        {hasClientPrices && (
-          <p className="mb-2 rounded-xl bg-brand-orange/10 px-3 py-2 text-sm font-medium text-ink/80">
+        <Collapse open={hasClientPrices}>
+          <p
+            role="status"
+            className="mb-2 rounded-xl bg-brand-orange/10 px-3 py-2 text-sm font-medium text-ink/80"
+          >
             Usando los precios especiales de este cliente.
           </p>
-        )}
-        {filledFrom && filledFrom.id === clientId && (
-          <div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-brand-green/10 px-3 py-2 text-sm text-ink/75">
-            <span>Copiado del pedido del {shortDate(filledFrom.lastAt)}. Ajusta si cambió.</span>
-            <button
-              type="button"
-              onClick={() => {
-                setQty(EMPTY_QTY);
-                setFilledFrom(null);
-              }}
-              className="h-10 shrink-0 px-2 font-semibold text-brand-orange"
+        </Collapse>
+        <Collapse open={filledFrom !== null && filledFrom.id === clientId}>
+          {filledFrom && (
+            <div
+              role="status"
+              className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-brand-green/10 px-3 py-2 text-sm text-ink/75"
             >
-              Vaciar
-            </button>
-          </div>
-        )}
+              <span>Copiado del pedido del {shortDate(filledFrom.lastAt)}. Ajusta si cambió.</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setQty(EMPTY_QTY);
+                  setFilledFrom(null);
+                }}
+                className="h-10 shrink-0 rounded-full px-3 font-semibold text-brand-orange transition-colors active:bg-brand-orange/10"
+              >
+                Vaciar
+              </button>
+            </div>
+          )}
+        </Collapse>
         <ul className="divide-y divide-ink/10">
           {SIZES.map((s) => (
             <li key={s} className="flex items-center gap-3 py-3">
@@ -306,7 +315,10 @@ export function InvoiceForm({
         </div>
       </Card>
 
-      <StickyBar label={hasPromo ? "Total con promo" : "Total"} value={cop(totalNum)}>
+      <StickyBar
+        label={hasPromo ? "Total con promo" : "Total"}
+        value={<span aria-live="polite">{cop(totalNum)}</span>}
+      >
         <SubmitButton disabled={subtotal === 0} pendingText={pendingLabel} block={false}>
           {submitLabel}
         </SubmitButton>
