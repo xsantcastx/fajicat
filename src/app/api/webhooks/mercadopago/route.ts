@@ -116,6 +116,17 @@ export async function POST(request: Request) {
       console.error(
         `[mp-webhook] possible double payment for order ${orderId}: already paid with ${order.payment_id}, also approved ${paymentId}. Refund one of them.`,
       );
+      await notifyOwnerOrder(
+        {
+          id: orderId,
+          total: Number(order.total),
+          contactName: order.contact_name,
+          contactPhone: order.contact_phone,
+          items: [],
+        },
+        "con posible doble pago",
+        `Este pedido ya estaba pagado (pago ${order.payment_id}) y llegó otro pago aprobado (${paymentId}). Revisa MercadoPago y devuelve uno.`,
+      );
     }
     return NextResponse.json({ ok: true });
   }

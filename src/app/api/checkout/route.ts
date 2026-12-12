@@ -245,10 +245,12 @@ export async function POST(request: Request) {
           ? `${s.label} se agotó`
           : "un producto ya no está disponible",
     );
+    // `error` holds the text too: a tab opened before this version shows it as is.
+    const message = `Ajustamos tu carrito: ${parts.join("; ")}. Revisa tu pedido antes de pagar.`;
     return NextResponse.json(
       {
-        error: "stock_changed",
-        message: `Ajustamos tu carrito: ${parts.join("; ")}. Revisa tu pedido antes de pagar.`,
+        error: message,
+        message,
         stock: short.map((s) => ({ variantId: s.variantId, available: s.available })),
       },
       { status: 409 },

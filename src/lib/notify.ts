@@ -23,7 +23,9 @@ const esc = (v: unknown) =>
 // Emails the store owner about an order. No-op unless RESEND_API_KEY + OWNER_EMAIL are set.
 export async function notifyOwnerOrder(
   order: OrderInfo,
-  event: "nuevo" | "pagado",
+  event: "nuevo" | "pagado" | "con posible doble pago",
+  /** Extra line for the owner, e.g. what to check. */
+  note?: string,
 ) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.OWNER_EMAIL;
@@ -40,6 +42,7 @@ export async function notifyOwnerOrder(
     .join("");
   const html = `
     <h2>Pedido ${esc(event)} · #${esc(order.id.slice(0, 8))}</h2>
+    ${note ? `<p><b>${esc(note)}</b></p>` : ""}
     <p><b>Cliente:</b> ${esc(order.contactName ?? "—")} · ${esc(order.contactPhone ?? "—")}</p>
     <ul>${rows}</ul>
     <p><b>Total:</b> ${cop(order.total)} COP</p>`;
