@@ -104,8 +104,9 @@ export function SiteHeader() {
           <Logo showTagline={false} className="h-12 sm:h-14" />
         </Link>
 
-        {/* Desktop: browse links */}
-        <nav className="hidden flex-1 items-center gap-1 whitespace-nowrap md:flex" aria-label="Principal">
+        {/* Desktop: browse links. Five links plus account and cart need ~1000px,
+            so tablets keep the menu button. */}
+        <nav className="hidden flex-1 items-center gap-1 whitespace-nowrap lg:flex" aria-label="Principal">
           {MAIN_NAV.map(([href, label]) => {
             const active = isActive(pathname, href);
             return (
@@ -133,10 +134,10 @@ export function SiteHeader() {
             href="/cuenta"
             aria-label="Mi cuenta"
             aria-current={isActive(pathname, "/cuenta") ? "page" : undefined}
-            className="hidden h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink md:flex"
+            className="hidden h-10 items-center gap-2 rounded-full px-3 text-sm font-medium text-ink/70 transition-colors hover:bg-ink/5 hover:text-ink lg:flex"
           >
             <UserIcon className="h-5 w-5" />
-            <span className="hidden lg:inline">Cuenta</span>
+            <span className="hidden xl:inline">Cuenta</span>
           </Link>
           <Link
             href="/carrito"
@@ -157,7 +158,7 @@ export function SiteHeader() {
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? MENU_ID : undefined}
             className={cn(
-              "relative flex h-10 w-10 items-center justify-center rounded-full border text-ink/70 transition active:bg-ink/5 motion-safe:active:scale-95 md:hidden",
+              "relative flex h-10 w-10 items-center justify-center rounded-full border text-ink/70 transition active:bg-ink/5 motion-safe:active:scale-95 lg:hidden",
               menuOpen ? "border-brand-orange/40 bg-white text-ink" : "border-ink/15",
             )}
           >
@@ -179,7 +180,7 @@ export function SiteHeader() {
       </div>
 
       {/* Phone / tablet menu */}
-      <Collapse open={menuOpen} className="md:hidden">
+      <Collapse open={menuOpen} className="lg:hidden">
         <nav
           id={MENU_ID}
           className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-ink/10 bg-white pb-safe"
