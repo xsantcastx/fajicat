@@ -86,10 +86,10 @@ export default function NosotrosPage() {
           <div aria-hidden className="absolute -left-3 -top-3 h-full w-full rounded-[2.5rem] border-2 border-dashed border-brand-green/50" />
           <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] shadow-float">
             <Image
-              src="/about-1.jpg"
-              alt="Equipo Fajicat con una perrita chihuahua"
+              src="/gallery/p12.jpg"
+              alt="Gata tricolor sentada en el sofá con su faja Fajicat azul de gatitos"
               fill
-              className="object-cover object-[45%_center] transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"
+              className="object-cover object-[28%_center] transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"
               sizes="(max-width: 768px) 90vw, 380px"
             />
           </div>
@@ -132,10 +132,10 @@ export default function NosotrosPage() {
           <Reveal className="group order-2 mx-auto w-full max-w-md md:order-1">
           <div className="relative aspect-[1/1] w-full overflow-hidden rounded-full shadow-float ring-8 ring-cream">
             <Image
-              src="/about-2.jpg"
-              alt="Golden retriever descansando junto a una integrante de Fajicat"
+              src="/gallery/p22.jpg"
+              alt="Gatito de ojos azules recostado con su faja Fajicat de mariposas"
               fill
-              className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"
+              className="object-cover object-[70%_center] transition-transform duration-700 motion-safe:group-hover:scale-[1.04]"
               sizes="(max-width: 768px) 90vw, 450px"
             />
           </div>
