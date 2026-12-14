@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui";
 import { CloseIcon } from "@/components/brand/icons";
 import { SizeGuideContent } from "./SizeGuide";
-import { SizeFinder, type SizeStatus } from "./SizeFinder";
+import type { SizeStatus } from "./SizePicker";
 
 /**
  * "¿Qué talla elijo?" link + native <dialog> bottom sheet (focus-trapped, Esc / backdrop closes).
@@ -50,19 +50,16 @@ export function SizeGuideDialog({
           </button>
         </div>
         <div className="p-5 pb-safe sm:p-6 [&>h2]:pr-12">
-          <SizeGuideContent />
-          <div className="mt-5">
-            <SizeFinder
-              availability={availability}
-              onPick={
-                onPick &&
-                ((t) => {
-                  onPick(t);
-                  close();
-                })
-              }
-            />
-          </div>
+          <SizeGuideContent
+            availability={availability}
+            onPick={
+              onPick &&
+              ((t) => {
+                onPick(t);
+                close();
+              })
+            }
+          />
           <Button variant="secondary" size="lg" block className="mt-5" onClick={close}>
             Cerrar
           </Button>

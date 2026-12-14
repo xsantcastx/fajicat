@@ -198,6 +198,17 @@ export function RulerIcon(p: IconProps) {
   );
 }
 
+/** Bathroom scale: sizes go by weight. */
+export function ScaleIcon(p: IconProps) {
+  return (
+    <Svg {...p}>
+      <rect x="3" y="3" width="18" height="18" rx="4" />
+      <path d="M8 9.5a4 4 0 0 1 8 0" />
+      <path d="M12 9.5l1.5-2" />
+    </Svg>
+  );
+}
+
 /** Size exchange. */
 export function SwapIcon(p: IconProps) {
   return (

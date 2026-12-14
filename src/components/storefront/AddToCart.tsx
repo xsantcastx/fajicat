@@ -18,7 +18,7 @@ import {
 import { Collapse } from "@/components/motion";
 import { CheckIcon } from "@/components/brand/icons";
 import { SizeGuideDialog } from "./SizeGuideDialog";
-import { SIZE_ROWS } from "./SizeGuide";
+import { SIZE_GUIDE } from "@/lib/size-guide";
 import { TrustBlock } from "./TrustBlock";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
@@ -87,7 +87,7 @@ export function AddToCart({ product }: { product: Product }) {
     ? Math.min(...product.variants.map((v) => v.price ?? product.base_price))
     : product.base_price;
   const range = variant
-    ? SIZE_ROWS.find((r) => r.talla === variant.size.toUpperCase())
+    ? SIZE_GUIDE.find((r) => r.talla === variant.size.toUpperCase())
     : undefined;
 
   function selectSize(id: string) {
@@ -222,7 +222,7 @@ export function AddToCart({ product }: { product: Product }) {
         </div>
         <p aria-live="polite" className="mt-2 min-h-5 text-sm text-ink/60">
           {range
-            ? `Talla ${range.talla}: largo de espalda ${range.largo} · contorno de pecho ${range.contorno}`
+            ? `Talla ${range.talla}: ${range.peso} · ${range.edad}`
             : ""}
         </p>
       </fieldset>

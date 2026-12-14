@@ -18,7 +18,7 @@ const FAQS = [
   },
   {
     q: "¿Cómo elijo la talla correcta?",
-    a: "Mide el largo de la espalda y el contorno del pecho de tu mascota y compáralos con la guía de tallas en la página del producto. Si tienes dudas, escríbenos por WhatsApp.",
+    a: "Va por el peso de tu gato: XS 1 kg (4 a 6 meses), S 2 a 3 kg, M 3 a 4 kg, L 4 a 5 kg y XL más de 5 kg. Si tiene mucho pelo o está en el límite, elige la más grande o escríbenos por WhatsApp.",
   },
   {
     q: "¿Hacen envíos a toda Colombia?",

@@ -11,7 +11,7 @@ import {
   ConeIcon,
   FajaIcon,
   MoveIcon,
-  RulerIcon,
+  ScaleIcon,
   ShieldStitchIcon,
 } from "@/components/brand/icons";
 
@@ -62,11 +62,11 @@ const STEPS: Step[] = [
     body: "Fresca sobre la piel, pensada para usarse durante toda la recuperación. Se lava a mano o en ciclo suave con agua fría y se seca a la sombra.",
   },
   {
-    Icon: RulerIcon,
+    Icon: ScaleIcon,
     kicker: "La talla",
-    title: "Dos medidas y listo",
-    body: "Mide el largo de la espalda y el contorno del pecho. Con esas dos medidas, la guía de tallas te dice cuál pedir, de XS a XL.",
-    link: { href: "/productos", label: "Ver fajas y guía de tallas" },
+    title: "Solo necesitas su peso",
+    body: "Pesa a tu gato y busca su peso en la guía: XS 1 kg, S 2 a 3 kg, M 3 a 4 kg, L 4 a 5 kg y XL más de 5 kg.",
+    link: { href: "/#guia-de-tallas", label: "Encontrar su talla" },
   },
 ];
 

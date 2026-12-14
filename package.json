@@ -4,12 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/check-guide.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
     "db:new": "supabase migration new",
     "db:push": "supabase db push",
-    "db:status": "supabase migration list"
+    "db:status": "supabase migration list",
+    "check:guide": "node scripts/check-guide.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
