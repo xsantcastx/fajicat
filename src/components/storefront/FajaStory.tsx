@@ -70,18 +70,14 @@ const STEPS: Step[] = [
   },
 ];
 
-/**
- * The reading line: a step is in focus while its card crosses it. On desktop it
- * is the middle of the screen; on phones, where the picture is stuck on top, it
- * sits this far down the space left under it.
- */
-const FOCUS_DESKTOP = 0.5;
-const FOCUS_UNDER_STAGE = 0.45;
+/** Scroll distance each step holds the screen, as a share of the viewport height. */
+const STEP_SCROLL = 0.6;
 
 /**
- * The scroll story: a picture stays pinned while the step cards scroll past,
- * and it cross-fades to each step's picture. `images` has one entry per step;
- * `focus` is the part of a picture to keep when the stage crops it.
+ * Pinned scroll story ("scrollytelling"): the whole stage, picture and text,
+ * stays on screen while the page scrolls, and each step replaces the last like
+ * the next slide of a presentation. `images` has one entry per step; `focus`
+ * is the part of a picture to keep when the stage crops it.
  */
 export function FajaStory({
   images,
@@ -92,56 +88,29 @@ export function FajaStory({
   label: string;
 }) {
   const [active, setActive] = useState(0);
+  const [within, setWithin] = useState(0);
   // Photos are only fetched up to the step after the furthest one reached.
   const [reached, setReached] = useState(0);
-  const stageEl = useRef<HTMLDivElement>(null);
-  const cardEls = useRef<(HTMLElement | null)[]>([]);
+  const track = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const tops = new Float64Array(STEPS.length);
-    const bottoms = new Float64Array(STEPS.length);
     let frame = 0;
-    let current = 0;
-
     const measure = () => {
       frame = 0;
-      const cards = cardEls.current;
-      const stage = stageEl.current;
-      const last = STEPS.length - 1;
-      for (let i = 0; i <= last; i++) {
-        const card = cards[i];
-        if (!card) return;
-        const rect = card.getBoundingClientRect();
-        tops[i] = rect.top;
-        bottoms[i] = rect.bottom;
-      }
-      const height = window.innerHeight;
-      let focus = height * FOCUS_DESKTOP;
-      if (!desktop.matches && stage) {
-        const under = Math.min(stage.getBoundingClientRect().bottom, height);
-        focus = under + (height - under) * FOCUS_UNDER_STAGE;
-      }
-      // A step holds while its card crosses the line; in the gap, the nearer card wins.
-      let p = last;
-      for (let i = 0; i <= last; i++) {
-        if (focus <= bottoms[i]) {
-          const gap = i > 0 ? tops[i] - bottoms[i - 1] : 0;
-          p = focus >= tops[i] || i === 0 ? i : gap > 0 ? i - (tops[i] - focus) / gap : i;
-          break;
-        }
-      }
-      const nearest = Math.round(p);
-      if (nearest !== current) {
-        current = nearest;
-        setActive(nearest);
-        setReached((furthest) => Math.max(furthest, nearest));
-      }
+      const el = track.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const run = rect.height - window.innerHeight;
+      const p = run > 0 ? Math.min(Math.max(-rect.top / run, 0), 0.9999) : 0;
+      const exact = p * STEPS.length;
+      const i = Math.floor(exact);
+      setActive(i);
+      setWithin(exact - i);
+      setReached((r) => Math.max(r, i));
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(measure);
     };
-
     measure();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
@@ -152,95 +121,118 @@ export function FajaStory({
     };
   }, []);
 
+  /** Jump to a step: scroll to the middle of its slice of the track. */
+  const goTo = (i: number) => {
+    const el = track.current;
+    if (!el) return;
+    const run = el.offsetHeight - window.innerHeight;
+    const top = el.getBoundingClientRect().top + window.scrollY + run * ((i + 0.35) / STEPS.length);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  };
+
   return (
     <section
+      ref={track}
       aria-label="La faja paso a paso"
-      className="mx-auto w-full max-w-6xl px-4 sm:px-6 md:grid md:grid-cols-2 md:gap-10 lg:gap-16"
+      className="relative"
+      style={{ height: `calc(${STEPS.length * STEP_SCROLL * 100}svh + 100svh)` }}
     >
-      {/* The picture stays put while the steps scroll past it. */}
-      <div ref={stageEl} className="sticky top-[4.25rem] z-10 -mx-4 bg-cream px-4 pb-3 pt-2 sm:-mx-6 sm:px-6 md:top-24 md:mx-0 md:self-start md:bg-transparent md:p-0">
-        {/* Square from md: the photos are about square, and a tall stage would crop them hard. */}
-        <div className="relative h-[42svh] min-h-64 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-card md:aspect-square md:h-auto md:max-h-[calc(100svh-8rem)]">
-          {images.map(
-            ({ src, focus }, i) =>
-              i <= reached + 1 && (
-                <Image
-                  key={i}
-                  src={src}
-                  alt=""
-                  fill
-                  sizes="(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 560px"
-                  preload={i === 0}
-                  loading="eager"
-                  style={focus ? { objectPosition: focus } : undefined}
-                  className={cn(
-                    "object-cover transition-opacity duration-500 ease-out motion-reduce:transition-none",
-                    // Earlier pictures stay solid underneath, so a fade never dips to the empty stage.
-                    i <= active ? "opacity-100" : "opacity-0",
-                  )}
-                />
-              ),
-          )}
+      <div className="sticky top-[4.25rem] flex h-[calc(100svh-4.25rem)] flex-col">
+        <div className="mx-auto flex h-full w-full max-w-6xl flex-col gap-4 px-4 pb-4 pt-2 sm:px-6 md:grid md:grid-cols-2 md:items-center md:gap-12 md:py-8 lg:gap-16">
+          {/* The picture: each step's photo fades in over the last with a slow push-in. */}
+          <div className="relative min-h-0 flex-1 overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-card md:aspect-square md:h-auto md:max-h-full md:flex-none">
+            {images.map(
+              ({ src, focus }, i) =>
+                i <= reached + 1 && (
+                  <Image
+                    key={i}
+                    src={src}
+                    alt=""
+                    fill
+                    sizes="(max-width: 767px) 100vw, (max-width: 1152px) 50vw, 560px"
+                    preload={i === 0}
+                    loading="eager"
+                    style={focus ? { objectPosition: focus } : undefined}
+                    className={cn(
+                      "object-cover transition-[opacity,transform] duration-700 ease-out motion-reduce:transition-none",
+                      i === active ? "scale-100 opacity-100" : i < active ? "scale-100 opacity-0" : "scale-110 opacity-0",
+                    )}
+                  />
+                ),
+            )}
+            <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink/70 shadow-sm">
+              {label}
+            </p>
+          </div>
 
-          <p className="pointer-events-none absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 text-xs font-semibold text-ink/65 shadow-sm">
-            {label}
-          </p>
-          <ol aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-2">
-            {STEPS.map((step, i) => (
-              <li
-                key={step.title}
-                className={cn(
-                  "h-1.5 w-1.5 rounded-full transition",
-                  i === active ? "scale-150 bg-brand-orange" : "bg-ink/20",
-                )}
-              />
-            ))}
-          </ol>
+          {/* The text: every step is in the page; only the current one shows, the rest slide out. */}
+          <div className="shrink-0">
+            <ol className="grid [grid-template-areas:'s'] *:[grid-area:s]">
+              {STEPS.map(({ Icon, kicker, title, body, link }, i) => (
+                <li
+                  key={title}
+                  aria-current={i === active ? "step" : undefined}
+                  aria-hidden={i !== active}
+                  inert={i !== active}
+                  className={cn(
+                    "transition-[opacity,transform] duration-500 ease-out motion-reduce:transition-none",
+                    i === active
+                      ? "translate-y-0 opacity-100"
+                      : i < active
+                        ? "pointer-events-none -translate-y-6 opacity-0"
+                        : "pointer-events-none translate-y-6 opacity-0",
+                  )}
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-orange/12 text-brand-orange-dark">
+                      <Icon className="h-6 w-6" />
+                    </span>
+                    <p className="text-sm font-semibold text-brand-orange-dark">
+                      <span className="text-ink/60">
+                        Paso {i + 1} de {STEPS.length}
+                      </span>{" "}
+                      · {kicker}
+                    </p>
+                  </div>
+                  <h2 className="mt-3 text-2xl font-bold leading-tight text-ink sm:text-4xl">{title}</h2>
+                  <p className="mt-2 text-base leading-relaxed text-ink/70 sm:mt-4 sm:text-lg">{body}</p>
+                  {link && (
+                    <Link
+                      href={link.href}
+                      className="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-orange-dark transition hover:text-brand-orange"
+                    >
+                      {link.label}
+                      <ArrowRightIcon className="h-4 w-4" />
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ol>
+
+            {/* Slide counter: one segment per step, the current one fills as you scroll. Tap to jump. */}
+            <div className="mt-4 flex gap-1.5 sm:mt-8" role="group" aria-label="Ir a un paso">
+              {STEPS.map((step, i) => (
+                <button
+                  key={step.title}
+                  type="button"
+                  onClick={() => goTo(i)}
+                  aria-label={`Paso ${i + 1}: ${step.title}`}
+                  aria-current={i === active ? "step" : undefined}
+                  className="group flex h-10 flex-1 items-center focus-visible:outline-none"
+                >
+                  <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-ink/12 group-focus-visible:ring-2 group-focus-visible:ring-brand-orange">
+                    <span
+                      className="absolute inset-y-0 left-0 rounded-full bg-brand-orange"
+                      style={{ width: i < active ? "100%" : i === active ? `${Math.max(within, 0.08) * 100}%` : "0%" }}
+                    />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
-
-      <ol className="relative">
-        {STEPS.map(({ Icon, kicker, title, body, link }, i) => (
-          <li
-            key={title}
-            aria-current={i === active ? "step" : undefined}
-            className="flex min-h-[56svh] items-center md:min-h-[82svh]"
-          >
-            <article
-              ref={(el) => {
-                cardEls.current[i] = el;
-              }}
-              className={cn(
-                "w-full rounded-3xl border bg-white p-5 transition duration-300 sm:p-7",
-                i === active ? "border-brand-orange/40 shadow-card" : "border-ink/10",
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-orange/12 text-brand-orange-dark">
-                  <Icon className="h-6 w-6" />
-                </span>
-                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-brand-orange-dark">
-                  <span className="text-ink/60">
-                    {i + 1}/{STEPS.length}
-                  </span>{" "}
-                  {kicker}
-                </p>
-              </div>
-              <h2 className="mt-4 text-2xl font-bold leading-tight text-ink sm:text-3xl">{title}</h2>
-              <p className="mt-3 text-base leading-relaxed text-ink/70">{body}</p>
-              {link && (
-                <Link
-                  href={link.href}
-                  className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-orange-dark transition hover:text-brand-orange"
-                >
-                  {link.label}
-                  <ArrowRightIcon className="h-4 w-4" />
-                </Link>
-              )}
-            </article>
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

@@ -9,6 +9,7 @@ import { GALLERY_TEASER } from "@/lib/gallery";
 import { ButtonAnchor, ButtonLink, INTERACTIVE_CARD, cn } from "@/components/ui";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { CompareMark } from "@/components/storefront/home/CompareMark";
+import { HowToMeasure } from "@/components/storefront/HowToMeasure";
 import {
   ArrowRightIcon,
   BowlIcon,
@@ -198,11 +199,11 @@ export default async function Home() {
             <div aria-hidden className="absolute -right-3 -top-3 h-full w-full animate-fade-in rounded-[2.75rem] border-2 border-dashed border-brand-orange/40 [animation-delay:240ms]" />
             <div className="relative aspect-[4/5] animate-fade-in overflow-hidden rounded-[2.75rem] bg-white shadow-float [animation-delay:80ms]">
               <Image
-                src="/hero.jpg"
-                alt="Fundadora de Fajicat con una perrita chihuahua en brazos"
+                src="/gallery/p03.jpg"
+                alt="Gata tricolor con su faja postquirúrgica Fajicat lila, sentada y atenta"
                 fill
                 priority
-                className="object-cover object-[60%_center]"
+                className="object-cover object-[45%_30%]"
                 sizes="(max-width: 768px) 90vw, 420px"
               />
             </div>
@@ -501,6 +502,24 @@ export default async function Home() {
             <ButtonLink href="/galeria" variant="secondary" block>
               Ver la galería
               <ArrowRightIcon className="h-5 w-5" />
+            </ButtonLink>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================ HOW TO MEASURE ============================ */}
+      <section id="como-medir" className="bg-ink py-14 text-white sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <Eyebrow tone="light">Guía de tallas</Eyebrow>
+            <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Cómo medir a tu mascota</h2>
+            <p className="mt-3 text-white/70">Dos medidas con una cinta métrica y ya sabes qué talla pedir, de XS a XL.</p>
+          </Reveal>
+          <HowToMeasure className="mt-10" />
+          <div className="mt-8 flex justify-center">
+            <ButtonLink href="/productos" variant="inverse" size="lg" className="group">
+              Ver tallas y precios
+              <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
             </ButtonLink>
           </div>
         </div>
