@@ -26,7 +26,7 @@ export function SizeGuideDialog({
       <button
         type="button"
         onClick={() => ref.current?.showModal()}
-        className="ml-3 inline-flex min-h-10 items-center text-sm font-semibold text-brand-orange underline underline-offset-2 transition hover:text-brand-orange-dark motion-safe:active:scale-95"
+        className="ml-3 inline-flex min-h-11 items-center text-base font-semibold text-ink underline decoration-brand-orange decoration-2 underline-offset-4 transition hover:text-brand-orange-dark motion-safe:active:scale-95"
       >
         ¿Qué talla elijo?
       </button>

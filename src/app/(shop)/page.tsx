@@ -10,6 +10,7 @@ import { ButtonAnchor, ButtonLink, INTERACTIVE_CARD, cn } from "@/components/ui"
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { CompareMark } from "@/components/storefront/home/CompareMark";
 import { SizePicker } from "@/components/storefront/SizePicker";
+import { SIZE_LINE } from "@/lib/size-guide";
 import {
   ArrowRightIcon,
   BowlIcon,
@@ -75,7 +76,7 @@ const BENEFITS = [
     Icon: BreatheIcon,
     tone: "green" as const,
     title: "Tela suave y transpirable",
-    text: "Fresca sobre la piel, pensada para usarse durante toda la recuperación.",
+    text: "Material liviano y fresco (algodón), cómodo el tiempo que indique tu veterinario.",
   },
   {
     Icon: WashIcon,
@@ -113,7 +114,7 @@ const FAQ_TEASER = [
   },
   {
     q: "¿Cómo sé qué talla pedir?",
-    a: "Por su peso: XS 1 kg, S 2 a 3 kg, M 3 a 4 kg, L 4 a 5 kg y XL más de 5 kg. Si tiene mucho pelo o dudas entre dos, escríbenos y te ayudamos.",
+    a: `Por su peso: ${SIZE_LINE}. Si tiene mucho pelo o dudas entre dos, escríbenos y te ayudamos.`,
   },
   {
     q: "¿Puedo cambiar la talla?",

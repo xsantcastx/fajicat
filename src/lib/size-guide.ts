@@ -47,6 +47,9 @@ export function sizeForWeight(kg: number) {
   return { talla: row.talla, row, next: nearTop ? SIZE_GUIDE[i + 1].talla : null };
 }
 
+/** "XS 1 kg, S 2 a 3 kg, …": the table as one sentence, for copy. */
+export const SIZE_LINE = SIZE_GUIDE.map((r) => `${r.talla} ${r.peso.toLowerCase()}`).join(", ");
+
 /** Product benefits, only from the owner's image `docs/brand/beneficios.jpg`. */
 export const BENEFITS = [
   "Material liviano y fresco (algodón)",

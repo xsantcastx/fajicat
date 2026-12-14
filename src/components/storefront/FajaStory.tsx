@@ -1,5 +1,6 @@
 "use client";
 
+import { SIZE_LINE } from "@/lib/size-guide";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
@@ -59,13 +60,13 @@ const STEPS: Step[] = [
     Icon: BreatheIcon,
     kicker: "La tela",
     title: "Suave, transpirable y fácil de lavar",
-    body: "Fresca sobre la piel, pensada para usarse durante toda la recuperación. Se lava a mano o en ciclo suave con agua fría y se seca a la sombra.",
+    body: "Liviana y fresca (algodón). Úsala el tiempo que indique tu veterinario. Se lava a mano o en ciclo suave con agua fría y se seca a la sombra.",
   },
   {
     Icon: ScaleIcon,
     kicker: "La talla",
     title: "Solo necesitas su peso",
-    body: "Pesa a tu gato y busca su peso en la guía: XS 1 kg, S 2 a 3 kg, M 3 a 4 kg, L 4 a 5 kg y XL más de 5 kg.",
+    body: `Pesa a tu gato y busca su peso en la guía: ${SIZE_LINE}.`,
     link: { href: "/#guia-de-tallas", label: "Encontrar su talla" },
   },
 ];

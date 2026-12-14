@@ -109,7 +109,7 @@ export function SizePicker({
             >
               −
             </button>
-            <p className="min-w-0 flex-1 text-center" aria-live="polite">
+            <p className="min-w-0 flex-1 text-center">
               <span className="text-4xl font-extrabold tabular-nums text-ink">{kgText(kg)}</span>
               <span className="ml-1 text-xl font-semibold text-ink/70">kg</span>
             </p>
@@ -145,7 +145,7 @@ export function SizePicker({
               >
                 <p className="flex items-center gap-3 text-lg text-ink">
                   <span>Su talla es</span>
-                  <b className="inline-flex h-12 min-w-12 items-center justify-center rounded-xl bg-brand-orange px-3 text-2xl text-white shadow-sm">
+                  <b className="inline-flex h-12 min-w-12 items-center justify-center rounded-xl bg-ink px-3 text-2xl text-white shadow-sm ring-2 ring-brand-orange ring-offset-2">
                     {rec.talla}
                   </b>
                 </p>
@@ -193,10 +193,10 @@ export function SizePicker({
       {showSteps && (
         <div className="mt-6">
           <p className="text-lg font-bold text-ink">¿No sabes cuánto pesa? Así lo pesas en casa:</p>
-          <ol className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <ol className="mt-3 grid grid-cols-1 gap-3 @xl:grid-cols-3">
             {WEIGH_STEPS.map((s, i) => (
               <li key={s} className="flex gap-3 rounded-2xl border border-ink/10 bg-white p-4 shadow-card">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-orange text-lg font-bold text-white">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-lg font-bold text-white">
                   {i + 1}
                 </span>
                 <span className="text-base text-ink">{s}</span>
@@ -227,7 +227,7 @@ export function SizeTable({ active }: { active?: string }) {
             const on = r.talla === active;
             return (
               <tr key={r.talla} className={cn("transition-colors", on && "bg-brand-orange/10")} aria-current={on || undefined}>
-                <td className="px-3 py-3 font-bold text-brand-orange-dark sm:px-4">{r.talla}</td>
+                <td className={cn("px-3 py-3 font-bold text-ink sm:px-4", on && "border-l-4 border-brand-orange")}>{r.talla}</td>
                 <td className="whitespace-nowrap px-3 py-3 text-ink sm:px-4">{r.peso}</td>
                 <td className="px-3 py-3 text-ink sm:px-4">{r.edad}</td>
               </tr>

@@ -1,3 +1,4 @@
+import { SIZE_GUIDE } from "@/lib/size-guide";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, faqLd } from "@/lib/seo";
@@ -18,7 +19,7 @@ const FAQS = [
   },
   {
     q: "¿Cómo elijo la talla correcta?",
-    a: "Va por el peso de tu gato: XS 1 kg (4 a 6 meses), S 2 a 3 kg, M 3 a 4 kg, L 4 a 5 kg y XL más de 5 kg. Si tiene mucho pelo o está en el límite, elige la más grande o escríbenos por WhatsApp.",
+    a: `Va por el peso de tu gato: ${SIZE_GUIDE.map((r) => `${r.talla} ${r.peso.toLowerCase()} (${r.edad.toLowerCase()})`).join(", ")}. Si tiene mucho pelo o está en el límite, elige la más grande o escríbenos por WhatsApp.`,
   },
   {
     q: "¿Hacen envíos a toda Colombia?",
