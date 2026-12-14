@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import { Button, Spinner } from "@/components/ui";
+import { Alert, Button, Spinner } from "@/components/ui";
 import { whatsappNumber } from "@/lib/format";
 import { getInvoiceLinkAction } from "@/app/admin/pedidos/[id]/factura/actions";
 
@@ -89,11 +89,11 @@ export function ShareInvoiceButton({
 
   return (
     <div className="flex flex-col gap-2 print:hidden">
-      <Button variant="success" size="lg" block onClick={share} disabled={busy}>
+      <Button variant="success" size="lg" block onClick={share} disabled={busy} aria-busy={busy}>
         {busy ? <Spinner /> : <WhatsAppIcon />}
-        {canShare ? "Compartir PDF" : "Enviar por WhatsApp"}
+        {busy ? "Preparando PDF…" : canShare ? "Compartir PDF" : "Enviar por WhatsApp"}
       </Button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <Alert tone="error">{error}</Alert>}
     </div>
   );
 }

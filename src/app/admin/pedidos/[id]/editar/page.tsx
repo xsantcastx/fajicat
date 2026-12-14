@@ -5,6 +5,8 @@ import { InvoiceForm, type InvoiceInitial } from "@/components/admin/InvoiceForm
 import { updateInvoice } from "@/app/admin/actions";
 import { loadInvoicePrices } from "@/lib/invoice";
 
+export const metadata = { title: "Editar pedido" };
+
 export const dynamic = "force-dynamic";
 
 type Item = { size: string | null; quantity: number };

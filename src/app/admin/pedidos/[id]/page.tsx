@@ -17,6 +17,8 @@ import {
   StatusBadge,
 } from "@/components/ui";
 
+export const metadata = { title: "Pedido" };
+
 export const dynamic = "force-dynamic";
 
 const STATUSES: [string, string][] = [

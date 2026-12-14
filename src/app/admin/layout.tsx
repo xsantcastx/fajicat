@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
@@ -9,10 +10,17 @@ import { AdminNav } from "@/components/admin/AdminNav";
 
 export const dynamic = "force-dynamic";
 
+// Each admin page sets its own short title; this adds the suffix.
+export const metadata: Metadata = {
+  title: { default: "Admin | Fajicat", template: "%s | Admin Fajicat" },
+  robots: { index: false, follow: false },
+};
+
 const NAV: [string, string][] = [
   ["/admin", "Dashboard"],
   ["/admin/productos", "Productos"],
   ["/admin/clientes", "Clientes"],
+  ["/admin/prospectos", "Prospectos"],
   ["/admin/pedidos", "Pedidos"],
   ["/admin/galeria", "Galería"],
   ["/admin/facturas/nueva", "Nueva factura"],
@@ -49,14 +57,14 @@ export default async function AdminLayout({
         <div className="mt-auto flex flex-col gap-2 pt-6 text-sm">
           <Link
             href="/"
-            className="flex min-h-10 items-center px-3 text-ink/60 transition hover:text-ink"
+            className="flex min-h-10 items-center rounded-lg px-3 text-ink/60 transition-colors hover:bg-cream hover:text-ink active:bg-ink/5"
           >
             ← Ver tienda
           </Link>
           <form action={logout}>
             <button
               type="submit"
-              className="flex min-h-10 w-full items-center px-3 text-ink/60 transition hover:text-ink"
+              className="flex min-h-10 w-full items-center rounded-lg px-3 text-ink/60 transition-colors hover:bg-cream hover:text-ink active:bg-ink/5"
             >
               Cerrar sesión
             </button>

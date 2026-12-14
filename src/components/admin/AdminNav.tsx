@@ -25,10 +25,12 @@ export function AdminNav({ items }: { items: [string, string][] }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-10 items-center rounded-lg px-3 py-2 font-medium transition",
+              "relative flex min-h-10 items-center rounded-lg px-3 py-2 font-medium transition-colors",
+              // Orange marker on the left edge grows in when the section becomes active.
+              "before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:origin-center before:rounded-full before:bg-brand-orange before:transition-transform before:duration-200",
               active
-                ? "bg-brand-orange/10 text-brand-orange-dark"
-                : "text-ink/80 hover:bg-cream",
+                ? "bg-brand-orange/10 text-brand-orange-dark before:scale-y-100"
+                : "text-ink/80 before:scale-y-0 hover:bg-cream hover:text-ink active:bg-ink/5",
             )}
           >
             {label}

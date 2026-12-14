@@ -2,6 +2,8 @@ import { createClient } from "@/lib/supabase/server";
 import { ClientsTable, type ClientRow } from "@/components/admin/ClientsTable";
 import { Alert, ButtonLink, PageHeader } from "@/components/ui";
 
+export const metadata = { title: "Clientes" };
+
 export const dynamic = "force-dynamic";
 
 export default async function ClientesPage({

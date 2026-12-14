@@ -1,4 +1,5 @@
 import { Card } from "@/components/ui";
+import { HowToMeasure } from "./HowToMeasure";
 
 export const SIZE_ROWS = [
   { talla: "XS", largo: "18 – 22 cm", contorno: "20 – 26 cm" },
@@ -23,18 +24,9 @@ export function SizeGuideContent() {
         ¿Cómo medir a tu mascota?
       </h2>
       <p className="mt-2 text-ink/70">
-        Para elegir la talla correcta, mide a tu mascota con una cinta métrica:
+        Con una cinta métrica toma estas dos medidas y búscalas en la tabla:
       </p>
-      <ul className="mt-4 space-y-2 text-ink/70">
-        <li>
-          <b>Largo de espalda:</b> desde la base del cuello hasta el inicio de la
-          cola.
-        </li>
-        <li>
-          <b>Contorno del pecho:</b> la parte más ancha del tórax, justo detrás de
-          las patas delanteras.
-        </li>
-      </ul>
+      <HowToMeasure className="mt-5" />
       <div className="mt-6 overflow-x-auto rounded-2xl border border-ink/10">
         <table className="w-full min-w-[20rem] text-sm">
           <thead className="bg-cream text-left text-ink/60">

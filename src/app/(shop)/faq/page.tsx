@@ -45,20 +45,26 @@ export default function FaqPage() {
     <section className="mx-auto max-w-2xl px-5 py-8 sm:py-12">
       <JsonLd data={faqLd(FAQS)} />
       <JsonLd data={breadcrumbLd([{ name: "Preguntas frecuentes", path: "/faq" }])} />
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h1>
-      <div className="mt-8 space-y-3">
+      <h1 className="animate-fade-up text-2xl font-bold text-ink sm:text-3xl">Preguntas frecuentes</h1>
+      <p className="mt-2 animate-fade-up text-ink/70 [animation-delay:60ms]">
+        Toca una pregunta para ver la respuesta.
+      </p>
+      <div className="mt-8 animate-fade-up space-y-3 [animation-delay:120ms]">
         {FAQS.map((f) => (
           <details
             key={f.q}
-            className="group rounded-2xl border border-ink/10 bg-white px-4 py-1 sm:px-5"
+            className="group rounded-2xl border border-ink/10 bg-white px-4 py-1 transition hover:border-ink/20 open:border-brand-orange/40 open:shadow-card sm:px-5"
           >
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 py-3 font-semibold text-ink">
-              {f.q}
-              <span className="shrink-0 text-xl text-brand-orange transition group-open:rotate-45">
+            <summary className="-mx-2 my-0.5 flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-xl px-2 py-3 font-semibold text-ink transition hover:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 active:bg-ink/5 [&::-webkit-details-marker]:hidden">
+              <span>{f.q}</span>
+              <span
+                aria-hidden
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-orange/10 text-xl leading-none text-brand-orange transition group-open:rotate-45 group-open:bg-brand-orange group-open:text-white"
+              >
                 +
               </span>
             </summary>
-            <p className="pb-4 text-ink/70">{f.a}</p>
+            <p className="animate-fade-in pb-4 text-ink/70">{f.a}</p>
           </details>
         ))}
       </div>

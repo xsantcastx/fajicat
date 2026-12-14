@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Envíos y devoluciones a toda Colombia | Fajicat",
+  description:
+    "Envíos a toda Colombia desde Medellín en 2 a 6 días hábiles. Cambios de talla y devoluciones dentro de 5 días hábiles, producto sin usar y en su empaque.",
   alternates: { canonical: "/legal/envios-devoluciones" },
 };
 

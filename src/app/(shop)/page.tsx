@@ -6,7 +6,10 @@ import { formatCOP } from "@/lib/format";
 import { SHIPPING_FEE } from "@/lib/shipping";
 import { ProductCard } from "@/components/storefront/ProductCard";
 import { GALLERY_TEASER } from "@/lib/gallery";
-import { ButtonAnchor, ButtonLink } from "@/components/ui";
+import { ButtonAnchor, ButtonLink, INTERACTIVE_CARD, cn } from "@/components/ui";
+import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
+import { CompareMark } from "@/components/storefront/home/CompareMark";
+import { HowToMeasure } from "@/components/storefront/HowToMeasure";
 import {
   ArrowRightIcon,
   BowlIcon,
@@ -139,20 +142,24 @@ export default async function Home() {
     "¡Hola Fajicat! Quiero información sobre las fajas postquirúrgicas.",
   )}`;
 
+  const fajaScore = COMPARISON.filter(([, faja]) => faja).length;
+  const conoScore = COMPARISON.filter(([, , cono]) => cono).length;
+
   return (
     <main className="flex flex-col overflow-hidden">
       {/* ============================ HERO ============================ */}
+      {/* First paint: CSS entrances only, so it is visible without JavaScript. */}
       <section className="relative">
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[38rem] bg-[radial-gradient(60%_60%_at_80%_20%,rgb(238_127_26/0.14),transparent_70%),radial-gradient(50%_50%_at_10%_60%,rgb(141_191_60/0.12),transparent_70%)]" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-14 pt-8 sm:px-6 sm:pt-14 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pb-20">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-4 pb-14 pt-8 sm:px-6 sm:pt-14 md:grid-cols-[1.05fr_1fr] md:gap-14 md:pb-20">
           <div className="text-center md:text-left">
-            <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-ink/70 shadow-card sm:text-sm">
+            <span className="inline-flex animate-fade-in items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-semibold text-ink/70 shadow-card sm:text-sm">
               <ShieldStitchIcon className="h-4 w-4 text-brand-green-dark" />
               Para gatos y perros recién operados
             </span>
 
-            <h1 className="mt-6 text-[2.5rem] font-extrabold leading-[1.02] tracking-tight text-ink sm:text-6xl">
+            <h1 className="mt-6 animate-fade-up text-[2.5rem] font-extrabold leading-[1.02] tracking-tight text-ink [animation-delay:60ms] sm:text-6xl">
               Que sane tranquilo,
               <span className="relative mt-1 block font-script text-[0.9em] font-normal text-brand-orange">
                 sin el cono.
@@ -160,16 +167,16 @@ export default async function Home() {
               </span>
             </h1>
 
-            <p className="mx-auto mt-7 max-w-lg text-base leading-relaxed text-ink/70 sm:text-lg md:mx-0">
+            <p className="mx-auto mt-7 max-w-lg animate-fade-up text-base leading-relaxed text-ink/70 [animation-delay:120ms] sm:text-lg md:mx-0">
               Fajicat es una faja postquirúrgica suave que protege la herida
               después de la cirugía, para que tu mascota pueda comer, dormir y
               moverse como siempre mientras se recupera.
             </p>
 
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center md:justify-start">
+            <div className="mt-8 flex animate-fade-up flex-col gap-3 [animation-delay:180ms] sm:flex-row sm:justify-center md:justify-start">
               <ButtonLink href="/productos" size="lg" className="group shadow-lg shadow-brand-orange/25">
                 Elegir mi faja
-                <ArrowRightIcon className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
               </ButtonLink>
               <ButtonAnchor href={waLink} target="_blank" rel="noopener noreferrer" variant="secondary" size="lg">
                 <WhatsAppIcon className="h-5 w-5 text-[#1faa53]" />
@@ -177,7 +184,7 @@ export default async function Home() {
               </ButtonAnchor>
             </div>
 
-            <ul className="mt-7 flex flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink/60 md:justify-start">
+            <ul className="mt-7 flex animate-fade-in flex-wrap justify-center gap-x-5 gap-y-2 text-sm text-ink/60 [animation-delay:260ms] md:justify-start">
               {["Desde " + fromPrice, "Tallas XS a XL", "Envío nacional"].map((t) => (
                 <li key={t} className="inline-flex items-center gap-1.5">
                   <CheckIcon className="h-4 w-4 text-brand-green-dark" />
@@ -187,21 +194,21 @@ export default async function Home() {
             </ul>
           </div>
 
-          {/* Hero visual */}
+          {/* Hero visual: the photo is the LCP, so it only fades (no delay beyond 80ms). */}
           <div className="relative mx-auto w-full max-w-[26rem]">
-            <div aria-hidden className="absolute -right-3 -top-3 h-full w-full rounded-[2.75rem] border-2 border-dashed border-brand-orange/40" />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2.75rem] bg-white shadow-float">
+            <div aria-hidden className="absolute -right-3 -top-3 h-full w-full animate-fade-in rounded-[2.75rem] border-2 border-dashed border-brand-orange/40 [animation-delay:240ms]" />
+            <div className="relative aspect-[4/5] animate-fade-in overflow-hidden rounded-[2.75rem] bg-white shadow-float [animation-delay:80ms]">
               <Image
-                src="/hero.jpg"
-                alt="Fundadora de Fajicat con una perrita chihuahua en brazos"
+                src="/gallery/p03.jpg"
+                alt="Gata tricolor con su faja postquirúrgica Fajicat lila, sentada y atenta"
                 fill
                 priority
-                className="object-cover object-[60%_center]"
+                className="object-cover object-[45%_30%]"
                 sizes="(max-width: 768px) 90vw, 420px"
               />
             </div>
 
-            <div className="absolute -left-3 top-8 flex items-center gap-2.5 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-float backdrop-blur sm:-left-8">
+            <div className="absolute -left-3 top-8 flex animate-pop-in items-center gap-2.5 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-float backdrop-blur [animation-delay:380ms] sm:-left-8">
               <IconBadge tone="green" className="h-9 w-9 rounded-xl">
                 <BowlIcon className="h-5 w-5" />
               </IconBadge>
@@ -211,7 +218,7 @@ export default async function Home() {
               </div>
             </div>
 
-            <div className="absolute -right-2 bottom-8 rounded-2xl bg-ink px-4 py-3 text-white shadow-float sm:-right-6">
+            <div className="absolute -right-2 bottom-8 animate-pop-in rounded-2xl bg-ink px-4 py-3 text-white shadow-float [animation-delay:460ms] sm:-right-6">
               <p className="text-xs text-white/60">Desde</p>
               <p className="text-2xl font-bold leading-none">{fromPrice}</p>
             </div>
@@ -221,9 +228,14 @@ export default async function Home() {
 
       {/* ========================= TRUST BAND ========================= */}
       <section className="border-y border-ink/8 bg-white">
-        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 sm:px-6 md:grid-cols-4 md:py-10">
-          {TRUST.map(({ Icon, title, text }) => (
-            <li key={title} className="flex flex-col items-center gap-2 text-center md:flex-row md:text-left">
+        {/* On tall screens this band is in the first viewport: CSS entrance, not Reveal. */}
+        <ul className="mx-auto grid max-w-6xl grid-cols-2 gap-x-4 gap-y-6 px-4 py-8 sm:px-6 md:grid-cols-4 md:py-10">
+          {TRUST.map(({ Icon, title, text }, i) => (
+            <li
+              key={title}
+              className="flex animate-fade-up flex-col items-center gap-2 text-center md:flex-row md:gap-3 md:text-left"
+              style={{ animationDelay: `${320 + i * 60}ms` }}
+            >
               <Icon className="h-8 w-8 shrink-0 text-brand-orange" />
               <div>
                 <p className="text-sm font-semibold text-ink sm:text-base">{title}</p>
@@ -235,8 +247,8 @@ export default async function Home() {
       </section>
 
       {/* ======================= THE PROBLEM / STORY ======================= */}
-      <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
-        <div className="mx-auto max-w-3xl text-center">
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <Reveal className="mx-auto max-w-3xl text-center">
           <Eyebrow>Qué es Fajicat</Eyebrow>
           <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">
             Después de una cirugía, tu mascota necesita protección,{" "}
@@ -249,29 +261,33 @@ export default async function Home() {
             logra descansar. Por eso creamos Fajicat en Medellín: una faja que
             cubre solo lo que hay que cubrir.
           </p>
-        </div>
+          <ButtonLink href="/como-funciona" variant="secondary" size="lg" className="mt-6">
+            Ver cómo funciona paso a paso
+            <ArrowRightIcon className="h-5 w-5" />
+          </ButtonLink>
+        </Reveal>
 
-        <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+        <RevealGroup className="mt-10 grid grid-cols-1 gap-4 sm:mt-12 sm:grid-cols-3 sm:gap-5">
           {[
             { Icon: FajaIcon, t: "Una segunda piel", d: "Se ajusta al torso y deja libres cabeza, patas y cola." },
             { Icon: CatIcon, t: "Para gatos", d: "Tallas pequeñas pensadas para su cuerpo flexible." },
             { Icon: DogIcon, t: "Y para perros", d: "De razas pequeñas a grandes, de XS a XL." },
           ].map(({ Icon, t, d }) => (
-            <div key={t} className="flex gap-4 rounded-3xl bg-white p-5 shadow-card sm:block sm:p-6">
+            <RevealItem key={t} className="flex gap-4 rounded-3xl bg-white p-5 shadow-card sm:block sm:p-6">
               <Icon className="h-9 w-9 shrink-0 text-brand-orange" />
               <div>
                 <h3 className="text-lg font-bold text-ink sm:mt-4">{t}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-ink/65 sm:mt-1.5">{d}</p>
               </div>
-            </div>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
       </section>
 
       {/* ========================= FAJA VS CONO ========================= */}
-      <section className="bg-ink py-16 text-white sm:py-24">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-14">
-          <div>
+      <section className="bg-ink py-14 text-white sm:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-14">
+          <Reveal>
             <Eyebrow tone="light">Por qué es mejor</Eyebrow>
             <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">
               La faja frente al cono isabelino
@@ -281,40 +297,54 @@ export default async function Home() {
               cómo come, cómo duerme y cómo se siente tu mascota durante los
               días de recuperación.
             </p>
-            <ButtonLink href="/productos" variant="inverse" size="lg" className="mt-8 w-full sm:w-auto">
+            <ButtonLink href="/productos" variant="inverse" size="lg" className="group mt-8 w-full sm:w-auto">
               Ver tallas y precios
-              <ArrowRightIcon className="h-5 w-5" />
+              <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
             </ButtonLink>
-          </div>
+          </Reveal>
 
-          <div className="overflow-hidden rounded-3xl bg-white/5 ring-1 ring-white/10">
-            <div className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-b border-white/10 px-4 py-4 text-xs font-semibold uppercase tracking-wider text-white/60 sm:gap-x-6 sm:px-6">
-              <span>Durante la recuperación</span>
-              <span className="flex w-16 flex-col items-center gap-1 text-brand-orange sm:w-20">
+          {/* The Fajicat column is a continuous orange band so the winner reads at a glance. */}
+          <Reveal delay={0.08} className="overflow-hidden rounded-3xl bg-white/5 px-4 ring-1 ring-white/10 sm:px-6">
+            <div className={cn(COMPARE_ROW, "text-xs font-semibold uppercase tracking-wider text-white/60")}>
+              <span className="flex items-end py-4">Durante la recuperación</span>
+              <span className={cn(COMPARE_CELL, "mt-3 flex-col gap-1 rounded-t-2xl bg-brand-orange/15 pb-3 pt-3 text-brand-orange")}>
                 <FajaIcon className="h-6 w-6" />
                 Fajicat
               </span>
-              <span className="flex w-16 flex-col items-center gap-1 sm:w-20">
+              <span className={cn(COMPARE_CELL, "mt-3 flex-col gap-1 pb-3 pt-3")}>
                 <ConeIcon className="h-6 w-6" />
                 Cono
               </span>
             </div>
-            <ul>
+            <RevealGroup as="ul">
               {COMPARISON.map(([label, faja, cono]) => (
-                <li key={label} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-3 border-b border-white/5 px-4 py-3.5 text-sm last:border-0 sm:gap-x-6 sm:px-6 sm:text-base">
-                  <span className="text-white/90">{label}</span>
-                  <Mark ok={faja} highlight />
-                  <Mark ok={cono} />
-                </li>
+                <RevealItem as="li" key={label} className={cn(COMPARE_ROW, "border-t border-white/10 text-sm sm:text-base")}>
+                  <span className="flex items-center py-3.5 text-white/90">{label}</span>
+                  <span className={cn(COMPARE_CELL, "bg-brand-orange/15")}>
+                    <CompareMark ok={faja} label="Fajicat" highlight />
+                  </span>
+                  <span className={COMPARE_CELL}>
+                    <CompareMark ok={cono} label="Cono" />
+                  </span>
+                </RevealItem>
               ))}
-            </ul>
-          </div>
+            </RevealGroup>
+            <div className={cn(COMPARE_ROW, "border-t border-white/10")}>
+              <span className="flex items-center py-4 text-sm font-semibold text-white sm:text-base">En total</span>
+              <span className={cn(COMPARE_CELL, "mb-3 rounded-b-2xl bg-brand-orange/15 py-3 text-lg font-extrabold text-brand-orange")}>
+                {fajaScore}/{COMPARISON.length}
+              </span>
+              <span className={cn(COMPARE_CELL, "mb-3 py-3 text-lg font-bold text-white/45")}>
+                {conoScore}/{COMPARISON.length}
+              </span>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* ============================ BENEFITS ============================ */}
-      <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
-        <div className="grid items-end gap-6 md:grid-cols-2">
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <Reveal className="grid items-end gap-4 md:grid-cols-2 md:gap-6">
           <div>
             <Eyebrow>La faja</Eyebrow>
             <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">
@@ -326,11 +356,11 @@ export default async function Home() {
             después de la cirugía: ¿podrá comer?, ¿podrá dormir?, ¿estará
             incómodo?
           </p>
-        </div>
+        </Reveal>
 
-        <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+        <RevealGroup className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
           {BENEFITS.map(({ Icon, tone, title, text }) => (
-            <div key={title} className="flex gap-4 rounded-3xl border border-ink/8 bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-float sm:block sm:p-6">
+            <RevealItem key={title} className="flex gap-4 rounded-3xl border border-ink/8 bg-white p-5 sm:block sm:p-6">
               <IconBadge tone={tone}>
                 <Icon className="h-6 w-6" />
               </IconBadge>
@@ -338,16 +368,16 @@ export default async function Home() {
                 <h3 className="text-lg font-bold text-ink sm:mt-5">{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-ink/65 sm:mt-1.5">{text}</p>
               </div>
-            </div>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
       </section>
 
       {/* ============================ PRODUCT ============================ */}
-      <section className="bg-gradient-to-b from-white to-cream py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+      <section className="bg-gradient-to-b from-white to-cream py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.25fr] lg:gap-14">
-            <div>
+            <Reveal>
               <Eyebrow>Nuestros diseños</Eyebrow>
               <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">
                 Elige su faja, elige su estilo
@@ -360,7 +390,7 @@ export default async function Home() {
                 <dl className="mt-6 grid grid-cols-5 gap-1.5 sm:gap-2">
                   {sizeRow.map((v) => (
                     <div key={v.size} className="rounded-2xl bg-white px-0.5 py-3 text-center shadow-card">
-                      <dt className="text-xs font-semibold text-ink/50">{v.size}</dt>
+                      <dt className="text-xs font-semibold text-ink/55">{v.size}</dt>
                       <dd className="mt-0.5 text-[0.8rem] font-bold text-ink sm:text-sm">
                         {formatCOP(v.price).replace(/\s/g, "")}
                       </dd>
@@ -369,17 +399,19 @@ export default async function Home() {
                 </dl>
               )}
               <div className="mt-8 hidden lg:block">
-                <ButtonLink href="/productos" size="lg">
+                <ButtonLink href="/productos" size="lg" className="group">
                   Ver todo el catálogo
-                  <ArrowRightIcon className="h-5 w-5" />
+                  <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
                 </ButtonLink>
               </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+            </Reveal>
+            <RevealGroup className="grid grid-cols-2 gap-3 sm:gap-5">
               {products.slice(0, 4).map((p) => (
-                <ProductCard key={p.id} product={p} />
+                <RevealItem key={p.id}>
+                  <ProductCard product={p} />
+                </RevealItem>
               ))}
-            </div>
+            </RevealGroup>
             <div className="lg:hidden">
               <ButtonLink href="/productos" size="lg" block>
                 Ver todo el catálogo
@@ -391,9 +423,9 @@ export default async function Home() {
       </section>
 
       {/* ============================ WHEN TO USE ============================ */}
-      <section className="mx-auto w-full max-w-6xl px-5 py-16 sm:px-6 sm:py-24">
-        <div className="grid gap-10 md:grid-cols-[1fr_1.2fr] md:gap-14">
-          <div>
+      <section className="mx-auto w-full max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+        <div className="grid gap-8 md:grid-cols-[1fr_1.2fr] md:gap-14">
+          <Reveal>
             <Eyebrow>Cuándo usarla</Eyebrow>
             <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">
               Para los días en que más te necesita
@@ -408,10 +440,10 @@ export default async function Home() {
                 usarla y cuándo revisar la herida.
               </p>
             </div>
-          </div>
-          <ol className="space-y-3">
+          </Reveal>
+          <RevealGroup as="ol" className="space-y-3">
             {USES.map((u, i) => (
-              <li key={u.title} className="flex items-start gap-4 rounded-3xl bg-white p-5 shadow-card sm:p-6">
+              <RevealItem as="li" key={u.title} className="flex items-start gap-4 rounded-3xl bg-white p-5 shadow-card sm:p-6">
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-orange text-base font-bold text-white">
                   {i + 1}
                 </span>
@@ -419,16 +451,16 @@ export default async function Home() {
                   <h3 className="font-bold text-ink sm:text-lg">{u.title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-ink/65">{u.text}</p>
                 </div>
-              </li>
+              </RevealItem>
             ))}
-          </ol>
+          </RevealGroup>
         </div>
       </section>
 
       {/* ============================ GALLERY TEASER ============================ */}
-      <section className="bg-cream py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <section className="bg-cream py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Eyebrow>Pacientes Fajicat</Eyebrow>
               <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">
@@ -439,31 +471,33 @@ export default async function Home() {
               </p>
             </div>
             <div className="hidden shrink-0 sm:block">
-              <ButtonLink href="/galeria" variant="secondary">
+              <ButtonLink href="/galeria" variant="secondary" className="group">
                 Ver la galería
-                <ArrowRightIcon className="h-5 w-5" />
+                <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
               </ButtonLink>
             </div>
-          </div>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
+          </Reveal>
+          <RevealGroup className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-3 sm:gap-4">
             {GALLERY_TEASER.map((g, i) => (
-              <Link
-                key={g.id}
-                href="/galeria"
-                className={`group relative aspect-square overflow-hidden rounded-2xl bg-ink/5 shadow-card ${
-                  i >= 4 ? "hidden sm:block" : ""
-                }`}
-              >
-                <Image
-                  src={g.src}
-                  alt={g.alt}
-                  fill
-                  sizes="(max-width: 640px) 50vw, 33vw"
-                  className="object-cover transition duration-500 group-hover:scale-[1.04]"
-                />
-              </Link>
+              <RevealItem key={g.id} className={i >= 4 ? "hidden sm:block" : undefined}>
+                <Link
+                  href="/galeria"
+                  className={cn(
+                    INTERACTIVE_CARD,
+                    "group relative block aspect-square overflow-hidden rounded-2xl bg-ink/5 shadow-card hover:shadow-float focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-cream",
+                  )}
+                >
+                  <Image
+                    src={g.src}
+                    alt={g.alt}
+                    fill
+                    sizes="(max-width: 640px) 50vw, 33vw"
+                    className="object-cover transition duration-500 motion-safe:group-hover:scale-[1.04]"
+                  />
+                </Link>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
           <div className="mt-6 sm:hidden">
             <ButtonLink href="/galeria" variant="secondary" block>
               Ver la galería
@@ -473,64 +507,90 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ============================ HOW TO BUY ============================ */}
-      <section className="bg-white py-16 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="mx-auto max-w-2xl text-center">
-            <Eyebrow>Cómo comprar</Eyebrow>
-            <h2 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">Tu faja en tres pasos</h2>
+      {/* ============================ HOW TO MEASURE ============================ */}
+      <section id="como-medir" className="bg-ink py-14 text-white sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <Eyebrow tone="light">Guía de tallas</Eyebrow>
+            <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Cómo medir a tu mascota</h2>
+            <p className="mt-3 text-white/70">Dos medidas con una cinta métrica y ya sabes qué talla pedir, de XS a XL.</p>
+          </Reveal>
+          <HowToMeasure className="mt-10" />
+          <div className="mt-8 flex justify-center">
+            <ButtonLink href="/productos" variant="inverse" size="lg" className="group">
+              Ver tallas y precios
+              <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
+            </ButtonLink>
           </div>
-          <ol className="relative mt-12 grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
+        </div>
+      </section>
+
+      {/* ============================ HOW TO BUY ============================ */}
+      <section className="bg-white py-14 sm:py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <Eyebrow>Cómo comprar</Eyebrow>
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">Tu faja en tres pasos</h2>
+          </Reveal>
+          <div className="relative mt-10 sm:mt-12">
             <StitchLine className="absolute left-[16%] right-[16%] top-7 hidden h-3 text-brand-orange/40 md:block" />
-            {STEPS.map(({ Icon, title, text }, i) => (
-              <li key={title} className="relative flex flex-col items-center text-center">
-                <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-cream text-brand-orange ring-8 ring-white">
-                  <Icon className="h-7 w-7" />
-                  <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
-                    {i + 1}
+            <RevealGroup as="ol" className="relative grid grid-cols-1 gap-8 md:grid-cols-3 md:gap-6">
+              {STEPS.map(({ Icon, title, text }, i) => (
+                <RevealItem as="li" key={title} className="relative flex flex-col items-center text-center">
+                  <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-cream text-brand-orange ring-8 ring-white">
+                    <Icon className="h-7 w-7" />
+                    <span className="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">
+                      {i + 1}
+                    </span>
                   </span>
-                </span>
-                <h3 className="mt-5 text-lg font-bold text-ink">{title}</h3>
-                <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink/65">{text}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-10 text-center text-sm text-ink/55">
+                  <h3 className="mt-5 text-lg font-bold text-ink">{title}</h3>
+                  <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink/65">{text}</p>
+                </RevealItem>
+              ))}
+            </RevealGroup>
+          </div>
+          <p className="mt-10 text-center text-sm text-ink/60">
             Envío a toda Colombia: {formatCOP(SHIPPING_FEE)} · Cambio de talla dentro de 5 días hábiles
           </p>
         </div>
       </section>
 
       {/* ============================ FAQ ============================ */}
-      <section className="mx-auto w-full max-w-3xl px-5 py-16 sm:px-6 sm:py-24">
-        <div className="text-center">
+      {/* Native <details>: answers stay in the HTML for SEO and work without JavaScript. */}
+      <section className="mx-auto w-full max-w-3xl px-4 py-14 sm:px-6 sm:py-20">
+        <Reveal className="text-center">
           <Eyebrow>Preguntas frecuentes</Eyebrow>
-          <h2 className="mt-3 text-3xl font-bold text-ink sm:text-4xl">Lo que más nos preguntan</h2>
-        </div>
-        <div className="mt-10 space-y-3">
+          <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">Lo que más nos preguntan</h2>
+        </Reveal>
+        <RevealGroup className="mt-10 space-y-3">
           {FAQ_TEASER.map((f) => (
-            <details key={f.q} className="group rounded-2xl bg-white px-5 shadow-card">
-              <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold text-ink">
-                {f.q}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-brand-orange transition group-open:rotate-45">
-                  <CloseIcon className="h-4 w-4 rotate-45" />
-                </span>
-              </summary>
-              <p className="pb-5 leading-relaxed text-ink/70">{f.a}</p>
-            </details>
+            <RevealItem key={f.q}>
+              <details className="group rounded-2xl bg-white shadow-card transition open:shadow-float">
+                <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-2xl px-5 py-4 font-semibold text-ink transition hover:text-brand-orange-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange active:bg-cream/60 [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-cream text-brand-orange transition duration-300 ease-soft group-open:rotate-45 group-open:bg-brand-orange group-open:text-white">
+                    <CloseIcon className="h-4 w-4 rotate-45" />
+                  </span>
+                </summary>
+                <p className="px-5 pb-5 leading-relaxed text-ink/70 group-open:animate-fade-in">{f.a}</p>
+              </details>
+            </RevealItem>
           ))}
-        </div>
+        </RevealGroup>
         <div className="mt-6 text-center">
-          <Link href="/faq" className="inline-flex min-h-10 items-center gap-1.5 font-semibold text-brand-orange hover:underline">
+          <Link
+            href="/faq"
+            className="group inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 font-semibold text-brand-orange-dark underline-offset-4 transition hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange active:opacity-70"
+          >
             Ver todas las preguntas
-            <ArrowRightIcon className="h-4 w-4" />
+            <ArrowRightIcon className="h-4 w-4 transition-transform motion-safe:group-hover:translate-x-1" />
           </Link>
         </div>
       </section>
 
       {/* ============================ CTA ============================ */}
-      <section className="px-4 pb-16 sm:px-6 sm:pb-24">
-        <div className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-brand-orange px-6 py-14 text-center text-white sm:px-16 sm:py-20">
+      <section className="px-4 pb-14 sm:px-6 sm:pb-20">
+        <Reveal className="relative mx-auto max-w-5xl overflow-hidden rounded-[2.5rem] bg-brand-orange px-6 py-14 text-center text-white sm:px-16 sm:py-20">
           <div aria-hidden className="pointer-events-none absolute inset-3 rounded-[2rem] border-2 border-dashed border-white/30" />
           <PawSolid className="pointer-events-none absolute -left-4 -top-4 h-28 w-28 -rotate-12 text-white/10" />
           <PawSolid className="pointer-events-none absolute -bottom-6 -right-2 h-36 w-36 rotate-12 text-white/10" />
@@ -543,27 +603,31 @@ export default async function Home() {
               Encuentra la talla de tu gato o perro y recíbela en casa.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink href="/productos" variant="inverse" size="lg">
+              <ButtonLink href="/productos" variant="inverse" size="lg" className="group">
                 Comprar ahora
-                <ArrowRightIcon className="h-5 w-5" />
+                <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
               </ButtonLink>
               <ButtonAnchor
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
                 size="lg"
-                className="bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25"
+                className="bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25 active:bg-white/30"
               >
                 <WhatsAppIcon className="h-5 w-5" />
                 Escríbenos
               </ButtonAnchor>
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
     </main>
   );
 }
+
+// Comparison grid: label | Fajicat | Cono. Cells stretch so the Fajicat band is continuous.
+const COMPARE_ROW = "grid grid-cols-[1fr_auto_auto] items-stretch gap-x-3 sm:gap-x-6";
+const COMPARE_CELL = "flex w-16 items-center justify-center sm:w-20";
 
 function Eyebrow({ children, tone = "dark" }: { children: React.ReactNode; tone?: "dark" | "light" }) {
   return (
@@ -574,28 +638,6 @@ function Eyebrow({ children, tone = "dark" }: { children: React.ReactNode; tone?
     >
       <PawSolid className="h-4 w-4" />
       {children}
-    </span>
-  );
-}
-
-function Mark({ ok, highlight = false }: { ok: boolean; highlight?: boolean }) {
-  return (
-    <span className="flex w-16 justify-center sm:w-20">
-      {ok ? (
-        <span
-          className={`flex h-7 w-7 items-center justify-center rounded-full ${
-            highlight ? "bg-brand-orange text-white" : "bg-white/15 text-white"
-          }`}
-        >
-          <CheckIcon className="h-4 w-4" />
-          <span className="sr-only">Sí</span>
-        </span>
-      ) : (
-        <span className="flex h-7 w-7 items-center justify-center rounded-full text-white/35">
-          <CloseIcon className="h-4 w-4" />
-          <span className="sr-only">No</span>
-        </span>
-      )}
     </span>
   );
 }

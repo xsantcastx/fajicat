@@ -1,6 +1,18 @@
 "use client";
 
-import { useCart, cartTotal } from "@/lib/cart";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
+import {
+  MAX_QTY,
+  cartCount,
+  cartTotal,
+  liveParked,
+  maxFor,
+  useCart,
+  type CartItem,
+} from "@/lib/cart";
 import { formatCOP } from "@/lib/format";
 import { shippingFor } from "@/lib/shipping";
 import { sendOrderEmail } from "@/lib/emailjs";
@@ -9,18 +21,73 @@ import {
   ButtonAnchor,
   ButtonLink,
   StickyBar,
+  Stepper,
+  cn,
   useHydrated,
 } from "@/components/ui";
+import { Collapse, EASE_SOFT } from "@/components/motion";
 import { TrustBlock } from "./TrustBlock";
-import { CloseIcon } from "@/components/brand/icons";
+import { PopOnChange } from "./cart/PopOnChange";
+import { CartIcon, CloseIcon } from "@/components/brand/icons";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 
+const ROW_EXIT = {
+  opacity: 0,
+  height: 0,
+  overflow: "hidden",
+  transition: { duration: 0.24, ease: EASE_SOFT },
+} as const;
+
+// Reduced motion: the row fades, then its space closes at once.
+const ROW_EXIT_REDUCED = {
+  opacity: 0,
+  height: 0,
+  overflow: "hidden",
+  transition: { opacity: { duration: 0.15 }, height: { duration: 0, delay: 0.15 } },
+} as const;
+
+type Undo = { items: CartItem[]; message: string };
+
 export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
   const items = useCart((s) => s.items);
+  const add = useCart((s) => s.add);
   const setQty = useCart((s) => s.setQty);
   const remove = useCart((s) => s.remove);
   const clear = useCart((s) => s.clear);
+  const parkedState = useCart((s) => s.parked);
+  const restoreParked = useCart((s) => s.restoreParked);
+  const dropParked = useCart((s) => s.dropParked);
+  // Read the clock once: an old parked cart is not worth offering back.
+  const [now] = useState(() => Date.now());
+  const [undo, setUndo] = useState<Undo | null>(null);
+  // Keep the last message on screen while the notice collapses away.
+  const [shownUndo, setShownUndo] = useState<Undo | null>(null);
+  if (undo && undo !== shownUndo) setShownUndo(undo);
+
+  // The undo offer goes away on its own after a while.
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(null), 8000);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  // The parked cart belongs to an order whose payment was pending. Once that
+  // order is paid there is nothing to retry, so stop offering the cart back.
+  const parkedOrder = parkedState?.orderId;
+  useEffect(() => {
+    if (!parkedOrder) return;
+    let stale = false;
+    fetch(`/api/orders/${parkedOrder}/status`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!stale && d?.paid) dropParked();
+      })
+      .catch(() => {});
+    return () => {
+      stale = true;
+    };
+  }, [parkedOrder, dropParked]);
 
   const mounted = useHydrated();
   if (!mounted) {
@@ -33,23 +100,133 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
         <div className="h-8 w-40 rounded-lg bg-ink/10" />
         <div className="h-20 rounded-xl bg-ink/5" />
         <div className="h-20 rounded-xl bg-ink/5" />
+        <div className="ml-auto h-24 max-w-xs rounded-xl bg-ink/5" />
         <div className="h-12 rounded-full bg-ink/10" />
       </div>
     );
   }
 
-  if (items.length === 0) {
-    return (
-      <section className="mx-auto max-w-3xl px-5 py-20 text-center">
-        <h1 className="text-2xl font-bold text-ink">Tu carrito está vacío</h1>
-        <p className="mt-2 text-ink/60">Agrega una faja para tu mascota.</p>
-        <ButtonLink href="/productos" size="lg" className="mt-6">
-          Ver productos
-        </ButtonLink>
-      </section>
-    );
+  function removeItem(item: CartItem) {
+    remove(item.variantId);
+    setUndo({ items: [item], message: `Quitaste ${item.productName} (talla ${item.size}).` });
   }
 
+  function clearAll() {
+    const snapshot = items;
+    clear();
+    setUndo({ items: snapshot, message: "Vaciaste el carrito." });
+  }
+
+  function restore() {
+    if (!undo) return;
+    for (const item of undo.items) add(item, item.quantity);
+    setUndo(null);
+  }
+
+  const empty = items.length === 0;
+
+  return (
+    <section
+      className={cn(
+        "mx-auto max-w-3xl px-5",
+        empty ? "py-16 text-center sm:py-20" : "py-8 sm:py-12",
+      )}
+    >
+      <h1 className={cn("text-2xl font-bold text-ink", empty ? "animate-fade-up" : "sm:text-3xl")}>
+        {empty ? "Tu carrito está vacío" : "Tu carrito"}
+      </h1>
+
+      {/* Stays mounted in both states so the undo offer is always announced. */}
+      <div aria-live="polite" className="text-left">
+        <Collapse open={undo !== null}>
+          {shownUndo && (
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-ink/10 bg-white py-2 pl-4 pr-2 shadow-card">
+              <p className="min-w-0 text-sm text-ink/70">{shownUndo.message}</p>
+              <Button variant="secondary" size="sm" onClick={restore} className="shrink-0">
+                Deshacer
+              </Button>
+            </div>
+          )}
+        </Collapse>
+      </div>
+
+      {empty ? (
+        <EmptyCart
+          parked={liveParked(parkedState, now)}
+          onRestore={restoreParked}
+          onDismiss={dropParked}
+        />
+      ) : (
+        <FilledCart
+          items={items}
+          onlineEnabled={onlineEnabled}
+          onQty={(item, q) => setQty(item.variantId, q)}
+          onRemove={removeItem}
+          onClear={clearAll}
+        />
+      )}
+    </section>
+  );
+}
+
+function EmptyCart({
+  parked,
+  onRestore,
+  onDismiss,
+}: {
+  parked: CartItem[] | null;
+  onRestore: () => void;
+  onDismiss: () => void;
+}) {
+  if (parked) {
+    const units = cartCount(parked);
+    return (
+      <div className="mx-auto mt-6 max-w-md animate-fade-up rounded-2xl border border-brand-orange/25 bg-brand-orange/5 p-4 text-left [animation-delay:60ms]">
+        <p className="font-semibold text-ink">Tienes un pedido con el pago pendiente</p>
+        <p className="mt-1 text-sm text-ink/70">
+          Guardamos lo que ibas a comprar ({units} {units === 1 ? "unidad" : "unidades"}).
+          Si ya pagaste, no hagas nada: te avisaremos cuando se confirme. Si el
+          pago no se completó, recupera tu carrito e inténtalo de nuevo.
+        </p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <Button onClick={onRestore}>Recuperar carrito</Button>
+          <Button variant="ghost" onClick={onDismiss}>
+            Descartar
+          </Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="animate-fade-up [animation-delay:60ms]">
+      <div
+        aria-hidden="true"
+        className="mx-auto mt-6 flex h-16 w-16 items-center justify-center rounded-full bg-brand-orange/10 text-brand-orange"
+      >
+        <CartIcon className="h-8 w-8" />
+      </div>
+      <p className="mt-4 text-ink/60">Agrega una faja para tu mascota.</p>
+      <ButtonLink href="/productos" size="lg" className="mt-6">
+        Ver productos
+      </ButtonLink>
+    </div>
+  );
+}
+
+function FilledCart({
+  items,
+  onlineEnabled,
+  onQty,
+  onRemove,
+  onClear,
+}: {
+  items: CartItem[];
+  onlineEnabled: boolean;
+  onQty: (item: CartItem, qty: number) => void;
+  onRemove: (item: CartItem) => void;
+  onClear: () => void;
+}) {
+  const reduce = useReducedMotion();
   const subtotal = cartTotal(items);
   const shipping = shippingFor(subtotal);
   const total = subtotal + shipping;
@@ -87,79 +264,85 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
     });
   }
 
-  return (
-    // pb-36 leaves room for the sticky checkout bar on phones
-    <section className="mx-auto max-w-3xl px-5 py-8 pb-36 sm:py-12 sm:pb-12">
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">Tu carrito</h1>
+  const shippingText = shipping === 0 ? "Gratis" : formatCOP(shipping);
 
-      <ul className="mt-6 divide-y divide-ink/10">
-        {items.map((i) => (
-          <li
-            key={i.variantId}
-            className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4"
-          >
-            <div className="min-w-0 flex-1">
-              <p className="break-words font-semibold text-ink">{i.productName}</p>
-              <p className="text-sm text-ink/60">
-                Talla {i.size} · {formatCOP(i.unitPrice)}
-              </p>
-            </div>
-            <div className="flex items-center justify-between gap-3 sm:gap-4">
-              <div className="flex items-center rounded-xl border border-ink/15">
-                <button
-                  type="button"
-                  onClick={() => setQty(i.variantId, i.quantity - 1)}
-                  className="h-11 w-11 text-lg"
-                  aria-label="Restar"
-                >
-                  −
-                </button>
-                <span className="w-8 text-center text-sm font-semibold">
-                  {i.quantity}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setQty(i.variantId, i.quantity + 1)}
-                  className="h-11 w-11 text-lg"
-                  aria-label="Sumar"
-                >
-                  +
-                </button>
+  return (
+    // pb-28 leaves room for the sticky checkout bar on phones
+    <div className="pb-28 text-left sm:pb-0">
+      <ul className="mt-6 divide-y divide-ink/10 border-y border-ink/10">
+        <AnimatePresence initial={false}>
+          {items.map((i) => (
+            <m.li key={i.variantId} exit={reduce ? ROW_EXIT_REDUCED : ROW_EXIT}>
+              <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-4">
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/productos/${i.productSlug}`}
+                    className="break-words font-semibold text-ink transition-colors hover:text-brand-orange-dark"
+                  >
+                    {i.productName}
+                  </Link>
+                  <p className="text-sm text-ink/60">
+                    Talla {i.size} · {formatCOP(i.unitPrice)} c/u
+                  </p>
+                  {i.maxQty != null && i.maxQty < MAX_QTY && i.quantity >= maxFor(i) && (
+                    <p className="text-sm text-ink/70">No quedan más de esta talla.</p>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-3 sm:gap-4">
+                  <Stepper
+                    value={i.quantity}
+                    onChange={(q) => onQty(i, q)}
+                    min={1}
+                    max={maxFor(i)}
+                    label={`unidad de ${i.productName} talla ${i.size}`}
+                  />
+                  <div className="font-semibold tabular-nums text-ink sm:w-28 sm:text-right">
+                    <PopOnChange value={i.unitPrice * i.quantity}>
+                      {formatCOP(i.unitPrice * i.quantity)}
+                    </PopOnChange>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onRemove(i)}
+                    className="flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-medium text-ink/55 transition hover:bg-red-50 hover:text-red-600 active:bg-red-50 active:text-red-600 motion-safe:active:scale-95"
+                    aria-label={`Quitar ${i.productName} talla ${i.size} del carrito`}
+                  >
+                    <CloseIcon className="h-5 w-5" />
+                    <span className="hidden sm:inline">Quitar</span>
+                  </button>
+                </div>
               </div>
-              <div className="font-semibold text-ink sm:w-24 sm:text-right">
-                {formatCOP(i.unitPrice * i.quantity)}
-              </div>
-              <button
-                type="button"
-                onClick={() => remove(i.variantId)}
-                className="flex h-11 w-11 items-center justify-center rounded-full text-ink/50 transition hover:text-red-500"
-                aria-label="Quitar"
-              >
-                <CloseIcon className="h-5 w-5" />
-              </button>
-            </div>
-          </li>
-        ))}
+            </m.li>
+          ))}
+        </AnimatePresence>
       </ul>
 
-      <div className="mt-6 border-t border-ink/10 pt-6">
-        <div className="ml-auto max-w-xs space-y-1 text-sm">
+      <div className="mt-6">
+        <dl className="ml-auto max-w-xs space-y-1 text-sm">
           <div className="flex justify-between text-ink/70">
-            <span>Subtotal</span>
-            <span>{formatCOP(subtotal)}</span>
+            <dt>Subtotal</dt>
+            <dd className="tabular-nums">
+              <PopOnChange value={subtotal}>{formatCOP(subtotal)}</PopOnChange>
+            </dd>
           </div>
           <div className="flex justify-between text-ink/70">
-            <span>Envío</span>
-            <span>{shipping === 0 ? "Gratis" : formatCOP(shipping)}</span>
+            <dt>Envío</dt>
+            <dd className={cn("tabular-nums", shipping === 0 && "font-semibold text-brand-green-dark")}>
+              <PopOnChange value={shippingText}>{shippingText}</PopOnChange>
+            </dd>
           </div>
           <div className="flex justify-between border-t border-ink/10 pt-2 text-lg font-bold text-ink">
-            <span>Total</span>
-            <span>{formatCOP(total)}</span>
+            <dt>Total</dt>
+            <dd className="tabular-nums">
+              <PopOnChange value={total}>{formatCOP(total)}</PopOnChange>
+            </dd>
           </div>
+        </dl>
+        <div className="mt-3 flex justify-end">
+          <Button variant="ghost" size="sm" onClick={onClear}>
+            Vaciar carrito
+          </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={clear} className="mt-3">
-          Vaciar carrito
-        </Button>
       </div>
 
       <div className="mt-6 space-y-3">
@@ -191,7 +374,11 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
       <TrustBlock className="mt-6" />
 
       {/* Sticky total + primary CTA on phones */}
-      <StickyBar desktop="hidden" label="Total" value={formatCOP(total)}>
+      <StickyBar
+        desktop="hidden"
+        label="Total"
+        value={<PopOnChange value={total}>{formatCOP(total)}</PopOnChange>}
+      >
         {onlineEnabled ? (
           <ButtonLink href="/checkout" size="lg" className="shrink-0">
             Pagar en línea
@@ -210,6 +397,6 @@ export function CartView({ onlineEnabled }: { onlineEnabled: boolean }) {
           </ButtonAnchor>
         )}
       </StickyBar>
-    </section>
+    </div>
   );
 }

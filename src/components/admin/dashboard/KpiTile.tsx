@@ -13,6 +13,7 @@ export function KpiTile({
   href,
   invertDelta = false,
   accent = false,
+  delay = 0,
 }: {
   label: string;
   /** Display value (already formatted). */
@@ -27,6 +28,8 @@ export function KpiTile({
   href?: string;
   invertDelta?: boolean;
   accent?: boolean;
+  /** Entrance delay in ms, to stagger a row of tiles. */
+  delay?: number;
 }) {
   const current = typeof value === "number" ? value : (numeric ?? NaN);
 
@@ -54,7 +57,11 @@ export function KpiTile({
     <div
       className={`@container h-full rounded-2xl border bg-white p-4 shadow-sm transition sm:p-5 ${
         accent ? "border-brand-orange/40" : "border-ink/10"
-      } ${href ? "hover:shadow-md active:bg-cream" : ""}`}
+      } ${
+        href
+          ? "hover:border-ink/20 hover:shadow-md motion-safe:active:scale-[0.98] active:bg-cream"
+          : ""
+      }`}
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-ink/60">
         {label}
@@ -77,11 +84,14 @@ export function KpiTile({
 
   // Using a plain <a> instead of next/link so this component can be a server
   // component embedded anywhere without the "use client" boundary.
+  const enter = { animationDelay: `${delay}ms` };
   return href ? (
-    <a href={href} className="block">
+    <a href={href} className="block animate-fade-up rounded-2xl" style={enter}>
       {card}
     </a>
   ) : (
-    card
+    <div className="h-full animate-fade-up" style={enter}>
+      {card}
+    </div>
   );
 }

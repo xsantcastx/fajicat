@@ -82,12 +82,18 @@ export function SendInvoiceButton({
         {(status === "idle" || status === "error") && "Enviar por correo"}
       </Button>
       {status === "sent" && (
-        <p className="text-center text-sm text-ink/55 sm:text-left">
+        <Alert tone="success">
+          <span
+            aria-hidden="true"
+            className="mr-1.5 inline-block animate-pop-in font-bold"
+          >
+            ✓
+          </span>
           Enviada a {props.to}
-        </p>
+        </Alert>
       )}
       {status === "error" && (
-        <p className="text-sm text-red-600">No se pudo enviar: {error}</p>
+        <Alert tone="error">No se pudo enviar: {error}</Alert>
       )}
     </div>
   );

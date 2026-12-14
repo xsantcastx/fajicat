@@ -6,6 +6,18 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000
+    },
+    {
+      "name": "fajicat-clone",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "/Users/xsantcastx/Developer/fajicat", "run", "dev", "--", "-p", "3100"],
+      "port": 3100
+    },
+    {
+      "name": "outreach-preview",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "4173", "--bind", "127.0.0.1", "--directory", "/Users/xsantcastx/Documents/1. Projects/fajicat/outreach/vista_previa"],
+      "port": 4173
     }
   ]
 }

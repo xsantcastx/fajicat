@@ -9,6 +9,9 @@ import { SizeBars } from "@/components/admin/dashboard/SizeBars";
 import { ChannelSplit } from "@/components/admin/dashboard/ChannelSplit";
 import { ButtonLink, Card, PageHeader, StatusBadge } from "@/components/ui";
 
+// The layout's title template only reaches child folders, so this one is written in full.
+export const metadata = { title: "Dashboard | Admin Fajicat" };
+
 export const dynamic = "force-dynamic";
 
 type OrderRow = {
@@ -163,11 +166,14 @@ export default async function AdminDashboard({
         }
       />
 
-      <DateRangePicker resolved={range} basePath="/admin" />
+      <div className="animate-fade-up [animation-delay:40ms]">
+        <DateRangePicker resolved={range} basePath="/admin" />
+      </div>
 
       {/* KPIs */}
       <section className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiTile
+          delay={80}
           label="Ingresos"
           value={formatCOP(revenue)}
           numeric={revenue}
@@ -175,18 +181,21 @@ export default async function AdminDashboard({
           accent
         />
         <KpiTile
+          delay={140}
           label="Pedidos pagados"
           value={paidCount}
           prev={prevPaidCount}
           href={`/admin/pedidos?range=${range.key}&status=paid`}
         />
         <KpiTile
+          delay={200}
           label="Ticket promedio"
           value={formatCOP(Math.round(avgTicket))}
           numeric={Math.round(avgTicket)}
           prev={Math.round(prevAvgTicket)}
         />
         <KpiTile
+          delay={260}
           label="Pendientes"
           value={pendingCount}
           prev={prevPending}
@@ -197,17 +206,21 @@ export default async function AdminDashboard({
 
       {/* Trend + tallas */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="animate-fade-up [animation-delay:320ms] lg:col-span-2">
           <RevenueTrend buckets={trend} bucket={range.bucket} />
         </div>
-        <SizeBars data={bySize} />
+        <div className="animate-fade-up [animation-delay:380ms]">
+          <SizeBars data={bySize} />
+        </div>
       </section>
 
       {/* Canal + últimos + stock */}
       <section className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <ChannelSplit web={web} whatsapp={whatsapp} />
+        <div className="animate-fade-up [animation-delay:440ms]">
+          <ChannelSplit web={web} whatsapp={whatsapp} />
+        </div>
 
-        <Card>
+        <Card className="animate-fade-up [animation-delay:500ms]">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-ink">Últimos pedidos</h2>
             <Link
@@ -227,13 +240,13 @@ export default async function AdminDashboard({
                 <li key={o.id}>
                   <Link
                     href={`/admin/pedidos/${o.id}`}
-                    className="flex min-h-14 items-center justify-between gap-3 py-2.5 hover:bg-cream"
+                    className="-mx-2 flex min-h-14 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-cream active:bg-ink/5"
                   >
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">
                         {o.contact_name || `#${o.id.slice(0, 8)}`}
                       </p>
-                      <p className="text-xs text-ink/60">
+                      <p className="text-sm text-ink/60">
                         {new Date(o.created_at).toLocaleDateString("es-CO", {
                           timeZone: "America/Bogota",
                         })}{" "}
@@ -251,7 +264,7 @@ export default async function AdminDashboard({
           )}
         </Card>
 
-        <Card>
+        <Card className="animate-fade-up [animation-delay:560ms]">
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-lg font-bold text-ink">Inventario</h2>
@@ -266,7 +279,7 @@ export default async function AdminDashboard({
             </div>
             <Link
               href="/admin/productos"
-              className="-mr-2 inline-flex h-10 shrink-0 items-center rounded-full px-2 text-sm font-semibold text-brand-orange-dark hover:underline"
+              className="-mr-2 inline-flex h-10 shrink-0 items-center rounded-full px-2 text-sm font-semibold text-brand-orange-dark transition-colors hover:bg-brand-orange/10 active:bg-brand-orange/15"
             >
               Editar →
             </Link>
@@ -286,15 +299,15 @@ export default async function AdminDashboard({
                         <li
                           key={v.size}
                           className={
-                            "rounded-xl border px-2 py-2 text-center " +
+                            "flex min-h-[4.5rem] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center " +
                             (out
-                              ? "border-red-200 bg-red-50"
+                              ? "border-red-300 bg-red-50"
                               : low
-                                ? "border-amber-200 bg-amber-50"
+                                ? "border-amber-300 bg-amber-50"
                                 : "border-ink/10 bg-cream/60")
                           }
                         >
-                          <p className="text-xs font-semibold text-ink/55">{v.size}</p>
+                          <p className="text-sm font-semibold text-ink/60">{v.size}</p>
                           <p
                             className={
                               "text-lg font-bold tabular-nums " +
@@ -303,6 +316,7 @@ export default async function AdminDashboard({
                           >
                             {out ? "Agotado" : v.stock_qty}
                           </p>
+                          {low && <p className="text-xs font-semibold text-amber-700">Poco stock</p>}
                         </li>
                       );
                     })}
@@ -315,7 +329,7 @@ export default async function AdminDashboard({
       </section>
 
       {/* Quick actions */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section className="grid animate-fade-up grid-cols-1 gap-3 [animation-delay:620ms] sm:grid-cols-3">
         <QuickAction
           href="/admin/facturas/nueva"
           title="Nueva factura"
@@ -353,13 +367,15 @@ function QuickAction({
   return (
     <Link
       href={href}
-      className="flex min-h-16 items-center gap-4 rounded-2xl border border-brand-orange/25 bg-brand-orange/5 px-5 py-4 transition active:bg-brand-orange/10 hover:border-brand-orange hover:bg-brand-orange/10"
+      className="group flex min-h-16 items-center gap-4 rounded-2xl border border-brand-orange/25 bg-brand-orange/5 px-5 py-4 transition hover:border-brand-orange hover:bg-brand-orange/10 active:bg-brand-orange/15 motion-safe:active:scale-[0.99]"
     >
       <div>
         <p className="font-bold text-ink">{title}</p>
         <p className="text-sm text-ink/60">{subtitle}</p>
       </div>
-      <span className="ml-auto text-brand-orange">→</span>
+      <span className="ml-auto text-brand-orange transition-transform motion-safe:group-hover:translate-x-0.5">
+        →
+      </span>
     </Link>
   );
 }

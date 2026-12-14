@@ -50,7 +50,7 @@ export function buttonClasses({
   className,
 }: ButtonStyleProps = {}) {
   return cn(
-    "inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition",
+    "inline-flex select-none items-center justify-center gap-2 rounded-full font-semibold transition motion-safe:active:scale-[0.97]",
     wrap ? "py-2.5 text-center leading-snug" : cn("whitespace-nowrap", HEIGHTS[size]),
     "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange/40 focus-visible:ring-offset-2",
     "disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50",

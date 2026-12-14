@@ -19,6 +19,8 @@ import {
   Textarea,
 } from "@/components/ui";
 
+export const metadata = { title: "Cliente" };
+
 export const dynamic = "force-dynamic";
 
 type Client = {

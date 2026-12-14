@@ -108,8 +108,28 @@ export async function getInstagramGallery(): Promise<GalleryItem[]> {
   });
 }
 
+const GRAPHEMES = new Intl.Segmenter("es", { granularity: "grapheme" });
+
+/**
+ * First `max` characters as people see them. `slice` counts UTF-16 units and
+ * can cut an emoji in half; half an emoji cannot be written into the HTML, so
+ * the server and the browser ended up with different alt texts.
+ */
+function clipText(text: string, max: number) {
+  const whole = text.replace(
+    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+    "",
+  );
+  const parts: string[] = [];
+  for (const { segment } of GRAPHEMES.segment(whole)) {
+    if (parts.length >= max) break;
+    parts.push(segment);
+  }
+  return parts.join("").trim();
+}
+
 function captionAlt(caption: string | null, video: boolean) {
-  const first = caption?.split("\n")[0].replace(/#\S+/g, "").trim();
-  const base = first && first.length > 3 ? first.slice(0, 120) : "Mascota con su faja Fajicat";
+  const first = clipText(caption?.split("\n")[0].replace(/#\S+/g, "").trim() ?? "", 120);
+  const base = first.length > 3 ? first : "Mascota con su faja Fajicat";
   return video ? `Video: ${base}` : base;
 }

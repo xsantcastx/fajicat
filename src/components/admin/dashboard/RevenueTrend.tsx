@@ -70,7 +70,8 @@ export function RevenueTrend({
                       y={y}
                       width={barW}
                       height={barH}
-                      className="fill-brand-orange"
+                      className="origin-bottom animate-grow-y [transform-box:fill-box] fill-brand-orange"
+                      style={{ animationDelay: `${200 + Math.min(i, 24) * 25}ms` }}
                       rx={0.5}
                     >
                       <title>{`${b.label}: ${formatCOP(b.total)}`}</title>

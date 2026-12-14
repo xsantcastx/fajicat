@@ -99,13 +99,26 @@ export async function POST(request: Request) {
   const admin = createAdminClient();
   const { data: order } = await admin
     .from("orders")
-    .select("id, status, total, contact_name, contact_phone")
+    .select("id, status, total, contact_name, contact_phone, payment_id")
     .eq("id", orderId)
     .maybeSingle();
   if (!order) return NextResponse.json({ ok: true });
 
   // Idempotent: never downgrade an already-paid order.
-  if (order.status === "paid") return NextResponse.json({ ok: true });
+  if (order.status === "paid") {
+    // A second, different approved payment on a paid order is a double charge.
+    if (
+      paymentStatus === "approved" &&
+      paymentId &&
+      order.payment_id &&
+      String(paymentId) !== String(order.payment_id)
+    ) {
+      console.error(
+        `[mp-webhook] possible double payment for order ${orderId}: already paid with ${order.payment_id}, also approved ${paymentId}. Refund one of them.`,
+      );
+    }
+    return NextResponse.json({ ok: true });
+  }
 
   const newStatus =
     paymentStatus === "approved"
