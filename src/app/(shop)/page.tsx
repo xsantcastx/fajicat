@@ -9,7 +9,8 @@ import { GALLERY_TEASER } from "@/lib/gallery";
 import { ButtonAnchor, ButtonLink, INTERACTIVE_CARD, cn } from "@/components/ui";
 import { Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { CompareMark } from "@/components/storefront/home/CompareMark";
-import { HowToMeasure } from "@/components/storefront/HowToMeasure";
+import { SizePicker } from "@/components/storefront/SizePicker";
+import { SIZE_LINE } from "@/lib/size-guide";
 import {
   ArrowRightIcon,
   BowlIcon,
@@ -27,7 +28,7 @@ import {
   LockIcon,
   MoveIcon,
   PawSolid,
-  RulerIcon,
+  ScaleIcon,
   ShieldStitchIcon,
   SleepIcon,
   StitchLine,
@@ -42,7 +43,7 @@ const WHATSAPP = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "573145602688";
 const TRUST = [
   { Icon: TruckIcon, title: "Envío a toda Colombia", text: "Despacho desde Medellín" },
   { Icon: LockIcon, title: "Pago seguro", text: "MercadoPago o WhatsApp" },
-  { Icon: RulerIcon, title: "Tallas XS a XL", text: "Gatos y perros" },
+  { Icon: ScaleIcon, title: "Tallas XS a XL", text: "Según su peso" },
   { Icon: HeartStitchIcon, title: "Hecha en Colombia", text: "Con cariño, talla a talla" },
 ];
 
@@ -75,7 +76,7 @@ const BENEFITS = [
     Icon: BreatheIcon,
     tone: "green" as const,
     title: "Tela suave y transpirable",
-    text: "Fresca sobre la piel, pensada para usarse durante toda la recuperación.",
+    text: "Material liviano y fresco (algodón), cómodo el tiempo que indique tu veterinario.",
   },
   {
     Icon: WashIcon,
@@ -101,7 +102,7 @@ const USES = [
 ];
 
 const STEPS = [
-  { Icon: RulerIcon, title: "Mide a tu mascota", text: "Largo de espalda y contorno de pecho. Nuestra guía te dice la talla." },
+  { Icon: ScaleIcon, title: "Pesa a tu gato", text: "Con su peso, nuestra guía te dice la talla, de XS a XL." },
   { Icon: CartIcon, title: "Haz tu pedido", text: "Paga en línea con MercadoPago o coordínalo por WhatsApp." },
   { Icon: BoxIcon, title: "Recíbela en casa", text: "Despachamos a toda Colombia y llega en 2 a 6 días hábiles." },
 ];
@@ -113,7 +114,7 @@ const FAQ_TEASER = [
   },
   {
     q: "¿Cómo sé qué talla pedir?",
-    a: "Mide el largo de la espalda y el contorno del pecho y compáralos con la guía de tallas. Si dudas entre dos, escríbenos y te ayudamos.",
+    a: `Por su peso: ${SIZE_LINE}. Si tiene mucho pelo o dudas entre dos, escríbenos y te ayudamos.`,
   },
   {
     q: "¿Puedo cambiar la talla?",
@@ -507,17 +508,17 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* ============================ HOW TO MEASURE ============================ */}
-      <section id="como-medir" className="bg-ink py-14 text-white sm:py-20">
+      {/* ============================ SIZE GUIDE ============================ */}
+      <section id="guia-de-tallas" className="scroll-mt-20 bg-cream py-14 sm:py-20">
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <Reveal className="mx-auto max-w-2xl text-center">
-            <Eyebrow tone="light">Guía de tallas</Eyebrow>
-            <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Cómo medir a tu mascota</h2>
-            <p className="mt-3 text-white/70">Dos medidas con una cinta métrica y ya sabes qué talla pedir, de XS a XL.</p>
+            <Eyebrow>Guía de tallas</Eyebrow>
+            <h2 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">¿Qué talla es tu gato?</h2>
+            <p className="mt-3 text-lg text-ink/75">Solo necesitas saber cuánto pesa. Mueve la barra y te decimos su talla.</p>
           </Reveal>
-          <HowToMeasure className="mt-10" />
+          <SizePicker className="mt-10" />
           <div className="mt-8 flex justify-center">
-            <ButtonLink href="/productos" variant="inverse" size="lg" className="group">
+            <ButtonLink href="/productos" size="lg" className="group">
               Ver tallas y precios
               <ArrowRightIcon className="h-5 w-5 transition-transform motion-safe:group-hover:translate-x-1" />
             </ButtonLink>

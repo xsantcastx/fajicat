@@ -41,7 +41,7 @@ const VALUES = [
     Icon: RulerIcon,
     tone: "blue" as const,
     title: "Talla a talla",
-    text: "De XS a XL, para gatos y perros. Si dudas, te ayudamos a medir.",
+    text: "De XS a XL según su peso. Si dudas, te ayudamos a elegir.",
   },
 ];
 

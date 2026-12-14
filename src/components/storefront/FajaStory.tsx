@@ -1,5 +1,6 @@
 "use client";
 
+import { SIZE_LINE } from "@/lib/size-guide";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ComponentType } from "react";
@@ -11,7 +12,7 @@ import {
   ConeIcon,
   FajaIcon,
   MoveIcon,
-  RulerIcon,
+  ScaleIcon,
   ShieldStitchIcon,
 } from "@/components/brand/icons";
 
@@ -59,14 +60,14 @@ const STEPS: Step[] = [
     Icon: BreatheIcon,
     kicker: "La tela",
     title: "Suave, transpirable y fácil de lavar",
-    body: "Fresca sobre la piel, pensada para usarse durante toda la recuperación. Se lava a mano o en ciclo suave con agua fría y se seca a la sombra.",
+    body: "Liviana y fresca (algodón). Úsala el tiempo que indique tu veterinario. Se lava a mano o en ciclo suave con agua fría y se seca a la sombra.",
   },
   {
-    Icon: RulerIcon,
+    Icon: ScaleIcon,
     kicker: "La talla",
-    title: "Dos medidas y listo",
-    body: "Mide el largo de la espalda y el contorno del pecho. Con esas dos medidas, la guía de tallas te dice cuál pedir, de XS a XL.",
-    link: { href: "/productos", label: "Ver fajas y guía de tallas" },
+    title: "Solo necesitas su peso",
+    body: `Pesa a tu gato y busca su peso en la guía: ${SIZE_LINE}.`,
+    link: { href: "/#guia-de-tallas", label: "Encontrar su talla" },
   },
 ];
 

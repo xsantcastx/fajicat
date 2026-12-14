@@ -30,3 +30,13 @@ Existing mobile patterns to reuse:
 - Run `npm run build` after non-trivial changes. The Vercel deploy will fail otherwise.
 - Routes prefixed with `/admin` are gated by the `AdminLayout` (requires `profile.role = 'admin'`).
 - Migrations: `npm run db:new <name>` → edit SQL → `npm run db:push`. Do not paste SQL in the Supabase dashboard anymore.
+
+# Owner's guides (non-negotiable)
+
+The owner's official images live in `docs/brand/`. The site follows them; agents never invent their own.
+
+- **Sizes go by the cat's WEIGHT (and age), never by centimetres or tape measure.** Source: `docs/brand/guia-de-tallas.jpg` → XS 1 kg (4–6 meses) · S 2–3 kg (6 meses–1 año) · M 3–4 kg (>8 meses) · L 4–5 kg (>2 años) · XL >5 kg (>2 años). Note: size also depends on body size and fur; on a boundary suggest the bigger size or WhatsApp.
+- All size data comes from `src/lib/size-guide.ts`; the UI is `SizePicker` (animated cat on a scale). Don't hard-code a second table.
+- Product benefits come only from `docs/brand/beneficios.jpg` (`BENEFITS` in `src/lib/size-guide.ts`).
+- **Guardrail:** `npm run check:guide` runs automatically before `npm run build` and fails the build on cm/tape sizing or weights that don't match the official table. Never weaken or skip it.
+- Payment details (bank accounts) are never published on the site unless the owner asks for it explicitly.

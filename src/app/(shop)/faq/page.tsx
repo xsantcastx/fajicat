@@ -1,3 +1,4 @@
+import { SIZE_GUIDE } from "@/lib/size-guide";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbLd, faqLd } from "@/lib/seo";
@@ -18,7 +19,7 @@ const FAQS = [
   },
   {
     q: "¿Cómo elijo la talla correcta?",
-    a: "Mide el largo de la espalda y el contorno del pecho de tu mascota y compáralos con la guía de tallas en la página del producto. Si tienes dudas, escríbenos por WhatsApp.",
+    a: `Va por el peso de tu gato: ${SIZE_GUIDE.map((r) => `${r.talla} ${r.peso.toLowerCase()} (${r.edad.toLowerCase()})`).join(", ")}. Si tiene mucho pelo o está en el límite, elige la más grande o escríbenos por WhatsApp.`,
   },
   {
     q: "¿Hacen envíos a toda Colombia?",

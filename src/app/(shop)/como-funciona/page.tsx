@@ -49,7 +49,7 @@ function customPictures(): StoryPhoto[] | null {
 export const metadata: Metadata = {
   title: "Cómo funciona la faja postquirúrgica | Paso a paso | Fajicat",
   description:
-    "Mira paso a paso cómo la faja postquirúrgica Fajicat reemplaza al cono isabelino: qué cubre, por qué tu gato o perro come, duerme y se mueve normal, y cómo medir su talla.",
+    "Mira paso a paso cómo funciona la faja postquirúrgica Fajicat, una alternativa al cono isabelino para heridas en el torso: qué cubre, por qué tu gato o perro come, duerme y se mueve normal, y cómo elegir su talla por su peso.",
   alternates: { canonical: "/como-funciona" },
 };
 
@@ -68,8 +68,8 @@ export default function ComoFuncionaPage() {
           Así funciona la faja Fajicat
         </h1>
         <p className="mt-4 animate-fade-up text-base leading-relaxed text-ink/70 [animation-delay:120ms] sm:text-lg">
-          Baja por la página: te mostramos qué cubre, por qué reemplaza al cono y cómo elegir la
-          talla{custom ? "" : ", con fotos reales de nuestros clientes"}.
+          Baja por la página: te mostramos qué cubre, por qué es una alternativa al cono (siempre con el visto bueno de tu veterinario) y cómo
+          elegir la talla{custom ? "" : ", con fotos reales de nuestros clientes"}.
         </p>
       </header>
 
