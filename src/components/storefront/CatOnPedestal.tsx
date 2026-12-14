@@ -15,40 +15,26 @@ const SUIT: Record<string, [string, string]> = {
 };
 
 /**
- * A tabby-and-white cat sitting three-quarter view on a pedestal, wearing the
- * Fajicat faja (neck to hips, legs through the leg holes), drawn after the
- * owner's reference photo. It idles like a cat: breathes, blinks (with an
- * occasional double blink), sways its tail segment by segment, twitches its
- * ears and looks around. It grows with `kg`, hops when the size changes, and
- * its faja takes the colour of `talla`. Idle motion is off under
- * prefers-reduced-motion. The art itself lives in `catArt.ts`.
+ * A tabby-and-white cat sitting on a pedestal in the Fajicat faja, drawn in a
+ * flat shape-layer style (no outlines, few colours) after the owner's
+ * reference photo. The art and its idle animation (whole-body breathing and
+ * weight shift, tail follow-through, head tilt, blink, ear flicks; off under
+ * prefers-reduced-motion) live in `catArt.ts`. This component adds the
+ * pedestal with the kilos, grows the cat with `kg`, hops it when the size
+ * changes, and colours the faja by `talla`.
  */
 export function CatOnPedestal({ kg, talla, label }: { kg: number; talla: string; label: string }) {
   const id = "cat" + useId().replace(/[^a-zA-Z0-9]/g, "");
   const [suit, trim] = SUIT[talla] ?? SUIT.XL;
-  const grow = 0.88 + Math.min(1, Math.max(0, (kg - 0.5) / 7.5)) * 0.18;
+  const grow = 0.9 + Math.min(1, Math.max(0, (kg - 0.5) / 7.5)) * 0.16;
   const art = useMemo(() => ({ __html: CAT_ART.replaceAll("__ID__", id) }), [id]);
 
   return (
     <svg viewBox="0 0 320 340" className="w-full" role="img" aria-label={label}>
       <style>{`
-        .${id}-suit { fill: ${suit}; transition: fill .35s ease; }
-        .${id}-trim { stroke: ${trim}; transition: stroke .35s ease; }
-        @media (prefers-reduced-motion: no-preference) {
-          .${id}-body { animation: ${id}-breath 3.8s ease-in-out infinite; transform-box: view-box; transform-origin: 160px 278px; }
-          .${id}-head { animation: ${id}-head 9s cubic-bezier(.645,.045,.355,1) infinite; transform-box: view-box; transform-origin: 122px 118px; }
-          .${id}-eyes { animation: ${id}-blink 6.4s infinite; transform-box: fill-box; transform-origin: center; }
-          .${id}-earL { animation: ${id}-ear 7.3s ease-in-out infinite; transform-box: fill-box; transform-origin: 80% 100%; }
-          .${id}-earR { animation: ${id}-ear 5.9s ease-in-out -2s infinite reverse; transform-box: fill-box; transform-origin: 20% 100%; }
-          .${id}-whiskers { animation: ${id}-whisk 6.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-          .${id}-t { animation: ${id}-tail 3.4s ease-in-out infinite; }
-        }
-        @keyframes ${id}-breath { 0%,100% { transform: scale(1,1) } 50% { transform: scale(1.01,1.018) } }
-        @keyframes ${id}-head { 0%,18%,100% { transform: rotate(0) } 26%,44% { transform: rotate(-5deg) } 54%,60% { transform: rotate(0) } 68%,84% { transform: rotate(4deg) translateY(1px) } 92% { transform: rotate(0) } }
-        @keyframes ${id}-blink { 0%,44%,50%,90%,93.5%,97%,100% { transform: scaleY(1) } 47% { transform: scaleY(.06) } 92% { transform: scaleY(.06) } 95.5% { transform: scaleY(.06) } }
-        @keyframes ${id}-ear { 0%,60%,72%,100% { transform: rotate(0) } 63% { transform: rotate(-11deg) } 66% { transform: rotate(3deg) } 69% { transform: rotate(-7deg) } }
-        @keyframes ${id}-whisk { 0%,44%,52%,100% { transform: rotate(0) } 48% { transform: rotate(-2deg) } }
-        @keyframes ${id}-tail { 0%,100% { transform: rotate(-2.2deg) } 50% { transform: rotate(2.6deg) } }
+        svg .${id}-suit { fill: ${suit}; transition: fill .35s ease; }
+        svg .${id}-trim { stroke: ${trim}; transition: stroke .35s ease; }
+        svg .${id}-trimfill { fill: ${trim}; transition: fill .35s ease; }
       `}</style>
 
       {/* Pedestal with the weight on its front */}
